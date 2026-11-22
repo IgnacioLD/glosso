@@ -71,8 +71,11 @@ def check(path):
                 align >= PAGE and vaddr % PAGE == offset % PAGE
                 for align, vaddr, offset in segments
             )
-            zip_ok = info.compress_type == zipfile.ZIP_STORED and (
-                data_offset(path, info) % PAGE == 0
+            # An AAB stores libraries compressed; bundletool aligns them when it
+            # builds the device APKs, so only the ELF alignment applies to it.
+            zip_ok = path.endswith(".aab") or (
+                info.compress_type == zipfile.ZIP_STORED
+                and data_offset(path, info) % PAGE == 0
             )
             if not (elf_ok and zip_ok):
                 failures.append((info.filename, elf_ok, zip_ok, segments))

@@ -128,7 +128,7 @@ com.google.android.gms:play-services-identity-credentials:16.0.0-alpha08
 com.google.android.gms:play-services-tasks:18.2.0
 com.google.android.libraries.identity.googleid:googleid:1.2.1
 com.google.guava:listenablefuture:1.0
-com.microsoft.onnxruntime:onnxruntime-android:1.30.0
+com.microsoft.onnxruntime:onnxruntime-android:1.32.0
 com.squareup.okhttp3:okhttp:4.12.0
 com.squareup.okio:okio-jvm:3.18.2
 com.squareup.okio:okio:3.18.2
