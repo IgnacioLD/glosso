@@ -1,8 +1,8 @@
 # Recursos graficos de la ficha de Play
 
 Los graficos que la ficha de Glosso necesita en Play Console, generados de
-forma reproducible desde el emulador: capturas de telefono y tablet (en, es, fr
-y de), el icono de la ficha y el grafico destacado. El crudo y lo compuesto
+forma reproducible desde el emulador: capturas de telefono y tablet (en, es, fr,
+de, ru, hi y ar), el icono de la ficha y el grafico destacado. El crudo y lo compuesto
 viven bajo `docs/store/`.
 
 El **texto** de la ficha (titulo, descripciones por locale) es otra cosa y vive en
@@ -23,10 +23,21 @@ los graficos.
 | `feature-1024x500.es.png` | grafico destacado (es) |
 | `feature-1024x500.fr.png` | grafico destacado (fr) |
 | `feature-1024x500.de.png` | grafico destacado (de) |
+| `feature-1024x500.ru.png` | grafico destacado (ru) |
+| `feature-1024x500.hi.png` | grafico destacado (hi) |
+| `feature-1024x500.ar.png` | grafico destacado (ar) |
 
 Las capturas disenadas son la pantalla real de la app dentro de un marco de movil
 dibujado a mano, sobre el fondo de marca, con un titular en Bricolage Grotesque y
-Plus Jakarta Sans (las fuentes de la app). El titular cambia por idioma.
+Plus Jakarta Sans (las fuentes de la app, que ya cubren el cirilico). El titular
+cambia por idioma. Para hindi y arabe, que esas fuentes no cubren, el titular va
+en Noto Sans Devanagari y Noto Sans Arabic: las mismas que la app web lleva en
+`shared/src/wasmJsMain/composeResources/font/` (OFL, textos en
+`licenses/fonts/`; aqui solo se usan para dibujar los graficos, no se
+distribuyen de nuevo). En esos dos idiomas el titular va sin tracking negativo y
+con mas interlineado, y en arabe todo se alinea a la derecha (el logo pasa
+arriba a la derecha y, en el grafico destacado, el movil a la izquierda), como
+hace la app.
 
 ## Como se regenera
 
@@ -39,15 +50,15 @@ microfono. Solo debug, apagado por defecto:
 
 ```sh
 ./gradlew :androidApp:assembleDebug -PglossoStoreScreenshots=true -PglossoDebugReleaseSigning=true
-adb -s emulator-5568 install -r androidApp/build/outputs/apk/debug/androidApp-debug.apk
+adb -s emulator-5568 install -r androidApp/build/outputs/apk/playstore/debug/androidApp-playstore-debug.apk
 ```
 
 ### 2. Capturar el crudo
 
 ```sh
-python3 tools/store/capture.py --serial emulator-5568 --locales en,es,fr,de --device phone
-python3 tools/store/capture.py --serial emulator-5568 --locales en,es,fr,de --device tablet7
-python3 tools/store/capture.py --serial emulator-5568 --locales en,es,fr,de --device tablet10
+python3 tools/store/capture.py --serial emulator-5568 --locales en,es,fr,de,ru,hi,ar --device phone
+python3 tools/store/capture.py --serial emulator-5568 --locales en,es,fr,de,ru,hi,ar --device tablet7
+python3 tools/store/capture.py --serial emulator-5568 --locales en,es,fr,de,ru,hi,ar --device tablet10
 ```
 
 El script configura el emulador (resolucion, densidad, tema claro, bateria al
@@ -63,9 +74,13 @@ dispositivos termina en el curso de ruso: cambia el idioma objetivo, guarda una
 leccion como la que esta en curso y la abre desde Hoy, para capturar el paso
 Contexto (las notas de cultura de "Cinco rosas para Masha", con el ejemplo que
 no se dice tachado) y el dialogo de "Entre amigas: Привет y Пока" con la
-traduccion visible. Los dialogos se desplazan hasta dejar el boton de
+traduccion visible. En ru, hi y ar no hay tomas de los cursos de ruso y espanol:
+sus titulos y notas (y, en espanol, los significados) aun no estan en esos
+idiomas y la captura mezclaria lenguas, asi que en esos huecos `compose.py` pone
+pantallas del curso de ingles (dialogo, "Tu turno" y la Biblioteca en telefono;
+practica libre en tablet). Los dialogos se desplazan hasta dejar el boton de
 traduccion bajo la etiqueta del paso, para que el encuadre sea igual en los
-cuatro idiomas aunque el titulo ocupe una o dos lineas. Requiere la red: la
+todos los idiomas aunque el titulo ocupe una o dos lineas. Requiere la red: la
 app es cloud-first, y sin servidor las pantallas de contenido salen con "Couldn't
 load".
 
@@ -77,7 +92,11 @@ python3 tools/store/compose.py --only phones,icon,feature
 ```
 
 Usa `rsvg-convert` con un `fontconfig` temporal que expone solo las fuentes de la
-app, de modo que los pesos de las fuentes variables salen como en la app. No hay
+app, de modo que los pesos de las fuentes variables salen como en la app. Fuerza
+`PANGOCAIRO_BACKEND=fc`: en macOS Pango usa CoreText por defecto, ignora ese
+`fontconfig` y dibuja todo en Helvetica sin avisar. Un espacio duro (`\u00a0`)
+en un titular mantiene juntas las palabras que no deben quedar en lineas
+distintas. No hay
 arte de terceros: el marco es un rectangulo redondeado con la pantalla recortada
 dentro.
 
@@ -97,7 +116,7 @@ subir):
 - [ ] **Icono**: `icon-512.png`, 512x512, PNG de 32 bits, sin esquinas
       redondeadas ni insignias (Play aplica su propia mascara).
 - [ ] **Grafico destacado**: `feature-1024x500.png` (y `.es.png`, `.fr.png`,
-      `.de.png`), 1024x500, opaco (sin transparencia), sin insignias ni botones de
+      `.de.png`, `.ru.png`, `.hi.png`, `.ar.png`), 1024x500, opaco (sin transparencia), sin insignias ni botones de
       "instalar".
 - [ ] **Telefono**: 2 a 8 capturas de `screenshots/framed/<idioma>/`, 1080x1920
       (9:16).
@@ -105,8 +124,8 @@ subir):
       1200x1920.
 - [ ] **Tablet 10"**: 2 a 8 capturas de `screenshots/framed-10in/<idioma>/`,
       1600x2560.
-- [ ] **Idiomas**: subir el juego `en`, el `es`, el `fr` y el `de` en su ficha de
-      idioma.
+- [ ] **Idiomas**: subir cada juego (`en`, `es`, `fr`, `de`, `ru`, `hi`, `ar`)
+      en su ficha de idioma (`ru-RU`, `hi-IN`, `ar`).
 - [ ] **Contenido**: sin promesas ajenas a la app, sin precios ni "gratis para
       siempre" en el grafico, sin capturas de dispositivos de terceros.
 - [ ] **Textos de la ficha**: titulo, descripcion corta y larga alineados con
