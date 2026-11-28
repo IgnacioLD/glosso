@@ -1,0 +1,7 @@
+- Neu: kurze Töne beim Antworten, abschaltbar in den Einstellungen.
+- Neu: die Einstellung „Nur Aussprache“ und in jeder Lektion eine Abkürzung direkt zur Aussprache.
+- Eine angefangene Lektion geht dort weiter, wo du aufgehört hast, egal von wo du sie öffnest.
+- Russischer Text nutzt die Schriften der App.
+- Lange Lautschriften werden richtig umbrochen.
+- Jeder Kurs aktualisiert seine Inhalte einzeln.
+- Absturz behoben, wenn ein Download lange auf WLAN wartete.

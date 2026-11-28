@@ -1,0 +1,7 @@
+- Nouveau : de petits sons quand vous répondez, désactivables dans les Réglages.
+- Nouveau : le réglage « Prononciation seulement » et un raccourci vers la prononciation dans chaque leçon.
+- Une leçon commencée reprend là où vous en étiez.
+- Le texte russe utilise les polices de l'application.
+- Les longues transcriptions phonétiques passent à la ligne.
+- Chaque cours met à jour son contenu séparément.
+- Correction d'un plantage quand un téléchargement attendait longtemps le Wi-Fi.

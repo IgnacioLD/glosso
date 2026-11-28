@@ -1,0 +1,7 @@
+- Nuevo: sonidos breves al responder, con un interruptor en Ajustes.
+- Nuevo: el ajuste "Solo pronunciación" y un atajo en cada lección para ir directo a pronunciar.
+- Una lección a medias se retoma donde la dejaste, la abras desde donde la abras.
+- El texto en ruso usa las fuentes propias de la app.
+- Las transcripciones fonéticas largas se ajustan bien.
+- Cada curso actualiza su contenido por separado.
+- Corregido un cierre cuando una descarga esperaba mucho rato al wifi.

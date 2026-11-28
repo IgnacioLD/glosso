@@ -1,0 +1,7 @@
+- New: short sounds when you answer, with a switch in Settings.
+- New: a "Pronunciation only" setting, and a shortcut in each lesson to go straight to pronunciation.
+- A lesson you left halfway resumes where you were, wherever you open it from.
+- Russian text uses the app's own fonts.
+- Long phonetic transcriptions wrap correctly.
+- Each course updates its content on its own.
+- Fixed a crash when a download waited a long time for Wi-Fi.
