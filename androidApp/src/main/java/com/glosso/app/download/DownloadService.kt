@@ -81,6 +81,18 @@ class DownloadService : Service() {
         return START_NOT_STICKY
     }
 
+    /**
+     * Android 15 caps dataSync services at 6 hours a day (a download paused or
+     * waiting for Wi-Fi keeps this one up) and crashes the app unless it stops
+     * within seconds. The transfer itself lives in DownloadManager and goes on
+     * unpinned, as it does when the service cannot be raised from the background.
+     */
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        scope.cancel()
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        stopSelf()
+    }
+
     override fun onDestroy() {
         scope.cancel()
         super.onDestroy()
