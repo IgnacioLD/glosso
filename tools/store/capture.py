@@ -62,6 +62,7 @@ MARKERS = {
         "dialogue": "Read or listen",
         "speak": "Your turn",
         "context": "Not said",
+        "context_step": "· Context",
     },
     "es": {
         "onboarding": "Aprende el idioma",
@@ -76,6 +77,7 @@ MARKERS = {
         "dialogue": "Lee o escucha",
         "speak": "Tu turno",
         "context": "No se dice",
+        "context_step": "· Contexto",
     },
     "fr": {
         "onboarding": "Apprends la langue",
@@ -90,6 +92,7 @@ MARKERS = {
         "dialogue": "Lis ou écoute",
         "speak": "À toi",
         "context": "Ne se dit pas",
+        "context_step": "· Contexte",
     },
     "de": {
         "onboarding": "Lerne die Sprache",
@@ -104,6 +107,7 @@ MARKERS = {
         "dialogue": "Lies oder höre",
         "speak": "Du bist dran",
         "context": "Sagt man nicht",
+        "context_step": "· Kontext",
     },
     "ru": {
         "onboarding": "Учите язык",
@@ -252,26 +256,34 @@ def tap_text(serial: str, label: str) -> bool:
     return True
 
 
-def tap_right_of(serial: str, label: str, offset: int, rtl: bool = False) -> bool:
-    """Tap [offset] px past the trailing edge of the node that shows [label]
-    (its right edge, or its left edge in a right-to-left interface)."""
+def bounds(serial: str, label: str) -> tuple[int, int, int, int] | None:
+    """The (x1, y1, x2, y2) bounds of the first node that shows [label]."""
     adb(serial, "shell", "uiautomator", "dump", "/sdcard/ui.xml", check=False)
     xml = adb(serial, "shell", "cat", "/sdcard/ui.xml", check=False)
     try:
         root = ET.fromstring(xml)
     except ET.ParseError:
-        return False
+        return None
     for n in root.iter("node"):
         text = (n.get("text") or n.get("content-desc") or "").strip()
         if label.lower() not in text.lower():
             continue
         m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", n.get("bounds") or "")
-        if not m:
-            continue
-        x1, y1, x2, y2 = map(int, m.groups())
-        tap(serial, (x1 - offset if rtl else x2 + offset, (y1 + y2) // 2))
-        return True
-    return False
+        if m:
+            x1, y1, x2, y2 = map(int, m.groups())
+            return x1, y1, x2, y2
+    return None
+
+
+def tap_right_of(serial: str, label: str, offset: int, rtl: bool = False) -> bool:
+    """Tap [offset] px past the trailing edge of the node that shows [label]
+    (its right edge, or its left edge in a right-to-left interface)."""
+    b = bounds(serial, label)
+    if not b:
+        return False
+    x1, y1, x2, y2 = b
+    tap(serial, (x1 - offset if rtl else x2 + offset, (y1 + y2) // 2))
+    return True
 
 
 def goto(serial: str, xy: tuple[int, int], marker: str, tries: int = 4, timeout: float = 8.0) -> bool:
@@ -423,12 +435,31 @@ def anchor_under_step(serial: str, label: str, step_marker: str, density: int, w
         drag(serial, w // 2, int(h * 0.75), int(h * 0.35))
         time.sleep(1.0)
         toggle = find_text(serial, label)
-    step = find_text(serial, step_marker)
+    step = bounds(serial, step_marker)
     if not (toggle and step):
         return
-    target = step[1] + int(130 * density / 480)
-    drag(serial, w // 2, int(h * 0.75), int(h * 0.75) - (toggle[1] - target))
-    time.sleep(1.0)
+    # From the label's bottom edge: it wraps to two lines next to the
+    # "go to pronunciation" link in some languages.
+    target = step[3] + int(105 * density / 480)
+    # A drag does not land to the pixel (touch slop, a little fling): measure
+    # again and correct, so the toggle never ends up under the edge fade.
+    for _ in range(3):
+        delta = toggle[1] - target
+        # A little low is harmless; any higher and the edge fade covers it.
+        if -10 <= delta < 40:
+            break
+        if delta < 0:
+            delta = min(delta, -40)  # drag() ignores moves under 40 px
+        drag(serial, w // 2, int(h * 0.6), int(h * 0.6) - delta)
+        time.sleep(1.0)
+        toggle = find_text(serial, label)
+        if not toggle:
+            # Scrolled past it: back off and measure again.
+            drag(serial, w // 2, int(h * 0.4), int(h * 0.4) + int(150 * density / 480))
+            time.sleep(1.0)
+            toggle = find_text(serial, label)
+            if not toggle:
+                return
 
 
 def open_course_lesson(serial: str, language: str, lesson_id: str, labels: dict) -> None:
@@ -630,9 +661,13 @@ def capture_locale(serial: str, locale: str, device: str, density: int) -> None:
         # marker decides whether the dialogue is really on screen yet.
         wait_for(serial, marker["dialogue"], 15)
         for _ in range(3):
-            if find_text(serial, marker["dialogue"]) and not find_text(serial, marker["context"]):
+            # Not every note shows the "not said" example: the step label
+            # ("Step 1 of 5 · Context") is checked too.
+            if (find_text(serial, marker["dialogue"]) and not find_text(serial, marker["context"])
+                    and not find_text(serial, marker["context_step"])):
                 break
-            tap_text(serial, labels["continue"])
+            # Exact label: a culture note can contain the word ("weiter").
+            tap_bottom(serial, labels["continue"])
             time.sleep(2.0)
         time.sleep(1.0)
         tap_text(serial, labels["translation"])
