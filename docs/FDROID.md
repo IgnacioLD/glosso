@@ -148,7 +148,7 @@ manifest and have no file format of their own yet.
 
 ## Releasing a version to F-Droid
 
-Checked for 2.5.5 (2227) on 2026-11-22: the steps below passed locally.
+Checked for 2.5.6 (2228) on 2026-11-28: the steps below passed locally.
 
 1. Bump `baseVersionName` and `versionCode` in `androidApp/build.gradle.kts`, add
    `fastlane/metadata/android/<locale>/changelogs/<versionCode>.txt` (max 500
