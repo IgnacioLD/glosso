@@ -42,6 +42,7 @@
     <string name="today_settings">Réglages</string>
     <string name="settings_reminder">Rappel de pratique</string>
     <string name="settings_reminder_desc">Facultatif. Une note discrète sur « Aujourd'hui » quand des jours passent sans pratiquer. Sans notifications.</string>
+    <string name="settings_reminder_desc_notify">Facultatif. Une note discrète sur Aujourd'hui quand des jours passent sans pratique et, si tu veux, une notification les jours où tu n'as pas encore pratiqué. Elle s'arrête toute seule si tu n'ouvres pas Glosso pendant trois jours.</string>
     <string name="settings_reminder_toggle">L'afficher sur « Aujourd'hui »</string>
     <string name="onboarding_target_language">Ta langue cible</string>
     <string name="onboarding_target_language_desc">La langue que tu veux apprendre.</string>
@@ -649,4 +650,14 @@
     <string name="settings_account_delete_failed">Impossible de supprimer le compte. Vérifiez votre connexion et réessayez.</string>
     <string name="usage_consent_accept">Accepter</string>
     <string name="usage_consent_decline">Refuser</string>
+    <string name="reminder_notification_title">Quelques minutes de pratique ?</string>
+    <string name="reminder_notification_body">Ta prochaine leçon t'attend quand tu veux.</string>
+    <string name="reminder_offer_title">Un petit rappel quotidien ?</string>
+    <string name="reminder_offer_body">Une seule notification à l'heure que tu choisis, seulement les jours où tu n'as pas encore pratiqué. Si tu fais une pause, il se tait au bout de trois jours.</string>
+    <string name="reminder_offer_yes">Me le rappeler à %1$s</string>
+    <string name="reminder_choose_time">Choisir l'heure</string>
+    <string name="reminder_offer_no">Non merci</string>
+    <string name="reminder_settings_toggle">Notification quotidienne</string>
+    <string name="reminder_settings_time">Heure</string>
+    <string name="reminder_time_ok">OK</string>
 </resources>

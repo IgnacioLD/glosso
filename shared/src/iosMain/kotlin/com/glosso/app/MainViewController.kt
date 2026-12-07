@@ -53,6 +53,7 @@ data class IosBuild(
  */
 fun MainViewController(build: IosBuild = IosBuild()): UIViewController {
     val services = IosHost.start(build)
+    reminderAlarms = IosReminderAlarms
     return ComposeUIViewController {
         setSingletonImageLoaderFactory { glossoImageLoader(PlatformContext) }
         ProvideAppServices(services) {

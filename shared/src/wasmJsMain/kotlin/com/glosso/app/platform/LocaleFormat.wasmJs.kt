@@ -35,3 +35,9 @@ private fun intlDate(epochDay: Double, tag: String, options: String): String = j
 )
 
 internal fun navigatorLanguage(): String = js("navigator.language || 'en'")
+
+// The web offers no reminder, the only caller; a plain 24-hour time is enough.
+actual fun formatTimeOfDay(minuteOfDay: Int): String =
+    "${minuteOfDay / 60}:${(minuteOfDay % 60).toString().padStart(2, '0')}"
+
+actual fun uses24HourClock(): Boolean = true

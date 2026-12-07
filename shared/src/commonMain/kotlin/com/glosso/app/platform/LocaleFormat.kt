@@ -33,3 +33,9 @@ expect fun currentLocaleTag(): String
 
 /** ISO day of the week of [epochDay]: 1 is Monday, 7 is Sunday (1970-01-01 was a Thursday). */
 fun isoDayOfWeek(epochDay: Long): Int = (epochDay + 3).mod(7) + 1
+
+/** [minuteOfDay] as the device writes a time of day ("19:00", "7:00 PM"). */
+expect fun formatTimeOfDay(minuteOfDay: Int): String
+
+/** Whether the device writes times on a 24-hour clock, for the time picker. */
+expect fun uses24HourClock(): Boolean

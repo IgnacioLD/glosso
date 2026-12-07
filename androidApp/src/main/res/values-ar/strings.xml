@@ -4,5 +4,7 @@
     <!-- Downloads (background service and its notification) -->
     <string name="download_channel_name">التنزيلات</string>
     <string name="download_channel_description">تستمر التنزيلات بعد مغادرة التطبيق.</string>
+    <string name="reminder_channel_name">التذكير اليومي</string>
+    <string name="reminder_channel_description">ملاحظة في الأيام التي لم تتدرب فيها بعد، في الوقت الذي اخترته.</string>
 
 </resources>

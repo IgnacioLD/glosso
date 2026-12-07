@@ -343,6 +343,7 @@
     <string name="settings_accent">اللهجة</string>
     <string name="settings_reminder">تذكير بالتدريب</string>
     <string name="settings_reminder_desc">اختياري. ملاحظة بسيطة في شاشة «اليوم» عندما تمر أيام بلا تدريب. بلا إشعارات.</string>
+    <string name="settings_reminder_desc_notify">اختياري. ملاحظة هادئة في «اليوم» عندما تمرّ أيام دون تدريب، وإذا أردت، إشعار واحد في الأيام التي لم تتدرب فيها بعد. يتوقف تلقائيًا إذا لم تفتح Glosso لثلاثة أيام.</string>
     <string name="settings_reminder_toggle">إظهاره في شاشة «اليوم»</string>
     <string name="settings_ondevice">التقييم على الجهاز</string>
     <string name="settings_ondevice_desc">اختياري. قيّم نطقك على هذا الجهاز، بلا سحابة وبلا اتصال. حجم النموذج نحو %1$s. وإذا كان الصوت غير صالح للتقييم، فسيخبرك بذلك.</string>
@@ -676,4 +677,14 @@
     <string name="settings_account_deleted">تم حذف حسابك وبياناتك.</string>
     <string name="settings_account_delete_failed">تعذّر حذف الحساب. تحقق من الاتصال وحاول مرة أخرى.</string>
     <string name="settings_usage_desc_anonymous">أحداث مجهولة، مثل الدروس المكتملة وفئات الدرجات، تُرسل إلى خوادم Glosso فقط. لا تحمل أي معرّف يربطها بك. لا صوت ولا إعلانات ولا بيع للبيانات.</string>
+    <string name="reminder_notification_title">بضع دقائق من التدريب؟</string>
+    <string name="reminder_notification_body">درسك التالي جاهز متى شئت.</string>
+    <string name="reminder_offer_title">هل تريد تذكيرًا يوميًا لطيفًا؟</string>
+    <string name="reminder_offer_body">إشعار واحد في الوقت الذي تختاره، فقط في الأيام التي لم تتدرب فيها بعد. إذا أخذت استراحة، يتوقف بعد ثلاثة أيام.</string>
+    <string name="reminder_offer_yes">ذكّرني الساعة %1$s</string>
+    <string name="reminder_choose_time">اختيار الوقت</string>
+    <string name="reminder_offer_no">لا، شكرًا</string>
+    <string name="reminder_settings_toggle">إشعار يومي</string>
+    <string name="reminder_settings_time">الوقت</string>
+    <string name="reminder_time_ok">تم</string>
 </resources>

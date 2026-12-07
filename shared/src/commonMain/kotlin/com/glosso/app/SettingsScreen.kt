@@ -331,7 +331,7 @@ fun SettingsScreen(onBack: () -> Unit, vm: ScoringViewModel = scoringViewModel()
             SectionLabel(stringResource(Res.string.settings_reminder))
             Spacer(Modifier.height(Space.x8))
             Text(
-                stringResource(Res.string.settings_reminder_desc),
+                stringResource(if (reminderAlarms != null) Res.string.settings_reminder_desc_notify else Res.string.settings_reminder_desc),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -354,6 +354,7 @@ fun SettingsScreen(onBack: () -> Unit, vm: ScoringViewModel = scoringViewModel()
                     },
                 )
             }
+            ReminderNotificationRows()
 
             if (LocalAppConfig.current.offlineDownloads) {
                 SectionBreak()

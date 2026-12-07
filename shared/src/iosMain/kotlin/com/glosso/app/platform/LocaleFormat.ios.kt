@@ -64,3 +64,15 @@ actual fun narrowWeekdayNames(): List<String> {
 
 @Composable
 actual fun currentLocaleTag(): String = remember { NSLocale.currentLocale.localeIdentifier.replace('_', '-') }
+
+private fun timePattern(): String =
+    NSDateFormatter.dateFormatFromTemplate("jm", 0u, NSLocale.currentLocale) ?: "HH:mm"
+
+actual fun formatTimeOfDay(minuteOfDay: Int): String =
+    NSDateFormatter().apply {
+        dateFormat = timePattern()
+        timeZone = utc
+        locale = NSLocale.currentLocale
+    }.stringFromDate(NSDate.dateWithTimeIntervalSince1970(minuteOfDay * 60.0))
+
+actual fun uses24HourClock(): Boolean = 'H' in timePattern() || 'k' in timePattern()

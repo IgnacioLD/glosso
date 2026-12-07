@@ -40,3 +40,11 @@ actual fun narrowWeekdayNames(): List<String> =
 
 @Composable
 actual fun currentLocaleTag(): String = LocalConfiguration.current.locales[0].toLanguageTag()
+
+private fun timePattern(): String = DateFormat.getBestDateTimePattern(Locale.getDefault(), "jm")
+
+actual fun formatTimeOfDay(minuteOfDay: Int): String =
+    DateTimeFormatter.ofPattern(timePattern(), Locale.getDefault())
+        .format(java.time.LocalTime.of(minuteOfDay / 60, minuteOfDay % 60))
+
+actual fun uses24HourClock(): Boolean = 'H' in timePattern() || 'k' in timePattern()

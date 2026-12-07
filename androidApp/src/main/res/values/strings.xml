@@ -14,5 +14,7 @@
     <!-- Downloads (background service and its notification) -->
     <string name="download_channel_name">Downloads</string>
     <string name="download_channel_description">Keeps downloads going when you leave the app.</string>
+    <string name="reminder_channel_name">Daily reminder</string>
+    <string name="reminder_channel_description">One note on days you haven\'t practiced yet, at the time you chose.</string>
 
 </resources>

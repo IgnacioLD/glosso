@@ -205,6 +205,7 @@ internal fun ShellState.screenName(lessonActive: Boolean, storyReading: Boolean)
 
 @Composable
 fun GlossoApp() {
+    ReminderPlanner()
     var shell by rememberSaveable(stateSaver = ShellStateSaver) { mutableStateOf(ShellState()) }
     val destination = shell.destination
     val route = shell.route

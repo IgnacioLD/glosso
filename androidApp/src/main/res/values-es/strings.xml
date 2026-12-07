@@ -4,5 +4,7 @@
     <!-- Downloads (background service and its notification) -->
     <string name="download_channel_name">Descargas</string>
     <string name="download_channel_description">Mantiene las descargas aunque salgas de la app.</string>
+    <string name="reminder_channel_name">Recordatorio diario</string>
+    <string name="reminder_channel_description">Una nota los días que aún no hayas practicado, a la hora que elegiste.</string>
 
 </resources>

@@ -46,7 +46,7 @@
     <string name="today_continue">Continue</string>
     <string name="today_browse">See the course</string>
     <string name="today_practice_desc">Loose sentences for a spare minute. Glosso picks the sounds you need most.</string>
-    <string name="today_practice_start">Practise now</string>
+    <string name="today_practice_start">Practice now</string>
     <string name="today_reminder_title">A few days have passed</string>
     <!-- Always shown for 2 or more days (REMINDER_AFTER_DAYS), so the plural is
          not ambiguous; lint cannot see the caller's guard. -->
@@ -346,6 +346,7 @@
     <string name="settings_accent">Accent</string>
     <string name="settings_reminder">Practice reminder</string>
     <string name="settings_reminder_desc">Optional. A quiet note on Today when days pass without practicing. No notifications.</string>
+    <string name="settings_reminder_desc_notify">Optional. A quiet note on Today when days pass without practicing and, if you want, one notification on days you haven't practiced yet. It stops by itself if you don't open Glosso for three days.</string>
     <string name="settings_reminder_toggle">Show it on Today</string>
     <string name="settings_ondevice">On-device scoring</string>
     <string name="settings_ondevice_desc">Optional. Score on this device, with no cloud and no connection; about %1$s. If the audio isn't usable, it tells you so.</string>
@@ -675,4 +676,14 @@
     <string name="settings_account_delete_failed">Could not delete your account. Check your connection and try again.</string>
     <string name="usage_consent_accept">Accept</string>
     <string name="usage_consent_decline">Decline</string>
+    <string name="reminder_notification_title">A few minutes of practice?</string>
+    <string name="reminder_notification_body">Your next lesson is ready whenever you are.</string>
+    <string name="reminder_offer_title">Want a gentle daily reminder?</string>
+    <string name="reminder_offer_body">One notification at a time you choose, only on days you haven't practiced yet. If you take a break, it goes quiet after three days.</string>
+    <string name="reminder_offer_yes">Remind me at %1$s</string>
+    <string name="reminder_choose_time">Choose the time</string>
+    <string name="reminder_offer_no">No thanks</string>
+    <string name="reminder_settings_toggle">Daily notification</string>
+    <string name="reminder_settings_time">Time</string>
+    <string name="reminder_time_ok">Done</string>
 </resources>

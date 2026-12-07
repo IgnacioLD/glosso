@@ -22,7 +22,7 @@ actual fun rememberPermissionRequest(
                 AppPermission.MICROPHONE ->
                     AVAudioSession.sharedInstance().recordPermission == AVAudioSessionRecordPermissionGranted
                 // Downloads on iOS run in a background URLSession and need no
-                // notification. TODO(ios phase 3): ask for it with the daily reminder.
+                // notification; the daily reminder asks for it itself (IosReminderAlarms).
                 AppPermission.NOTIFICATIONS -> true
             }
 

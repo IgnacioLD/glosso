@@ -128,7 +128,13 @@ fun TodayScreen(
             }
 
             val practiceDays = progress.days.count { it.value > 0 }
-            if (supportCardDue(practiceDays, todayEpochDay(), supportHiddenUntil, tipJar != null)) {
+            val reminder by ReminderNotifications.settings.collectAsState()
+            LaunchedEffect(Unit) { ReminderNotifications.ensureInitialized(context) }
+            // One ask at a time: the reminder offer comes first (after the first
+            // lesson), the support card only once it is answered.
+            if (reminderOfferDue(reminder, progress)) {
+                ReminderOfferCard(modifier = Modifier.padding(top = Space.x24))
+            } else if (supportCardDue(practiceDays, todayEpochDay(), supportHiddenUntil, tipJar != null)) {
                 SupportCard(
                     onSupported = { SupportPrompt.hideFor(context, SUPPORT_THANKS_DAYS, fromNextVisit = true) },
                     onLater = { SupportPrompt.hideFor(context, SUPPORT_LATER_DAYS) },
