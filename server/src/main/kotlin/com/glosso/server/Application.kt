@@ -341,7 +341,8 @@ private val HstsHeader = createApplicationPlugin("HstsHeader") {
 }
 
 fun main() {
-    if (System.getenv("GLOSSO_DEBUG") != null) EngineLog.enabled = true
+    // Compose passes GLOSSO_DEBUG as an empty string when unset: only a value turns logging on.
+    if (!System.getenv("GLOSSO_DEBUG").isNullOrBlank()) EngineLog.enabled = true
     val port = System.getenv("PORT")?.toIntOrNull() ?: 8080
     // The slow-client window (slowloris, hung uploads) and the response timeout
     // are enforced by the Caddy edge (`servers { timeouts { ... } }` in

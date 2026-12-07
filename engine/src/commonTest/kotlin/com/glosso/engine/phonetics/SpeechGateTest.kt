@@ -88,6 +88,8 @@ class SpeechGateTest {
     fun `short clips are rejected`() {
         assertTrue(SpeechGate.isTooShort(SpeechGate.MIN_SAMPLES - 1))
         assertFalse(SpeechGate.isTooShort(SpeechGate.MIN_SAMPLES))
+        assertTrue(SpeechGate.isTooLong(SpeechGate.MAX_SAMPLES + 1))
+        assertFalse(SpeechGate.isTooLong(SpeechGate.MAX_SAMPLES))
     }
 
     @Test

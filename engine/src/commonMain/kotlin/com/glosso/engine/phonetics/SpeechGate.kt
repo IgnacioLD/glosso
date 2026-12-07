@@ -24,6 +24,13 @@ object SpeechGate {
     /** 250 ms at 16 kHz - anything shorter cannot be a sentence. */
     const val MIN_SAMPLES = 4_000
 
+    /**
+     * 30 s at 16 kHz. The model's attention grows with the square of the take's
+     * length: a 2-minute take needs gigabytes and minutes of CPU, and no practice
+     * sentence takes this long to say.
+     */
+    const val MAX_SAMPLES = 480_000
+
     /** Blank frames carry no phone; a real attempt emits well over this. */
     const val MIN_VOICED_FRAMES = 5
 
@@ -122,6 +129,8 @@ object SpeechGate {
     }
 
     fun isTooShort(sampleCount: Int): Boolean = sampleCount < MIN_SAMPLES
+
+    fun isTooLong(sampleCount: Int): Boolean = sampleCount > MAX_SAMPLES
 
     fun isTooQuiet(rms: Float): Boolean = rms < MIN_RMS
 

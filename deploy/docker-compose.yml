@@ -145,7 +145,10 @@ services:
       GLOSSO_FLAG_ACCOUNTS: ${GLOSSO_FLAG_ACCOUNTS:-}
       GLOSSO_FLAG_ADAPTIVE_EXERCISES: ${GLOSSO_FLAG_ADAPTIVE_EXERCISES:-}
       GLOSSO_FLAG_ADVANCED_ANALYTICS: ${GLOSSO_FLAG_ADVANCED_ANALYTICS:-}
-      JAVA_OPTS: "${GLOSSO_JAVA_OPTS:--Xms128m -Xmx1536m}"
+      # The heap peaked at 320 MB in 15 days of production; the rest of the limit is the ONNX
+      # models, which live outside it. A heap OOM exits so Docker restarts the server instead of
+      # leaving it half alive.
+      JAVA_OPTS: "${GLOSSO_JAVA_OPTS:--Xms128m -Xmx1024m -XX:+ExitOnOutOfMemoryError}"
     # Endurecimiento del contenedor (A05): sin root, raiz de solo lectura. Los
     # assets van montados :ro, PostgreSQL va por red y el registro de voces tiene
     # su propio volumen escribible; los unicos sitios donde el proceso escribe son
