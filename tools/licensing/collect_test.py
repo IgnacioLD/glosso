@@ -21,6 +21,7 @@ import json
 import os
 import sys
 import unittest
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -178,6 +179,19 @@ class TestDependencyScopes(unittest.TestCase):
         self.assertEqual(scopes["io.ktor:ktor-server-netty"], "server")
         self.assertEqual(scopes["org.robolectric:robolectric"], "test")
         self.assertEqual(scopes["io.ktor:ktor-client-mock"], "test")
+
+    def test_scopes_do_not_depend_on_where_the_repo_lives(self):
+        # F-Droid's build server checks the repo out under a `build/` directory.
+        import shutil
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = Path(tmp) / "build" / "repo"
+            for f in [collect.ROOT / "gradle/libs.versions.toml", *collect.ROOT.glob("*/build.gradle.kts"),
+                      collect.ROOT / "build.gradle.kts"]:
+                dest = copy / f.relative_to(collect.ROOT)
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy(f, dest)
+            self.assertEqual(collect.declared_dependency_scopes(copy), collect.declared_dependency_scopes())
 
     def test_runtime_modules_are_always_app(self):
         # Curated rows state their own distribution on purpose (e.g. the Compose

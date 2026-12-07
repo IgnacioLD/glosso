@@ -47,8 +47,9 @@ build() { # <dir> <signed|unsigned>: a fresh clone of the tag, built the way the
   git clone -q --branch "$tag" "$repo" "$1"
   for path in $removed; do rm -f "$1/$path"; done
   if [[ "$2" == unsigned ]]; then
-    # An empty Gradle home, like F-Droid's build server: a check that passes only
-    # because this machine has some POM cached must fail here too.
+    # Like F-Droid's build server: an empty Gradle home (a check that passes only
+    # because this machine has some POM cached must fail here too) and a checkout
+    # under a `build/` directory (see $work/build above).
     (cd "$1" && env -u SIGNING_STORE_FILE -u SIGNING_ALIAS -u SIGNING_STORE_PASS -u SIGNING_KEY_PASS \
       GRADLE_USER_HOME="$work/gradle-home" ./gradlew -q --no-daemon :androidApp:assembleFdroidRelease -Pglosso.ios=false -Pglosso.web=false)
   else
@@ -57,9 +58,9 @@ build() { # <dir> <signed|unsigned>: a fresh clone of the tag, built the way the
 }
 echo "building $tag twice (signed, and unsigned as F-Droid will)..."
 build "$work/signed" signed
-build "$work/unsigned" unsigned
+build "$work/build/unsigned" unsigned
 signed="$work/signed/androidApp/build/outputs/apk/fdroid/release/androidApp-fdroid-release.apk"
-unsigned="$work/unsigned/androidApp/build/outputs/apk/fdroid/release/androidApp-fdroid-release-unsigned.apk"
+unsigned="$work/build/unsigned/androidApp/build/outputs/apk/fdroid/release/androidApp-fdroid-release-unsigned.apk"
 
 apksigcopier compare "$signed" --unsigned "$unsigned"
 pinned="$(sed -nE 's/^AllowedAPKSigningKeys: *([0-9a-f]+).*/\1/p' "$recipe")"

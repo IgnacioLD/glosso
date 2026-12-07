@@ -106,8 +106,10 @@ applies only if present and the recipe also deletes.
 F-Droid's build too, with an empty Gradle cache and only the fdroid flavor's
 dependencies downloaded, so a Play-only entry must not depend on its POM being
 cached: those are pinned in `ID_OVERRIDES`/`GROUP_RULES` in
-`tools/licensing/collect.py` (2.5.7 failed there on Play Billing; 2.5.8 is the
-first F-Droid build).
+`tools/licensing/collect.py` (2.5.7 failed there on Play Billing). The server
+also checks the repo out under a `build/` directory, which once made
+`collect.py` skip every build file (2.5.8); `release.sh` builds from such a
+path too.
 
 **Self-updater.** None. The server's version policy is only a dismissible notice
 with no link and no download.
