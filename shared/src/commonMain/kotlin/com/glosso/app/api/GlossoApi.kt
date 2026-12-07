@@ -18,6 +18,7 @@ import com.glosso.engine.model.localized
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.engine.HttpClientEngine
+import io.ktor.client.plugins.HttpRequestRetry
 import io.ktor.client.plugins.HttpSend
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.cache.HttpCache
@@ -34,6 +35,7 @@ import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpMethod
 import kotlinx.coroutines.delay
 import kotlin.random.Random
 import io.ktor.client.plugins.timeout
@@ -244,6 +246,17 @@ class GlossoApi(
         // touches POST, so score and events stay uncached.
         install(HttpCache) {
             publicStorage(contentCache ?: CacheStorage.Disabled)
+        }
+        // A restarting server answers the proxy's HTML 502 for a few seconds, and
+        // one such answer used to fail the whole lesson (`content_failed` with
+        // NoTransformationFoundException). Reads are retried; posts never are: a
+        // score has its own busy-retry and must not be sent twice. No connection
+        // is not retried: it only delays the offline state.
+        install(HttpRequestRetry) {
+            retryIf(maxRetries = 2) { request, response ->
+                retriesRequest(request.method) && response.status.value in 500..599
+            }
+            exponentialDelay(base = 2.0, maxDelayMs = 4_000)
         }
     }.also { client ->
         // HttpSend sees only real exchanges, never a cache hit, so the Date header
@@ -741,3 +754,6 @@ private const val ANALYTICS_HEADER = "X-Analytics"
 
 /** A 64-hex-character SHA-256, so a stray 404 page is never taken as a digest. */
 private val SHA256_HEX = Regex("[0-9a-fA-F]{64}")
+
+/** Only reads are retried: they change nothing on the server. */
+internal fun retriesRequest(method: HttpMethod): Boolean = method == HttpMethod.Get || method == HttpMethod.Head

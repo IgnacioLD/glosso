@@ -131,6 +131,7 @@
     <string name="lessons_size_unavailable">Без интернета размер неизвестен</string>
     <string name="lessons_download_detail">На устройство скачаются текст урока, аудио, иллюстрации и все упражнения. Обычно приложение работает через интернет, а этот урок будет доступен и без него.</string>
     <string name="lessons_download_for_offline">Скачать на устройство</string>
+    <string name="lessons_download_level">Скачать весь %1$s (%2$d)</string>
     <string name="lessons_storage">Занято на устройстве: %1$s</string>
     <string name="lessons_delete_device">Удалить с устройства</string>
     <string name="lessons_offline_needs_connection">Для скачивания нужен интернет. Подключитесь и попробуйте ещё раз.</string>
@@ -323,6 +324,7 @@
     <string name="settings_accent">Акцент</string>
     <string name="settings_reminder">Напоминание о занятиях</string>
     <string name="settings_reminder_desc">Необязательно. Ненавязчивое напоминание на экране «Сегодня», если вы несколько дней не занимались. Без уведомлений.</string>
+    <string name="settings_reminder_desc_notify">Необязательно. Ненавязчивая заметка на экране «Сегодня», когда проходят дни без практики, и, если хотите, одно уведомление в дни, когда вы ещё не занимались. Оно само прекратится, если вы не откроете Glosso три дня.</string>
     <string name="settings_reminder_toggle">Показывать на экране «Сегодня»</string>
     <string name="settings_ondevice">Оценка на устройстве</string>
     <string name="settings_ondevice_desc">Необязательно. Оценка прямо на устройстве, без облака и интернета. Размер модели: около %1$s. Если запись не подойдёт, приложение об этом скажет.</string>
@@ -645,4 +647,14 @@
     <string name="settings_account_deleted">Ваш аккаунт и данные удалены.</string>
     <string name="settings_account_delete_failed">Не удалось удалить аккаунт. Проверьте подключение и попробуйте ещё раз.</string>
     <string name="settings_usage_desc_anonymous">Анонимные события, например завершённые уроки и диапазоны оценок, которые отправляются только на серверы Glosso. В них нет идентификатора, связывающего их с вами. Без аудио, без рекламы и без продажи данных.</string>
+    <string name="reminder_notification_title">Пару минут практики?</string>
+    <string name="reminder_notification_body">Следующий урок ждёт, когда вам будет удобно.</string>
+    <string name="reminder_offer_title">Включить мягкое ежедневное напоминание?</string>
+    <string name="reminder_offer_body">Одно уведомление в выбранное время и только в дни, когда вы ещё не занимались. Если вы сделаете перерыв, через три дня оно затихнет.</string>
+    <string name="reminder_offer_yes">Напоминать в %1$s</string>
+    <string name="reminder_choose_time">Выбрать время</string>
+    <string name="reminder_offer_no">Нет, спасибо</string>
+    <string name="reminder_settings_toggle">Ежедневное уведомление</string>
+    <string name="reminder_settings_time">Время</string>
+    <string name="reminder_time_ok">Готово</string>
 </resources>

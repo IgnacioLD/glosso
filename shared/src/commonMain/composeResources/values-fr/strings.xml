@@ -42,6 +42,7 @@
     <string name="today_settings">Réglages</string>
     <string name="settings_reminder">Rappel de pratique</string>
     <string name="settings_reminder_desc">Facultatif. Une note discrète sur « Aujourd'hui » quand des jours passent sans pratiquer. Sans notifications.</string>
+    <string name="settings_reminder_desc_notify">Facultatif. Une note discrète sur Aujourd'hui quand des jours passent sans pratique et, si tu veux, une notification les jours où tu n'as pas encore pratiqué. Elle s'arrête toute seule si tu n'ouvres pas Glosso pendant trois jours.</string>
     <string name="settings_reminder_toggle">L'afficher sur « Aujourd'hui »</string>
     <string name="onboarding_target_language">Ta langue cible</string>
     <string name="onboarding_target_language_desc">La langue que tu veux apprendre.</string>
@@ -152,6 +153,7 @@
     <string name="lessons_size_unavailable">Taille indisponible hors ligne</string>
     <string name="lessons_download_detail">Télécharge la base, son audio et ses visuels, les exercices et les entraînements de prononciation sur cet appareil. Le cloud reste la norme.</string>
     <string name="lessons_download_for_offline">Télécharger hors ligne</string>
+    <string name="lessons_download_level">Tout télécharger en %1$s (%2$d)</string>
     <string name="lessons_storage">Stockage hors ligne : %1$s utilisés</string>
     <string name="lessons_delete_device">Supprimer de l'appareil</string>
     <string name="lessons_offline_needs_connection">Il faut une connexion pour télécharger. Connecte-toi et réessaie.</string>
@@ -648,4 +650,14 @@
     <string name="settings_account_delete_failed">Impossible de supprimer le compte. Vérifiez votre connexion et réessayez.</string>
     <string name="usage_consent_accept">Accepter</string>
     <string name="usage_consent_decline">Refuser</string>
+    <string name="reminder_notification_title">Quelques minutes de pratique ?</string>
+    <string name="reminder_notification_body">Ta prochaine leçon t'attend quand tu veux.</string>
+    <string name="reminder_offer_title">Un petit rappel quotidien ?</string>
+    <string name="reminder_offer_body">Une seule notification à l'heure que tu choisis, seulement les jours où tu n'as pas encore pratiqué. Si tu fais une pause, il se tait au bout de trois jours.</string>
+    <string name="reminder_offer_yes">Me le rappeler à %1$s</string>
+    <string name="reminder_choose_time">Choisir l'heure</string>
+    <string name="reminder_offer_no">Non merci</string>
+    <string name="reminder_settings_toggle">Notification quotidienne</string>
+    <string name="reminder_settings_time">Heure</string>
+    <string name="reminder_time_ok">OK</string>
 </resources>

@@ -1,0 +1,3 @@
+- Optional daily reminder: one gentle notification at the time you choose, never on days you already practiced, and it goes quiet after three days away.
+- Download a whole level for offline use in one tap.
+- Lessons load more reliably when the server is busy.

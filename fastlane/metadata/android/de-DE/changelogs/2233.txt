@@ -1,0 +1,3 @@
+- Optionale tägliche Erinnerung: eine sanfte Benachrichtigung zur gewünschten Uhrzeit, nie an Tagen, an denen du schon geübt hast, und nach drei Tagen Pause verstummt sie.
+- Lade eine ganze Stufe mit einem Tipp für die Offline-Nutzung herunter.
+- Lektionen laden zuverlässiger, wenn der Server ausgelastet ist.

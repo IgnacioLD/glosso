@@ -72,6 +72,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -1598,6 +1599,8 @@ private fun DownloadSheet(
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
+        // Short enough to open whole, so the level button is never cut in half.
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
         Column(
@@ -1700,6 +1703,24 @@ private fun DownloadSheet(
                         },
                         enabled = !estimating,
                     )
+                    // The rest of this level too, for a learner taking the course offline.
+                    val level = levelToDownload(lesson, state.lessons, offline.downloadedIds)
+                    if (level.size > 1) {
+                        Spacer(Modifier.height(Space.x8))
+                        SecondaryButton(
+                            onClick = {
+                                vm.downloadLessons(level)
+                                requestNotifications()
+                                onDismiss()
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(
+                                stringResource(Res.string.lessons_download_level, lesson.level, level.size),
+                                style = MaterialTheme.typography.labelLarge,
+                            )
+                        }
+                    }
                     offline.error?.let { message ->
                         Spacer(Modifier.height(Space.x12))
                         Text(
@@ -1722,3 +1743,11 @@ private fun DownloadSheet(
         }
     }
 }
+
+/**
+ * The lessons of [lesson]'s level not on the device yet, [lesson] first, in
+ * course order: what "download the whole level" fetches.
+ */
+internal fun levelToDownload(lesson: LessonModel, lessons: List<LessonModel>, downloaded: Set<String>): List<LessonModel> =
+    (listOf(lesson) + lessons.filter { it.level == lesson.level && it.id != lesson.id })
+        .filter { it.id !in downloaded }

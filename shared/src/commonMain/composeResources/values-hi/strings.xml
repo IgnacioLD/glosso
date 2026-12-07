@@ -138,6 +138,7 @@
     <string name="lessons_size_unavailable">ऑफ़लाइन होने पर साइज़ नहीं दिखता</string>
     <string name="lessons_download_detail">लेसन का टेक्स्ट, ऑडियो, तस्वीरें, एक्सरसाइज़ और ड्रिल इस डिवाइस पर डाउनलोड करें। आम तौर पर सब कुछ क्लाउड से ही चलता है।</string>
     <string name="lessons_download_for_offline">ऑफ़लाइन के लिए डाउनलोड करें</string>
+    <string name="lessons_download_level">पूरा %1$s डाउनलोड करें (%2$d)</string>
     <string name="lessons_storage">ऑफ़लाइन स्टोरेज: %1$s इस्तेमाल हुआ</string>
     <string name="lessons_delete_device">डिवाइस से डिलीट करें</string>
     <string name="lessons_offline_needs_connection">डाउनलोड के लिए कनेक्शन चाहिए। कनेक्ट करके फिर से कोशिश करें।</string>
@@ -334,6 +335,7 @@
     <string name="settings_accent">एक्सेंट</string>
     <string name="settings_reminder">प्रैक्टिस रिमाइंडर</string>
     <string name="settings_reminder_desc">ऑप्शनल। कुछ दिन प्रैक्टिस न होने पर आज वाली स्क्रीन पर एक छोटा-सा नोट दिखता है। कोई नोटिफ़िकेशन नहीं।</string>
+    <string name="settings_reminder_desc_notify">वैकल्पिक। जब कुछ दिन बिना अभ्यास के बीत जाएँ तो आज पर एक शांत नोट, और अगर आप चाहें, तो उन दिनों एक सूचना जब आपने अभी तक अभ्यास नहीं किया। अगर आप तीन दिन Glosso नहीं खोलते, तो यह अपने-आप रुक जाती है।</string>
     <string name="settings_reminder_toggle">आज वाली स्क्रीन पर दिखाएँ</string>
     <string name="settings_ondevice">ऑन-डिवाइस स्कोरिंग</string>
     <string name="settings_ondevice_desc">ऑप्शनल। इसी डिवाइस पर स्कोर पाएँ, बिना क्लाउड और बिना कनेक्शन के; साइज़ लगभग %1$s। अगर ऑडियो ठीक न हो, तो यह आपको बता देगा।</string>
@@ -664,4 +666,14 @@
     <string name="settings_account_deleted">आपका खाता और डेटा डिलीट कर दिया गया है।</string>
     <string name="settings_account_delete_failed">खाता डिलीट नहीं हो सका। अपना कनेक्शन जाँचें और फिर से कोशिश करें।</string>
     <string name="settings_usage_desc_anonymous">अनाम इवेंट, जैसे पूरे किए गए पाठ और स्कोर की श्रेणियाँ, जो सिर्फ़ Glosso के सर्वर पर भेजे जाते हैं। इनमें ऐसी कोई आईडी नहीं होती जो इन्हें आपसे जोड़े। कोई ऑडियो नहीं, कोई विज्ञापन नहीं, आपका डेटा कभी बेचा नहीं जाता।</string>
+    <string name="reminder_notification_title">कुछ मिनट अभ्यास करें?</string>
+    <string name="reminder_notification_body">आपका अगला पाठ तैयार है, जब भी आप चाहें।</string>
+    <string name="reminder_offer_title">क्या आप रोज़ एक हल्का रिमाइंडर चाहते हैं?</string>
+    <string name="reminder_offer_body">आपके चुने समय पर सिर्फ़ एक सूचना, और सिर्फ़ उन दिनों जब आपने अभी तक अभ्यास नहीं किया। अगर आप ब्रेक लेते हैं, तो तीन दिन बाद यह बंद हो जाता है।</string>
+    <string name="reminder_offer_yes">%1$s बजे याद दिलाएँ</string>
+    <string name="reminder_choose_time">समय चुनें</string>
+    <string name="reminder_offer_no">नहीं, धन्यवाद</string>
+    <string name="reminder_settings_toggle">रोज़ की सूचना</string>
+    <string name="reminder_settings_time">समय</string>
+    <string name="reminder_time_ok">हो गया</string>
 </resources>

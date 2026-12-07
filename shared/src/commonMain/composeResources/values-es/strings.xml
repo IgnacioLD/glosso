@@ -133,6 +133,7 @@
     <string name="lessons_size_unavailable">Tamaño no disponible sin conexión</string>
     <string name="lessons_download_detail">Descarga la base, su audio y sus imágenes, los ejercicios y sus prácticas de pronunciación a este dispositivo. La nube sigue siendo lo normal.</string>
     <string name="lessons_download_for_offline">Descargar para offline</string>
+    <string name="lessons_download_level">Descargar todo %1$s (%2$d)</string>
     <string name="lessons_storage">Almacenamiento offline: %1$s usados</string>
     <string name="lessons_delete_device">Borrar del dispositivo</string>
     <string name="lessons_offline_needs_connection">Necesitas conexión para descargar. Conéctate e inténtalo de nuevo.</string>
@@ -323,6 +324,7 @@
     <string name="settings_accent">Acento</string>
     <string name="settings_reminder">Recordatorio de práctica</string>
     <string name="settings_reminder_desc">Opcional. Una nota discreta en Hoy cuando pasan días sin practicar. Sin notificaciones.</string>
+    <string name="settings_reminder_desc_notify">Opcional. Una nota discreta en Hoy cuando pasan días sin practicar y, si quieres, una notificación los días que aún no hayas practicado. Se para sola si no abres Glosso en tres días.</string>
     <string name="settings_reminder_toggle">Mostrarlo en Hoy</string>
     <string name="settings_ondevice">Puntuación en el dispositivo</string>
     <string name="settings_ondevice_desc">Opcional. Puntúa en este dispositivo, sin nube ni conexión; unos %1$s. Si el audio no es utilizable, lo indica.</string>
@@ -648,4 +650,14 @@
     <string name="settings_account_delete_failed">No se ha podido borrar la cuenta. Comprueba la conexión e inténtalo de nuevo.</string>
     <string name="usage_consent_accept">Aceptar</string>
     <string name="usage_consent_decline">Rechazar</string>
+    <string name="reminder_notification_title">¿Unos minutos de práctica?</string>
+    <string name="reminder_notification_body">Tu próxima lección te espera cuando quieras.</string>
+    <string name="reminder_offer_title">¿Quieres un recordatorio diario?</string>
+    <string name="reminder_offer_body">Una sola notificación a la hora que elijas, solo los días que aún no hayas practicado. Si te tomas un descanso, se calla a los tres días.</string>
+    <string name="reminder_offer_yes">Recuérdamelo a las %1$s</string>
+    <string name="reminder_choose_time">Elegir la hora</string>
+    <string name="reminder_offer_no">No, gracias</string>
+    <string name="reminder_settings_toggle">Notificación diaria</string>
+    <string name="reminder_settings_time">Hora</string>
+    <string name="reminder_time_ok">Hecho</string>
 </resources>

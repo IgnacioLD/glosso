@@ -1,5 +1,6 @@
 package com.glosso.app
 
+import com.glosso.app.reminder.AndroidReminderAlarms
 import android.app.Application
 import android.os.StrictMode
 import coil3.ImageLoader
@@ -54,6 +55,7 @@ class GlossoApplication : Application(), SingletonImageLoader.Factory {
         StudioImport.runIfNeeded(this)
         // A tip paid while the app was closed is refunded by the store unless it is finished.
         tipJar?.let { jar -> MainScope().launch { runCatching { jar.settle(this@GlossoApplication) } } }
+        reminderAlarms = AndroidReminderAlarms
     }
 
     /**

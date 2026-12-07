@@ -1,0 +1,3 @@
+- Rappel quotidien facultatif : une notification discrète à l'heure de ton choix, jamais les jours où tu as déjà pratiqué, et il se tait après trois jours d'absence.
+- Télécharge un niveau entier pour l'utiliser hors ligne en un seul geste.
+- Les leçons se chargent mieux quand le serveur est chargé.

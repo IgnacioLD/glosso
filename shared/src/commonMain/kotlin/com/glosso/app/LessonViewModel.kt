@@ -813,23 +813,34 @@ class LessonViewModel(private val services: AppServices) : ViewModel() {
     // ---------------------------------------------------------------- offline
 
     /** Downloads this lesson's base, exercises, artwork, audio and drills. */
-    fun downloadLesson(lesson: LessonModel) {
-        if (OfflineStore.state.value.downloadingId != null) return
+    fun downloadLesson(lesson: LessonModel) = downloadLessons(listOf(lesson))
+
+    /**
+     * Downloads [lessons] one after another, stopping at the first failure. The
+     * learners who want a course offline used to fetch it lesson by lesson, each
+     * through the sheet (about eight sheets each); a level is now one tap.
+     */
+    fun downloadLessons(lessons: List<LessonModel>) {
+        if (OfflineStore.state.value.downloadingId != null || lessons.isEmpty()) return
         viewModelScope.launch {
             _state.value = _state.value.copy(error = null)
-            val bundle = runCatching { gatherBundle(lesson) }.getOrElse {
-                _state.value = _state.value.copy(
-                    error = getString(Res.string.error_prepare_offline),
-                )
-                return@launch
-            }
-            val ok = OfflineStore.download(bundle, api)
-            _state.value = _state.value.copy(offlineIds = OfflineStore.state.value.downloadedIds)
-            if (!ok) {
-                _state.value = _state.value.copy(
-                    error = OfflineStore.state.value.error
-                        ?: getString(Res.string.error_download),
-                )
+            for (lesson in lessons) {
+                if (lesson.id in OfflineStore.state.value.downloadedIds) continue
+                val bundle = runCatching { gatherBundle(lesson) }.getOrElse {
+                    _state.value = _state.value.copy(
+                        error = getString(Res.string.error_prepare_offline),
+                    )
+                    return@launch
+                }
+                val ok = OfflineStore.download(bundle, api)
+                _state.value = _state.value.copy(offlineIds = OfflineStore.state.value.downloadedIds)
+                if (!ok) {
+                    _state.value = _state.value.copy(
+                        error = OfflineStore.state.value.error
+                            ?: getString(Res.string.error_download),
+                    )
+                    return@launch
+                }
             }
         }
     }

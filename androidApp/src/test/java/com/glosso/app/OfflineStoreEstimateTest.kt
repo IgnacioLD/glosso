@@ -164,7 +164,8 @@ class OfflineStoreEstimateTest {
 
                 request.url.encodedPath.endsWith("/audio/b.ogg") -> {
                     bAttempts++
-                    if (bAttempts == 1) {
+                    // Down for the first estimate's request and both retries.
+                    if (bAttempts <= 3) {
                         respond("boom", HttpStatusCode.InternalServerError)
                     } else {
                         respond(ByteArray(20), headers = bytesHeaders(20))
@@ -188,6 +189,6 @@ class OfflineStoreEstimateTest {
         val requestsAfterSecond = engine.requestHistory.size
         assertEquals("the completed estimate is cached", 30L, OfflineStore.estimate(twoAssetBundle(), api))
         assertEquals(requestsAfterSecond, engine.requestHistory.size)
-        assertEquals("the failed probe was retried exactly once", 2, bAttempts)
+        assertEquals("three tries for the failed estimate, one for the next", 4, bAttempts)
     }
 }
