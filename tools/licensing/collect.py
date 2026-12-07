@@ -746,7 +746,8 @@ def declared_dependency_scopes(root=ROOT):
     scopes = {module: "build" for module in alias_to_module.values()}
     scopes.update({module: "build" for module in _UNUSED_DECLARED})
     for build_file in sorted(root.glob("**/build.gradle.kts")):
-        if "build" in build_file.parts:
+        # Relative: F-Droid checks the repo out under a `build/` directory.
+        if "build" in build_file.relative_to(root).parts:
             continue
         source = build_file.read_text(encoding="utf-8")
         base = _BUILD_FILE_SCOPE.get(build_file.relative_to(root).parts[0], "build")

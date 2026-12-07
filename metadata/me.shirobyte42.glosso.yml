@@ -26,9 +26,9 @@ Repo: https://github.com/IgnacioLD/glosso.git
 Binaries: https://github.com/IgnacioLD/glosso/releases/download/v%v/glosso-%v-fdroid.apk
 
 Builds:
-  - versionName: 2.5.8
-    versionCode: 2230
-    commit: v2.5.8
+  - versionName: 2.5.9
+    versionCode: 2231
+    commit: v2.5.9
     subdir: androidApp
     gradle:
       - fdroid
@@ -45,5 +45,5 @@ AutoUpdateMode: Version
 UpdateCheckMode: Tags
 UpdateCheckData: 
   androidApp/build.gradle.kts|versionCode\s=\s(\d+)|.|baseVersionName\s=\s"([^"]+)"
-CurrentVersion: 2.5.8
-CurrentVersionCode: 2230
+CurrentVersion: 2.5.9
+CurrentVersionCode: 2231

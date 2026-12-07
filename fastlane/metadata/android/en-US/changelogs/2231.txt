@@ -1,0 +1,3 @@
+- Fixed the app freezing when you play a sound on a slow connection.
+- Switching courses no longer deletes the other course's downloads.
+- Audio buttons now show when a clip is still loading.
