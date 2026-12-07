@@ -124,6 +124,14 @@ kotlin {
     }
 }
 
+if (webEnabled) {
+    // No web tests (see wasmJsMain below): commonTest's platform shims have no wasm
+    // side, so its compile failed and broke `allTests`. Disabling the run alone
+    // would still compile it.
+    tasks.matching { it.name == "compileTestKotlinWasmJs" || it.name == "wasmJsBrowserTest" }
+        .configureEach { enabled = false }
+}
+
 if (iosEnabled) {
     val fetchOnnxRuntimeIos = tasks.register<Exec>("fetchOnnxRuntimeIos") {
         description = "Downloads the pinned ONNX Runtime iOS build (no-op when already present)."

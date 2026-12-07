@@ -75,6 +75,8 @@ fun TodayScreen(
     val reminderEnabled by DailyReminder.enabled.collectAsState()
     val context = currentPlatformContext()
     LaunchedEffect(Unit) { DailyReminder.ensureInitialized(context) }
+    val supportHiddenUntil by SupportPrompt.hiddenUntil.collectAsState()
+    LaunchedEffect(Unit) { SupportPrompt.ensureInitialized(context) }
 
     val weak = profile?.let { PhoneticProfile.weakest(it, limit = WEAK_LIMIT) }.orEmpty()
 
@@ -123,6 +125,15 @@ fun TodayScreen(
                         onBrowse = onBrowseLessons,
                     )
                 }
+            }
+
+            val practiceDays = progress.days.count { it.value > 0 }
+            if (supportCardDue(practiceDays, todayEpochDay(), supportHiddenUntil, tipJar != null)) {
+                SupportCard(
+                    onSupported = { SupportPrompt.hideFor(context, SUPPORT_THANKS_DAYS, fromNextVisit = true) },
+                    onLater = { SupportPrompt.hideFor(context, SUPPORT_LATER_DAYS) },
+                    modifier = Modifier.padding(top = Space.x24),
+                )
             }
 
             Spacer(Modifier.height(Space.x40))

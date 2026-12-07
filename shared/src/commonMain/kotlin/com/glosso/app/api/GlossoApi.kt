@@ -619,6 +619,14 @@ class GlossoApi(
     var onContentVersionChanged: ((String) -> Unit)? = null
 
     /**
+     * Notified with the version a new catalogue of the same course replaced, the
+     * only one whose offline assets are now dead. A course switch changes
+     * [contentVersion] too, but the other course's packs must survive it.
+     */
+    @Volatile
+    var onContentVersionSuperseded: ((String) -> Unit)? = null
+
+    /**
      * Records the served content version so URLs carry `?v=`, letting a rebuilt
      * catalogue survive any stale CDN/HTTP cache. When the version changes, the
      * entries cached under the old one are dropped instead of lingering.
@@ -628,10 +636,14 @@ class GlossoApi(
         val previous = versionStore.load(language)
         if (version != previous) versionStore.save(language, version)
         // Only a new catalogue of the same course makes the cached entries stale.
-        if (!previous.isNullOrEmpty() && previous != version) contentCache?.clear()
-        if (language != currentLanguage || version == assetVersion) return
-        assetVersion = version
-        onContentVersionChanged?.invoke(version)
+        val superseded = previous?.takeIf { it.isNotEmpty() && it != version }
+        if (superseded != null) contentCache?.clear()
+        if (language == currentLanguage && version != assetVersion) {
+            assetVersion = version
+            onContentVersionChanged?.invoke(version)
+        }
+        // After the change, so the offline store no longer serves what it deletes.
+        superseded?.let { onContentVersionSuperseded?.invoke(it) }
     }
 
     /**

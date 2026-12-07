@@ -100,8 +100,14 @@ class PracticeEngine(
     /** True while reference audio or a take is playing, for the UI indicator. */
     val playing: StateFlow<Boolean> = _playing.asStateFlow()
 
+    private val _loading = MutableStateFlow(false)
+
+    /** True while a reference clip buffers before it sounds, for the play control. */
+    val loading: StateFlow<Boolean> = _loading.asStateFlow()
+
     init {
         player.onPlayingChanged = { _playing.value = it }
+        player.onLoadingChanged = { _loading.value = it }
     }
 
     private val _state = MutableStateFlow(AttemptState(profile = profiles.current))

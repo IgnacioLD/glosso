@@ -389,6 +389,9 @@
     <string name="support_title">Glosso unterstützen</string>
     <string name="support_subtitle">Glosso ist kostenlos und Open Source. Ein Kaffee hilft, die Server am Laufen zu halten.</string>
     <string name="support_link">Einen Kaffee auf Ko-fi spendieren</string>
+    <string name="support_not_now">Nicht jetzt</string>
+    <string name="support_thanks">Danke! Deine Unterstützung hält Glosso am Laufen.</string>
+    <string name="support_failed">Die Zahlung hat nicht geklappt. Es wurde nichts abgebucht.</string>
     <string name="licenses_full_terms">Vollständige Bedingungen lesen</string>
 
     <string name="exercise_choose_word">Wähle das passende Wort</string>

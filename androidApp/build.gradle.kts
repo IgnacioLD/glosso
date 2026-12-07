@@ -43,7 +43,7 @@ android {
     }
     val releaseSigning = if (hasReleaseKeystore) signingConfigs.getByName("release") else null
 
-    val baseVersionName = "2.5.6"
+    val baseVersionName = "2.5.7"
 
     defaultConfig {
         applicationId = "me.shirobyte42.glosso"
@@ -60,7 +60,8 @@ android {
         // 2226 is 2.5.4: the v2 usage statistics and crash reports.
         // 2227 is 2.5.5: Spanish, the course switcher and the first F-Droid build.
         // 2228 is 2.5.6: feedback sounds, pronunciation-only lessons, Cyrillic fonts.
-        versionCode = 2228
+        // 2229 is 2.5.7: audio off the main thread (the 2.5.6 ANRs), downloads kept across course switches.
+        versionCode = 2229
         versionName = baseVersionName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -243,6 +244,8 @@ dependencies {
     "playstoreImplementation"(libs.androidx.credentials)
     "playstoreImplementation"(libs.androidx.credentials.play.services.auth)
     "playstoreImplementation"(libs.googleid)
+    // Tips through Google Play Billing: Play allows no other way to pay a developer.
+    "playstoreImplementation"(libs.play.billing)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

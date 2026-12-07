@@ -1,6 +1,6 @@
 # Glosso privacy policy
 
-Last updated: 24 November 2026.
+Last updated: 7 December 2026.
 
 ## Controller
 
@@ -58,6 +58,9 @@ include audio or free text.
 - **Email:** if you write to us, your message passes through Cloudflare and is stored in a Google mailbox.
 - **Ko-fi** is only involved if you open the optional donation link, which leaves
   the app and is governed by its own policy.
+- **Google Play** processes the payment if you leave an optional tip in the Google
+  Play version, under its own privacy policy. We only learn that a tip was paid;
+  we never see your payment details.
 
 ## Your rights
 

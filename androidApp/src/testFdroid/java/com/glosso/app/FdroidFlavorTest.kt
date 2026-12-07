@@ -2,6 +2,7 @@ package com.glosso.app
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.fail
 import org.junit.Test
@@ -15,6 +16,7 @@ class FdroidFlavorTest {
 
         assertSame(UnavailableSignIn, accountSignIn)
         assertFalse(accountSignIn.isConfigured)
+        assertNull("no in-app tips: support links to Ko-fi", tipJar)
     }
 
     @Test
@@ -23,6 +25,8 @@ class FdroidFlavorTest {
             "com.google.android.libraries.identity.googleid.GetGoogleIdOption",
             "com.google.android.gms.common.GoogleApiAvailability",
             "androidx.credentials.playservices.CredentialProviderPlayServicesImpl",
+            // F-Droid's scanner flags Play Billing; tips go to Ko-fi in this build.
+            "com.android.billingclient.api.BillingClient",
         ).forEach { name ->
             try {
                 Class.forName(name)

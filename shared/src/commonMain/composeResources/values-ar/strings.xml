@@ -410,6 +410,9 @@
     <string name="support_title">ادعم Glosso</string>
     <string name="support_subtitle">تطبيق Glosso مجاني ومفتوح المصدر. ثمن فنجان قهوة يساعدنا على إبقاء الخوادم تعمل.</string>
     <string name="support_link">ادعمنا بفنجان قهوة عبر Ko-fi</string>
+    <string name="support_not_now">ليس الآن</string>
+    <string name="support_thanks">شكرًا! دعمك يُبقي Glosso مستمرًا.</string>
+    <string name="support_failed">لم يكتمل الدفع. لم يُخصم أي مبلغ.</string>
     <string name="licenses_full_terms">اقرأ الشروط كاملة</string>
 
     <!-- Exercise cards -->

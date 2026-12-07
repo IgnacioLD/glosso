@@ -58,3 +58,18 @@ class SupportGlossoTest {
         }
     }
 }
+
+class SupportCardDueTest {
+    private val url = "https://ko-fi.com/example"
+
+    @Test
+    fun `waits for a few practice days, then respects not now`() {
+        org.junit.Assert.assertFalse(supportCardDue(practiceDays = 2, today = 100, hiddenUntil = 0, inAppTips = false, url = url))
+        org.junit.Assert.assertTrue(supportCardDue(practiceDays = 3, today = 100, hiddenUntil = 0, inAppTips = false, url = url))
+        org.junit.Assert.assertFalse(supportCardDue(practiceDays = 3, today = 100, hiddenUntil = 130, inAppTips = false, url = url))
+        org.junit.Assert.assertTrue(supportCardDue(practiceDays = 3, today = 130, hiddenUntil = 130, inAppTips = false, url = url))
+        org.junit.Assert.assertFalse(supportCardDue(practiceDays = 9, today = 100, hiddenUntil = 0, inAppTips = false, url = ""))
+        // The Play build sells tips in-app and needs no outside page.
+        org.junit.Assert.assertTrue(supportCardDue(practiceDays = 9, today = 100, hiddenUntil = 0, inAppTips = true, url = ""))
+    }
+}

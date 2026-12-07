@@ -1213,6 +1213,7 @@ private fun DrillsStep(vm: LessonViewModel, state: LessonState) {
     val attempt by vm.attempt.collectAsState()
     val level = vm.level.collectAsState()
     val playing by vm.playing.collectAsState()
+    val loading by vm.loading.collectAsState()
 
     // Nothing advances by itself: the score, the sounds and the diagnosis stay on
     // screen until the learner has read them and taps the next action.
@@ -1265,6 +1266,7 @@ private fun DrillsStep(vm: LessonViewModel, state: LessonState) {
                         focus = drill.focus,
                         hasAudio = hasAudio,
                         onPlay = { vm.play(false) },
+                        loading = loading,
                     )
                     if (!hasAudio) {
                         Spacer(Modifier.height(Space.x16))
@@ -1314,7 +1316,7 @@ private fun DrillsStep(vm: LessonViewModel, state: LessonState) {
         // above it, so the phrase and the result are never covered.
         when {
             drill != null -> RecordingDeck(
-                state = deckState(attempt, drill.audio, playing),
+                state = deckState(attempt, drill.audio, playing, loading),
                 level = { level.value },
                 onToggle = { vm.toggleRecord() },
                 onPlay = { slow -> vm.play(slow) },

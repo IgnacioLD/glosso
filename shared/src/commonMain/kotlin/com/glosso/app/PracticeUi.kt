@@ -46,7 +46,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import kotlinx.coroutines.delay
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -103,6 +106,8 @@ internal fun DrillCard(
     focus: List<String>,
     hasAudio: Boolean = false,
     onPlay: (() -> Unit)? = null,
+    /** The player is buffering a clip; shown only if this card's speaker started it. */
+    loading: Boolean = false,
 ) {
     // The phrase is the page, not a box on it: the focus sounds as quiet chips,
     // the sentence in the serif at display size, the IPA under it and the
@@ -112,6 +117,10 @@ internal fun DrillCard(
     val playDescription = stringResource(Res.string.audio_play_reference)
     val tappable = hasAudio && onPlay != null
     val interaction = remember { MutableInteractionSource() }
+    var tapped by remember { mutableStateOf(false) }
+    LaunchedEffect(loading) { if (!loading) tapped = false }
+    val waiting = rememberSlowLoad(loading) && tapped
+    val play: () -> Unit = { tapped = true; onPlay?.invoke() }
     Column(Modifier.fillMaxWidth()) {
         if (focus.isNotEmpty() || tappable) {
             Row(
@@ -137,16 +146,24 @@ internal fun DrillCard(
                                 interactionSource = interaction,
                                 indication = null,
                                 onClickLabel = playDescription,
-                                onClick = onPlay,
+                                onClick = play,
                             ),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(
-                            Icons.AutoMirrored.Outlined.VolumeUp,
-                            contentDescription = playDescription,
-                            tint = GlossoColors.accentText,
-                            modifier = Modifier.size(Sizes.icon),
-                        )
+                        if (waiting) {
+                            CircularProgressIndicator(
+                                strokeWidth = 2.dp,
+                                modifier = Modifier.size(Sizes.iconSmall),
+                                color = GlossoColors.accentText,
+                            )
+                        } else {
+                            Icon(
+                                Icons.AutoMirrored.Outlined.VolumeUp,
+                                contentDescription = playDescription,
+                                tint = GlossoColors.accentText,
+                                modifier = Modifier.size(Sizes.icon),
+                            )
+                        }
                     }
                 }
             }
@@ -161,7 +178,7 @@ internal fun DrillCard(
                     interactionSource = null,
                     indication = null,
                     onClickLabel = playDescription,
-                    onClick = onPlay,
+                    onClick = play,
                 )
             } else {
                 Modifier
@@ -245,6 +262,23 @@ internal fun TranslationToggle() {
 }
 
 /** Three bars that dance while audio plays, instead of a static icon. */
+/**
+ * [loading], once it has lasted a moment. A local clip prepares in a few
+ * milliseconds, and a spinner flashed for that long reads as a glitch.
+ */
+@Composable
+internal fun rememberSlowLoad(loading: Boolean): Boolean {
+    var slow by remember { mutableStateOf(false) }
+    LaunchedEffect(loading) {
+        slow = false
+        if (loading) {
+            delay(150)
+            slow = true
+        }
+    }
+    return slow
+}
+
 @Composable
 internal fun PlayingBars(modifier: Modifier = Modifier) {
     val reduce = LocalReduceMotion.current

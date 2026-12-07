@@ -81,10 +81,18 @@ class Player(
     override var onPrepared: ((Any?) -> Unit)? = null
     override var onTakenOver: ((Any) -> Unit)? = null
 
+    /**
+     * True from a tap until the clip sounds or fails. A streamed clip can take
+     * seconds to buffer on a slow network, and with no sign of it the learner
+     * taps again and starts the wait over.
+     */
+    var onLoadingChanged: ((Boolean) -> Unit)? = null
+
     private val turn = PlaybackTurn()
 
     private var player: AudioDevice? = null
     private var playing = false
+    private var loading = false
 
     /** The clip prepared ahead of the current one, to avoid a gap between them. */
     private var next: AudioDevice? = null
@@ -130,6 +138,7 @@ class Player(
             return
         }
         device.onPrepared {
+            emitLoading(false)
             emitPlaying(true)
             onPrepared?.invoke(owner)
             // Before the first syllable, so a slowed listen is slow from the start.
@@ -148,6 +157,7 @@ class Player(
             stopCurrent()
             (onError ?: onDone).invoke()
         }
+        emitLoading(true)
         if (!device.prepareAsync()) fail(device, onDone, onError)
     }
 
@@ -207,6 +217,7 @@ class Player(
     private fun stopCurrent() {
         val device = player ?: return
         player = null
+        emitLoading(false)
         runCatching { if (device.isPlaying) device.stop() }
         runCatching { device.release() }
         if (playing) emitPlaying(false)
@@ -221,6 +232,7 @@ class Player(
 
     private fun fail(device: AudioDevice, onDone: () -> Unit, onError: (() -> Unit)?) {
         if (player === device) player = null
+        emitLoading(false)
         runCatching { device.release() }
         emitPlaying(false)
         (onError ?: onDone).invoke()
@@ -229,6 +241,12 @@ class Player(
     private fun keyOf(source: AudioSource): String = when (source) {
         is AudioSource.Url -> source.url
         is AudioSource.File -> source.path
+    }
+
+    private fun emitLoading(value: Boolean) {
+        if (loading == value) return
+        loading = value
+        onLoadingChanged?.invoke(value)
     }
 
     private fun emitPlaying(value: Boolean) {

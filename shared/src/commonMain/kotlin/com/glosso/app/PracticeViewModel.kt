@@ -106,6 +106,9 @@ class PracticeViewModel(private val services: AppServices) : ViewModel() {
     /** True while reference audio or a take is playing. */
     val playing: StateFlow<Boolean> = engine.playing
 
+    /** True while a reference clip buffers before it sounds. */
+    val loading: StateFlow<Boolean> = engine.loading
+
     private val _state = MutableStateFlow(PracticeState())
     val state: StateFlow<PracticeState> = _state.asStateFlow()
 

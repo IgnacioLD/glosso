@@ -3,6 +3,8 @@ package com.glosso.app
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.SoundPool
+import android.os.Handler
+import android.os.HandlerThread
 import com.glosso.shared.R
 
 /**
@@ -21,32 +23,47 @@ actual fun feedbackSoundPlayer(context: Context): FeedbackSoundPlayer = SoundPoo
 
 /**
  * The cues bundled as raw resources and played through SoundPool, which keeps
- * them decoded and low-latency.
+ * them decoded and low-latency. Every SoundPool call runs on one background
+ * thread: building the pool, opening eight resources, play() and release() all
+ * reach the audio server, which can stall long enough on a slow phone to ANR the
+ * main thread. The load listener runs on that thread too (the creating looper),
+ * so [ready] is only ever touched there.
  */
 private class SoundPoolCues(context: Context) : FeedbackSoundPlayer {
 
-    private val pool = SoundPool.Builder()
-        .setMaxStreams(2)
-        .setAudioAttributes(feedbackAttributes())
-        .build()
+    private val thread = HandlerThread("glosso-sounds").apply { start() }
+    private val handler = Handler(thread.looper)
+    private lateinit var pool: SoundPool
+    private lateinit var ids: Map<FeedbackCue, Int>
     private val ready = mutableSetOf<Int>()
 
     init {
-        pool.setOnLoadCompleteListener { _, sampleId, status ->
-            if (status == 0) ready += sampleId
+        val app = context.applicationContext
+        handler.post {
+            pool = SoundPool.Builder()
+                .setMaxStreams(2)
+                .setAudioAttributes(feedbackAttributes())
+                .build()
+            pool.setOnLoadCompleteListener { _, sampleId, status ->
+                if (status == 0) ready += sampleId
+            }
+            ids = FeedbackCue.entries.associateWith { pool.load(app, it.resource, 1) }
         }
     }
 
-    private val ids = FeedbackCue.entries.associateWith { pool.load(context, it.resource, 1) }
-
     override fun play(cue: FeedbackCue) {
-        val id = ids[cue] ?: return
-        if (id in ready) pool.play(id, 1f, 1f, 1, 0, 1f)
+        handler.post {
+            val id = ids[cue] ?: return@post
+            if (id in ready) pool.play(id, 1f, 1f, 1, 0, 1f)
+        }
     }
 
     override fun release() {
-        ready.clear()
-        pool.release()
+        handler.post {
+            ready.clear()
+            pool.release()
+        }
+        thread.quitSafely()
     }
 }
 

@@ -3,8 +3,10 @@ package com.glosso.app.api
 import com.glosso.app.platform.KeyValueStore
 import com.glosso.app.platform.PlatformContext
 import com.glosso.app.platform.appFiles
+import com.glosso.app.platform.ioDispatcher
 import com.glosso.app.platform.keyValueStore
 import kotlin.concurrent.Volatile
+import kotlinx.coroutines.withContext
 
 /**
  * Process-wide HTTP cache: a size-bounded, LRU disk store under the cache dir and
@@ -37,7 +39,9 @@ object ApiCache : AssetVersionStore {
         // (the client is built for it), so it inherits the key and an offline
         // start still reaches what is cached.
         prefs.getString(KEY)?.let { legacy ->
-            prefs.edit(commit = true) {
+            // apply(): this runs inside GlossoApi's baseUrl getter, often on the
+            // main thread, and the in-memory map is updated before it returns.
+            prefs.edit {
                 remove(KEY)
                 if (!prefs.contains("${KEY}_$language")) putString("${KEY}_$language", legacy)
             }
@@ -50,7 +54,7 @@ object ApiCache : AssetVersionStore {
     }
 
     /** Drops every course's content version and every cached response (a server switch). */
-    suspend fun forget() {
+    suspend fun forget() = withContext(ioDispatcher) {
         prefs?.edit(commit = true) { clear() }
         storage?.clear()
     }

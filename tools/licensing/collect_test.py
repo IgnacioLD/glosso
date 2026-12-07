@@ -127,7 +127,8 @@ class TestAssetIntegrity(unittest.TestCase):
     def test_google_sdks_are_not_mislabelled_as_apache(self):
         by_id = {c["id"]: c for c in _asset()["components"]}
         self.assertEqual(by_id["com.google.android.gms:play-services-auth"]["license"], "Android-SDK")
-        self.assertNotIn("com.android.billingclient:billing", by_id)
+        # Play Billing came back for voluntary tips (Play allows no outside donation link).
+        self.assertEqual(by_id["com.android.billingclient:billing"]["license"], "Android-SDK")
 
     def test_distributed_media_and_model_are_present(self):
         ids = {c["id"] for c in _asset()["components"]}

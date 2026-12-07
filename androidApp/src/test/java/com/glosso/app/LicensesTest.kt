@@ -58,7 +58,8 @@ class LicensesTest {
     @Test
     fun `google sdks keep their non-Apache licence`() {
         val byId = catalog().components.associateBy { it.id }
-        assertFalse("Play Billing is no longer linked", "com.android.billingclient:billing" in byId)
+        // Back for voluntary tips in the Play build (docs/BILLING.md).
+        assertEquals("Android-SDK", byId.getValue("com.android.billingclient:billing").license)
         assertEquals("Android-SDK", byId.getValue("com.google.android.gms:play-services-auth").license)
     }
 
