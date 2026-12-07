@@ -478,9 +478,10 @@ CURATED_DEPS = {c["id"]: c for c in [
 
 # Entries whose POM carries no licence field; the artefact is known.
 ID_OVERRIDES = {
-    # Play-flavor only. Without this the entry came from the POM, which F-Droid's
+    # Play-flavor only. Without these the entries came from POMs, which F-Droid's
     # build (fdroid flavor, empty Gradle cache) never downloads, so its check failed.
     "com.android.billingclient:billing": ("Android-SDK", "Google LLC"),
+    "com.google.android.libraries.identity.googleid:googleid": ("Android-SDK", "Google LLC"),
     "com.google.guava:listenablefuture": ("Apache-2.0", "Google LLC"),
     "javax.inject:javax.inject": ("Apache-2.0", "JSR-330 Expert Group"),
     "org.slf4j:slf4j-api": ("MIT", "QOS.ch"),
