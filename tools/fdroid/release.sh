@@ -50,7 +50,7 @@ build() { # <dir> <signed|unsigned>: a fresh clone of the tag, built the way the
     # An empty Gradle home, like F-Droid's build server: a check that passes only
     # because this machine has some POM cached must fail here too.
     (cd "$1" && env -u SIGNING_STORE_FILE -u SIGNING_ALIAS -u SIGNING_STORE_PASS -u SIGNING_KEY_PASS \
-      GRADLE_USER_HOME="$work/gradle-home" ./gradlew -q :androidApp:assembleFdroidRelease -Pglosso.ios=false -Pglosso.web=false)
+      GRADLE_USER_HOME="$work/gradle-home" ./gradlew -q --no-daemon :androidApp:assembleFdroidRelease -Pglosso.ios=false -Pglosso.web=false)
   else
     (cd "$1" && ./gradlew -q :androidApp:assembleFdroidRelease -Pglosso.ios=false -Pglosso.web=false)
   fi
