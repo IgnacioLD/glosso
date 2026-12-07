@@ -1,0 +1,2 @@
+- Las grabaciones se paran solas a los 30 segundos, con una cuenta atrás en los últimos segundos.
+- Si una toma es demasiado larga, ahora te lo dice en vez de pedirte que hables más alto.
