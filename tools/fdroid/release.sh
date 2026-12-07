@@ -41,12 +41,16 @@ done
 
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
+# The recipe's `rm:` paths (two-space list items under `rm:`), applied to both builds.
+removed="$(awk '/^    rm:/{on=1;next} on&&/^      - /{print $2;next} {on=0}' "$recipe")"
 build() { # <dir> <signed|unsigned>: a fresh clone of the tag, built the way the recipe says
   git clone -q --branch "$tag" "$repo" "$1"
-  rm -f "$1/shared/src/wasmJsMain/resources/stb_vorbis.wasm"
+  for path in $removed; do rm -f "$1/$path"; done
   if [[ "$2" == unsigned ]]; then
+    # An empty Gradle home, like F-Droid's build server: a check that passes only
+    # because this machine has some POM cached must fail here too.
     (cd "$1" && env -u SIGNING_STORE_FILE -u SIGNING_ALIAS -u SIGNING_STORE_PASS -u SIGNING_KEY_PASS \
-      ./gradlew -q :androidApp:assembleFdroidRelease -Pglosso.ios=false -Pglosso.web=false)
+      GRADLE_USER_HOME="$work/gradle-home" ./gradlew -q :androidApp:assembleFdroidRelease -Pglosso.ios=false -Pglosso.web=false)
   else
     (cd "$1" && ./gradlew -q :androidApp:assembleFdroidRelease -Pglosso.ios=false -Pglosso.web=false)
   fi

@@ -1567,7 +1567,7 @@
     {
       "id": "com.android.billingclient:billing",
       "name": "billing",
-      "author": "com.android.billingclient",
+      "author": "Google LLC",
       "url": "https://developer.android.com/studio/terms.html",
       "usage": "Transitive Android runtime dependency.",
       "distribution": "app",
