@@ -1,0 +1,3 @@
+- Recordatorio diario opcional: una notificación amable a la hora que elijas, nunca los días que ya practicaste, y se calla si pasas tres días sin entrar.
+- Descarga un nivel entero para usarlo sin conexión con un solo toque.
+- Las lecciones cargan mejor cuando el servidor está ocupado.
