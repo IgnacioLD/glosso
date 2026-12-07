@@ -1,6 +1,6 @@
 # Datenschutzerklärung von Glosso
 
-Letzte Aktualisierung: 24. November 2026.
+Letzte Aktualisierung: 7. Dezember 2026.
 
 ## Verantwortlicher
 
@@ -62,6 +62,9 @@ Statistiken enthalten nie Audio oder freien Text.
 - **E-Mail:** Wenn du uns schreibst, läuft deine Nachricht über Cloudflare und wird in einem Google-Postfach gespeichert.
 - **Ko-fi** ist nur beteiligt, wenn du den optionalen Spendenlink öffnest. Er führt
   aus der App heraus und unterliegt der Richtlinie von Ko-fi.
+- **Google Play** wickelt die Zahlung ab, wenn du in der Google-Play-Version ein
+  freiwilliges Trinkgeld gibst, nach seiner eigenen Datenschutzerklärung. Wir erfahren
+  nur, dass ein Trinkgeld bezahlt wurde; deine Zahlungsdaten sehen wir nie.
 
 ## Deine Rechte
 

@@ -413,6 +413,9 @@
     <string name="support_title">Support Glosso</string>
     <string name="support_subtitle">Glosso is free and open source. A coffee helps keep the servers running.</string>
     <string name="support_link">Buy a coffee on Ko-fi</string>
+    <string name="support_not_now">Not now</string>
+    <string name="support_thanks">Thank you! Your support keeps Glosso going.</string>
+    <string name="support_failed">The payment did not go through. Nothing was charged.</string>
     <string name="licenses_full_terms">Read the full terms</string>
 
     <!-- Exercise cards -->

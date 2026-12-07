@@ -56,6 +56,7 @@ internal fun SpeakStep(vm: LessonViewModel, state: LessonState, step: LessonStep
     val attempt by vm.attempt.collectAsState()
     val level = vm.level.collectAsState()
     val playing by vm.playing.collectAsState()
+    val loading by vm.loading.collectAsState()
     val uiLanguage = currentUiLanguage()
 
     // The phrases of the step this page was composed for. While the page
@@ -153,6 +154,7 @@ internal fun SpeakStep(vm: LessonViewModel, state: LessonState, step: LessonStep
                         focus = emptyList(),
                         hasAudio = card.audio.isNotEmpty(),
                         onPlay = { vm.playSpeakLine() },
+                        loading = loading,
                     )
                 } else {
                     Text(
@@ -213,7 +215,7 @@ internal fun SpeakStep(vm: LessonViewModel, state: LessonState, step: LessonStep
         // The listen buttons only exist once the phrase is revealed: before
         // that, hearing it would turn recall into repetition.
         RecordingDeck(
-            state = deckState(attempt, if (state.speakRevealed) vm.speakAudio() else emptyMap(), playing),
+            state = deckState(attempt, if (state.speakRevealed) vm.speakAudio() else emptyMap(), playing, loading),
             level = { level.value },
             onToggle = { vm.toggleRecord() },
             onPlay = { slow -> vm.playSpeakLine(slow) },

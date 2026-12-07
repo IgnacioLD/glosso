@@ -1,2 +1,3 @@
 - Correction du blocage de l'application à la lecture d'un son avec une connexion lente.
 - Changer de cours ne supprime plus les téléchargements de l'autre cours.
+- Les boutons audio indiquent quand un extrait est encore en chargement.

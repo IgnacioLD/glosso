@@ -697,6 +697,7 @@ internal fun PracticeScreen(
     val attempt by vm.attempt.collectAsState()
     val level = vm.level.collectAsState()
     val playing by vm.playing.collectAsState()
+    val loading by vm.loading.collectAsState()
     val total = state.drills.size.coerceAtLeast(1)
     // Re-plan on every entry, so a profile recorded since the last visit turns
     // the general bank into the personalised plan.
@@ -822,6 +823,7 @@ internal fun PracticeScreen(
                         focus = drill.focus,
                         hasAudio = hasAudio,
                         onPlay = { vm.play(false) },
+                        loading = loading,
                     )
                     if (!hasAudio) {
                         Spacer(Modifier.height(Space.x16))
@@ -871,7 +873,7 @@ internal fun PracticeScreen(
                 // once there is an outcome, the next action. The body scrolls
                 // above it, so neither the phrase nor the result is covered.
                 RecordingDeck(
-                    state = deckState(attempt, drill.audio, playing),
+                    state = deckState(attempt, drill.audio, playing, loading),
                     level = { level.value },
                     onToggle = { vm.toggleRecord() },
                     onPlay = { slow -> vm.play(slow) },

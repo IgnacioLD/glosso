@@ -119,8 +119,10 @@ class LruCacheStorage(
         }
     }
 
-    private fun ensureIndexedLocked() {
-        if (indexed) return
+    // Ktor calls the cache from the caller's dispatcher, often the main thread, so
+    // every disk touch here hops to IO (StrictMode caught these on the main thread).
+    private suspend fun ensureIndexedLocked() = withContext(ioDispatcher) {
+        if (indexed) return@withContext
         index.clear()
         val files = fileSystem.listOrNull(directory).orEmpty()
             .filter { it.name.endsWith(SUFFIX) }
@@ -152,9 +154,9 @@ class LruCacheStorage(
         }
     }
 
-    private fun touchLocked(name: String) {
+    private suspend fun touchLocked(name: String) {
         index[name]?.let { use(name, it) }
-        setLastModified(fileFor(name), currentTimeMillis())
+        withContext(ioDispatcher) { setLastModified(fileFor(name), currentTimeMillis()) }
     }
 
     /** Records [name] as the most recently used entry. */

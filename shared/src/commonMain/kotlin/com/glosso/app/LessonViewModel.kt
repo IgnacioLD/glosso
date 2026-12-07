@@ -281,6 +281,9 @@ class LessonViewModel(private val services: AppServices) : ViewModel() {
     /** True while reference audio or a take is playing. */
     val playing: StateFlow<Boolean> = engine.playing
 
+    /** True while a reference clip buffers before it sounds. */
+    val loading: StateFlow<Boolean> = engine.loading
+
     /** Which paragraph of the open story or article is playing, and its status. */
     val pieceState: StateFlow<PieceState> = piece.state
 

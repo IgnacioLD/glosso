@@ -1,6 +1,6 @@
 # Política de privacidad de Glosso
 
-Última actualización: 24 de noviembre de 2026.
+Última actualización: 7 de diciembre de 2026.
 
 ## Responsable
 
@@ -58,6 +58,9 @@ Las estadísticas nunca incluyen audio ni texto libre.
 - **Correo:** si nos escribes, tu mensaje pasa por Cloudflare y se guarda en un buzón de Google.
 - **Ko-fi** solo interviene si abres el enlace opcional de donación, que sale de la
   app y se rige por su propia política.
+- **Google Play** procesa el pago si dejas una propina opcional en la versión de
+  Google Play, según su propia política de privacidad. Solo sabemos que se pagó una
+  propina; nunca vemos tus datos de pago.
 
 ## Tus derechos
 

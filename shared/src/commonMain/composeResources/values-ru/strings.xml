@@ -389,6 +389,9 @@
     <string name="support_title">Поддержать Glosso</string>
     <string name="support_subtitle">Glosso - бесплатное приложение с открытым исходным кодом. Чашка кофе помогает оплачивать серверы.</string>
     <string name="support_link">Угостить кофе на Ko-fi</string>
+    <string name="support_not_now">Не сейчас</string>
+    <string name="support_thanks">Спасибо! Ваша поддержка помогает Glosso работать.</string>
+    <string name="support_failed">Платёж не прошёл. Деньги не списаны.</string>
     <string name="licenses_full_terms">Читать полный текст</string>
 
     <string name="exercise_choose_word">Выберите подходящее слово</string>

@@ -1,2 +1,3 @@
 - Behoben: Die App fror ein, wenn bei langsamer Verbindung ein Ton abgespielt wurde.
 - Ein Kurswechsel löscht nicht mehr die Downloads des anderen Kurses.
+- Audio-Schaltflächen zeigen jetzt an, wenn ein Clip noch lädt.

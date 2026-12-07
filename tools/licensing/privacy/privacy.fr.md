@@ -1,6 +1,6 @@
 # Politique de confidentialité de Glosso
 
-Dernière mise à jour : 24 novembre 2026.
+Dernière mise à jour : 7 décembre 2026.
 
 ## Responsable du traitement
 
@@ -64,6 +64,9 @@ Les rapports de plantage comprennent le type d'erreur et la pile d'appels techni
 - **E-mail :** si vous nous écrivez, votre message passe par Cloudflare et est conservé dans une boîte Google.
 - **Ko-fi** n'intervient que si vous ouvrez le lien facultatif de don, qui quitte
   l'application et relève de sa propre politique.
+- **Google Play** traite le paiement si vous laissez un pourboire facultatif dans la
+  version Google Play, selon sa propre politique de confidentialité. Nous savons
+  seulement qu'un pourboire a été payé ; nous ne voyons jamais vos données de paiement.
 
 ## Vos droits
 

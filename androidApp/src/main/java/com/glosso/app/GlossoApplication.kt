@@ -11,6 +11,8 @@ import com.glosso.app.download.DownloadManager
 import com.glosso.app.platform.platformConnectivity
 import com.glosso.app.migration.StudioImport
 import com.glosso.app.product.ProductConfigRepository
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
 
 /**
  * Runs the one-time import of the published glosso-studio state before any pro
@@ -50,6 +52,8 @@ class GlossoApplication : Application(), SingletonImageLoader.Factory {
         OfflineStore.init(this)
         ProductConfigRepository.init(this)
         StudioImport.runIfNeeded(this)
+        // A tip paid while the app was closed is refunded by the store unless it is finished.
+        tipJar?.let { jar -> MainScope().launch { runCatching { jar.settle(this@GlossoApplication) } } }
     }
 
     /**

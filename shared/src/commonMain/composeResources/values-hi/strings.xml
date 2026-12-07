@@ -402,6 +402,9 @@
     <string name="support_title">Glosso को सपोर्ट करें</string>
     <string name="support_subtitle">Glosso फ़्री और ओपन सोर्स है। एक कॉफ़ी से सर्वर चलते रहने में मदद मिलती है।</string>
     <string name="support_link">Ko-fi पर एक कॉफ़ी पिलाएँ</string>
+    <string name="support_not_now">अभी नहीं</string>
+    <string name="support_thanks">धन्यवाद! आपका सहयोग Glosso को चलाए रखता है।</string>
+    <string name="support_failed">भुगतान पूरा नहीं हुआ। कोई पैसा नहीं कटा।</string>
     <string name="licenses_full_terms">पूरी शर्तें पढ़ें</string>
 
     <!-- Exercise cards -->

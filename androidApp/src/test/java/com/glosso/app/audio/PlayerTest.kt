@@ -78,6 +78,24 @@ class PlayerTest {
         assertTrue(lost.isEmpty())
     }
 
+    @Test
+    fun `a clip is loading from the tap until it sounds, and not after a stop`() {
+        val devices = Devices()
+        val player = Player(devices::create)
+        val loading = mutableListOf<Boolean>()
+        player.onLoadingChanged = { loading += it }
+
+        player.play(AudioSource.Url("slow-network"))
+        assertEquals(listOf(true), loading)
+        devices.latest.firePrepared()
+        assertEquals(listOf(true, false), loading)
+
+        // Stopped while still buffering: the control must not spin forever.
+        player.play(AudioSource.Url("another"))
+        player.stop()
+        assertEquals(listOf(true, false, true, false), loading)
+    }
+
     private class Devices {
         private val created = mutableListOf<FakeDevice>()
         val latest: FakeDevice get() = created.last()

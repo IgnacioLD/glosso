@@ -244,6 +244,8 @@ dependencies {
     "playstoreImplementation"(libs.androidx.credentials)
     "playstoreImplementation"(libs.androidx.credentials.play.services.auth)
     "playstoreImplementation"(libs.googleid)
+    // Tips through Google Play Billing: Play allows no other way to pay a developer.
+    "playstoreImplementation"(libs.play.billing)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)

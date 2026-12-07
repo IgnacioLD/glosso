@@ -238,7 +238,7 @@ fun YouScreen(
                 AchievementsGrid(progress, signals)
             }
 
-            if (KOFI_URL.isNotBlank()) {
+            if (KOFI_URL.isNotBlank() || tipJar != null) {
                 item {
                     Spacer(Modifier.height(Space.x32))
                     SupportGlossoRow()
@@ -818,10 +818,13 @@ private fun FocusNote(stat: PhonemeStatModel) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (showPhonetics) {
+                // In slashes like every other sound on this screen: a bare "ʌ" is
+                // x-height only and read as a stray mark beside the sentence.
                 Text(
-                    GlossoType.ipa(shownSound(stat.phoneme)),
-                    style = GlossoType.MonoIPA,
+                    GlossoType.ipa("/${shownSound(stat.phoneme)}/"),
+                    style = GlossoType.MonoIPA.copy(fontSize = MaterialTheme.typography.titleMedium.fontSize),
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    maxLines = 1,
                 )
                 Spacer(Modifier.width(Space.x12))
             }

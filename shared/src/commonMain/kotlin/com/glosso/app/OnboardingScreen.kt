@@ -94,6 +94,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
     val seed by vm.seed.collectAsState()
     val attempt by vm.attempt.collectAsState()
     val playing by vm.playing.collectAsState()
+    val loading by vm.loading.collectAsState()
     val level = vm.level.collectAsState()
     val scorer by scoringVm.state.collectAsState()
     val downloads by LocalDownloader.current.state.collectAsState()
@@ -153,7 +154,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                     val showRecorder = drill != null
                     if (drill != null) {
                         DeckControls(
-                            state = deckState(attempt, drill.audio, playing),
+                            state = deckState(attempt, drill.audio, playing, loading),
                             level = { level.value },
                             onToggle = { vm.toggleRecord() },
                             onPlay = { slow -> vm.play(slow) },
@@ -241,6 +242,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                     else -> SeedPage(
                         seed = seed,
                         attempt = attempt,
+                        loading = loading,
                         onPlay = { vm.play(false) },
                         onNext = { vm.next() },
                         onSkip = { finish(true) },
@@ -548,6 +550,7 @@ private fun OfflineOffer(
 private fun SeedPage(
     seed: SeedState,
     attempt: AttemptState,
+    loading: Boolean,
     onPlay: () -> Unit,
     onNext: () -> Unit,
     onSkip: () -> Unit,
@@ -647,6 +650,7 @@ private fun SeedPage(
                     focus = drill.focus,
                     hasAudio = hasAudio,
                     onPlay = onPlay,
+                    loading = loading,
                 )
                 if (!hasAudio) {
                     Spacer(Modifier.height(Space.x16))

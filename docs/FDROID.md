@@ -4,8 +4,8 @@ The Android app has two product flavors in `:androidApp`:
 
 | Flavor | For | Differences |
 |---|---|---|
-| `playstore` | Google Play | Sign in with Google ("Change phone"), through Credential Manager and Play services. Usage statistics stay off until the learner accepts the consent prompt. |
-| `fdroid` | F-Droid | No Google library at all, so "Change phone" is hidden. Usage statistics off until the learner turns them on in Settings. |
+| `playstore` | Google Play | Sign in with Google ("Change phone"), through Credential Manager and Play services. Voluntary tips through Play Billing (`docs/BILLING.md`). Usage statistics stay off until the learner accepts the consent prompt. |
+| `fdroid` | F-Droid | No Google library at all, so "Change phone" is hidden and support links to Ko-fi. Usage statistics off until the learner turns them on in Settings. |
 
 Everything else (lessons, cloud and on-device scoring, the model download and
 import from a file) is the same in both. The build recipe for fdroiddata is
@@ -29,10 +29,11 @@ flavour that does not require these dependencies". The scanner signatures
 `play-services`, `com.google.android.libraries` (googleid),
 `androidx.credentials:credentials-play-services-auth`, Firebase and
 `com.android.billingclient`. Handling: Credential Manager, its Play services
-provider and googleid are `playstoreImplementation` dependencies only, and their
-code lives in `androidApp/src/playstore`. `:shared` has no Play dependency; the
-sign-in seam is `accountSignIn`, which defaults to `UnavailableSignIn` and is
-replaced only by the playstore flavor (`Flavor.install()`). The scanner is
+provider, googleid and Play Billing are `playstoreImplementation` dependencies
+only, and their code lives in `androidApp/src/playstore`. `:shared` has no Play
+dependency; the seams are `accountSignIn` (defaults to `UnavailableSignIn`) and
+`tipJar` (defaults to null, the Ko-fi link), filled only by the playstore flavor
+(`Flavor.install()`). The scanner is
 flavor-aware (it only reads `implementation`/`fdroidImplementation` lines for
 `gradle: [fdroid]`), so the recipe needs no `prebuild` stripping.
 `FdroidFlavorTest` fails if any of those classes is on the fdroid classpath.
@@ -148,29 +149,34 @@ manifest and have no file format of their own yet.
 
 ## Releasing a version to F-Droid
 
-Checked for 2.5.6 (2228) on 2026-11-28: the steps below passed locally.
+F-Droid does the rest by itself once the app is in fdroiddata: it watches the
+tags (`UpdateCheckMode: Tags`), writes the new build entry (`AutoUpdateMode:
+Version`), rebuilds the tag unsigned and publishes our signed APK from the
+GitHub release if the two match. So a release is: the version bump, a tag, and
+the signed APK on the release. `tools/fdroid/release.sh` does and checks the
+last two.
 
 1. Bump `baseVersionName` and `versionCode` in `androidApp/build.gradle.kts`, add
    `fastlane/metadata/android/<locale>/changelogs/<versionCode>.txt` (max 500
-   characters) for every locale, and set the same version in the recipe's build
-   entry, `CurrentVersion` and `CurrentVersionCode`.
-2. Check the recipe and the build the way F-Droid runs them:
-   - `fdroid readmeta` and `fdroid lint me.shirobyte42.glosso` in a directory with
-     the recipe under `metadata/` and fdroiddata's `config/` (sparse clone of
-     https://gitlab.com/fdroid/fdroiddata).
-   - From a fresh clone of the tagged commit, delete the `rm:` paths, then
-     `ANDROID_HOME=... ./gradlew :androidApp:assembleFdroidRelease -Pglosso.ios=false -Pglosso.web=false`.
-   - `fdroid scanner --exit-code` on that APK, and the scanner's `scan_source` on
-     the clone: the only source finding is the `rm:`'d `stb_vorbis.wasm`.
-3. Build the signed APK from the release commit with the same properties and
-   the `SIGNING_*` variables set (see the signing config in
-   `androidApp/build.gradle.kts`), and check it against the unsigned rebuild of
-   step 2: `apksigcopier compare <signed.apk> --unsigned <unsigned.apk>` (needs
-   `apksigner` on `PATH`) must pass.
-4. Tag the release commit `v<versionName>` and push the tag. F-Droid builds from
-   tags (`UpdateCheckMode: Tags`), and the recipe's `commit:` is the tag.
-5. Create the GitHub release for the tag and attach the signed APK as
-   `glosso-<versionName>-fdroid.apk`, the name `Binaries` points at.
-6. First submission only: open the merge request to fdroiddata with
-   `metadata/me.shirobyte42.glosso.yml`. Later versions are picked up from new
-   tags (`AutoUpdateMode: Version`); each still needs step 5 before F-Droid builds it.
+   characters) for every locale, and add the build entry and `CurrentVersion` /
+   `CurrentVersionCode` to `metadata/me.shirobyte42.glosso.yml` (the reference
+   copy; fdroiddata's own copy is updated by F-Droid's bot).
+2. Merge, then tag the merge commit `v<versionName>` locally.
+3. With the `SIGNING_*` variables set, run
+   `tools/fdroid/release.sh <versionName>`. It checks that the tag, the recipe
+   and the changelogs agree, builds the tag twice from fresh clones (signed, and
+   unsigned exactly as the recipe says), requires `apksigcopier compare` to pass
+   and the certificate to be the pinned `AllowedAPKSigningKeys`, and runs
+   `fdroid scanner` on the APK. Nothing is published.
+4. `tools/fdroid/release.sh <versionName> --publish` does the same, then pushes
+   the tag and attaches `glosso-<versionName>-fdroid.apk` to the GitHub release
+   (the name `Binaries` points at).
+
+Tools: `brew install fdroidserver` (for `fdroid lint`, `readmeta` and `scanner`;
+`fdroid lint` needs fdroiddata's `config/`, so run it in a checkout of
+https://gitlab.com/fdroid/fdroiddata) and `pip install apksigcopier` (it needs
+`apksigner` from the SDK's build-tools on `PATH`, which the script adds).
+
+The first submission was a merge request to fdroiddata adding the recipe with
+the 2.5.6 build entry (already tagged and released); later versions arrive
+through the tags.

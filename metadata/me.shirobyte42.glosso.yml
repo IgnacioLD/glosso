@@ -2,8 +2,9 @@
 # to https://gitlab.com/fdroid/fdroiddata (where it lives as
 # metadata/me.shirobyte42.glosso.yml). See docs/FDROID.md for the reasoning
 # behind every field (and why there is no TetheredNet: Settings > Advanced >
-# Server points the app at any self-hosted instance). Before submitting: tag the release, put its full commit
-# hash in `commit`, and check versionName/versionCode match androidApp/build.gradle.kts.
+# Server points the app at any self-hosted instance). fdroiddata wants only the
+# latest build entry and the tag's full commit hash in `commit` (the tag is kept
+# here because a commit cannot name its own hash).
 # Developer-signed reproducible build: F-Droid rebuilds unsigned, copies the
 # signature from the APK at `Binaries`, and publishes ours only if it verifies.
 AntiFeatures:
@@ -24,9 +25,9 @@ Repo: https://github.com/IgnacioLD/glosso.git
 Binaries: https://github.com/IgnacioLD/glosso/releases/download/v%v/glosso-%v-fdroid.apk
 
 Builds:
-  - versionName: 2.5.6
-    versionCode: 2228
-    commit: v2.5.6
+  - versionName: 2.5.7
+    versionCode: 2229
+    commit: v2.5.7
     subdir: androidApp
     gradle:
       - fdroid
@@ -40,5 +41,5 @@ AllowedAPKSigningKeys: e1cce8e8b8801e8b3ec90df840b6f80c99248d68b9c276bf79e8ead0f
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 2.5.6
-CurrentVersionCode: 2228
+CurrentVersion: 2.5.7
+CurrentVersionCode: 2229

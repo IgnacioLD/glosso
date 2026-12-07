@@ -39,6 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -119,6 +120,7 @@ internal data class DeckState(
     val hasSlow: Boolean,
     val hasTake: Boolean,
     val playing: Boolean,
+    val loading: Boolean = false,
 )
 
 /**
@@ -126,7 +128,12 @@ internal data class DeckState(
  * ending in ":slow" are the slowed reading). Pure, so each recorder only passes
  * its own attempt and the mapping is tested once.
  */
-internal fun deckState(attempt: AttemptState, audio: Map<String, String>, playing: Boolean) = DeckState(
+internal fun deckState(
+    attempt: AttemptState,
+    audio: Map<String, String>,
+    playing: Boolean,
+    loading: Boolean = false,
+) = DeckState(
     recording = attempt.recording,
     scoring = attempt.scoring,
     error = attempt.error,
@@ -135,6 +142,7 @@ internal fun deckState(attempt: AttemptState, audio: Map<String, String>, playin
     hasSlow = audio.isNotEmpty(),
     hasTake = attempt.hasTake,
     playing = playing,
+    loading = loading,
 )
 
 /** Which reference the learner last started, so only that control shows it playing. */
@@ -154,6 +162,7 @@ internal fun DeckControls(
 ) {
     var active by remember { mutableStateOf<DeckAudio?>(null) }
     LaunchedEffect(state.playing) { if (!state.playing) active = null }
+    val waiting = rememberSlowLoad(state.loading)
     val mic = rememberMicAction(onToggle)
     val canPlay = state.hasAudio && !state.recording
     // With a keyboard (a desktop browser, a tablet), Space starts and stops a
@@ -188,6 +197,7 @@ internal fun DeckControls(
                     label = normalLabel,
                     enabled = canPlay,
                     playing = state.playing && active == DeckAudio.NORMAL,
+                    loading = waiting && active == DeckAudio.NORMAL,
                     onClick = { active = DeckAudio.NORMAL; onPlay(false) },
                 )
                 if (state.hasSlow) {
@@ -197,6 +207,7 @@ internal fun DeckControls(
                         label = slowLabel,
                         enabled = canPlay,
                         playing = state.playing && active == DeckAudio.SLOW,
+                        loading = waiting && active == DeckAudio.SLOW,
                         onClick = { active = DeckAudio.SLOW; onPlay(true) },
                     )
                 }
@@ -214,6 +225,7 @@ internal fun DeckControls(
                     label = stringResource(Res.string.practice_your_take),
                     enabled = state.hasTake && !state.recording,
                     playing = state.playing && active == DeckAudio.TAKE,
+                    loading = waiting && active == DeckAudio.TAKE,
                     onClick = { active = DeckAudio.TAKE; onPlayTake() },
                 )
             }
@@ -276,6 +288,7 @@ private fun DeckButton(
     label: String,
     enabled: Boolean,
     playing: Boolean,
+    loading: Boolean,
     onClick: () -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -305,7 +318,13 @@ private fun DeckButton(
                 ),
             contentAlignment = Alignment.Center,
         ) {
-            if (playing) {
+            if (loading) {
+                CircularProgressIndicator(
+                    strokeWidth = 2.dp,
+                    modifier = Modifier.size(Sizes.iconSmall),
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            } else if (playing) {
                 PlayingBars()
             } else {
                 Icon(
