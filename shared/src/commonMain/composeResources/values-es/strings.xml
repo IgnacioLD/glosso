@@ -429,6 +429,7 @@
     <string name="practice_your_take">Tu toma</string>
     <string name="practice_listening">Escuchando tu toma</string>
     <string name="practice_recording">Grabando - toca para parar</string>
+    <string name="practice_stops_in">Se para en %1$d s</string>
     <string name="practice_tap_say">Toca y di la frase</string>
     <string name="practice_stop_score">Parar y puntuar</string>
     <string name="practice_start_recording">Empezar a grabar</string>
@@ -448,6 +449,8 @@
     <string name="error_phoneme_dropped">Faltó /%1$s/</string>
     <string name="score_not_evaluated_title">No hemos podido evaluar tu pronunciación.</string>
     <string name="score_not_evaluated_detail">El audio estaba muy bajo o con ruido. Repite más alto y más cerca del micro.</string>
+    <string name="score_too_long_title">La toma era demasiado larga.</string>
+    <string name="score_too_long_detail">Las tomas se paran a los 30 segundos. Di solo la frase y toca para parar.</string>
 
     <string name="theme_family">Familia</string>
     <string name="theme_travel">Viajes</string>

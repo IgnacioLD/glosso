@@ -1,0 +1,2 @@
+- Recordings now stop by themselves at 30 seconds, with a countdown in the last seconds.
+- A take that runs too long now says so, instead of asking you to speak louder.

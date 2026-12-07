@@ -173,7 +173,7 @@ internal fun SpeakStep(vm: LessonViewModel, state: LessonState, step: LessonStep
                         when {
                             attempt.notEvaluated -> {
                                 Spacer(Modifier.height(Space.x32))
-                                NotEvaluatedCard()
+                                NotEvaluatedCard(tooLong = attempt.tooLong)
                             }
 
                             result != null && state.speakVerdict == RecallVerdict.NOT_THAT_PHRASE -> {

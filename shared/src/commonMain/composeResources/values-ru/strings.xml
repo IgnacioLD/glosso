@@ -429,6 +429,7 @@
     <string name="practice_your_take">Ваша запись</string>
     <string name="practice_listening">Слушаем вашу запись</string>
     <string name="practice_recording">Идёт запись - нажмите, чтобы остановить</string>
+    <string name="practice_stops_in">Остановка через %1$d с</string>
     <string name="practice_tap_say">Нажмите и произнесите фразу</string>
     <string name="practice_stop_score">Остановить и оценить</string>
     <string name="practice_start_recording">Начать запись</string>
@@ -448,6 +449,8 @@
     <string name="error_phoneme_dropped">Пропущен /%1$s/</string>
     <string name="score_not_evaluated_title">Не удалось оценить произношение.</string>
     <string name="score_not_evaluated_detail">Запись слишком тихая или шумная. Повторите громче и ближе к микрофону.</string>
+    <string name="score_too_long_title">Запись получилась слишком длинной.</string>
+    <string name="score_too_long_detail">Запись останавливается через 30 секунд. Скажите только фразу и нажмите, чтобы остановить.</string>
 
     <string name="theme_family">Семья</string>
     <string name="theme_travel">Путешествия</string>

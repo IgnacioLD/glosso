@@ -1,0 +1,2 @@
+- Les enregistrements s'arrêtent seuls à 30 secondes, avec un compte à rebours à la fin.
+- Une prise trop longue le dit maintenant, au lieu de te demander de parler plus fort.

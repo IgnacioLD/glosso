@@ -121,6 +121,8 @@ internal data class DeckState(
     val hasTake: Boolean,
     val playing: Boolean,
     val loading: Boolean = false,
+    /** Seconds before the take stops by itself, in its last seconds; else null. */
+    val secondsLeft: Int? = null,
 )
 
 /**
@@ -143,6 +145,7 @@ internal fun deckState(
     hasTake = attempt.hasTake,
     playing = playing,
     loading = loading,
+    secondsLeft = attempt.secondsLeft,
 )
 
 /** Which reference the learner last started, so only that control shows it playing. */
@@ -182,7 +185,7 @@ internal fun DeckControls(
             },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        DeckStatus(recording = state.recording, scoring = state.scoring)
+        DeckStatus(recording = state.recording, scoring = state.scoring, secondsLeft = state.secondsLeft)
         Spacer(Modifier.height(Space.x4))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             // Each control owns an equal share of its side, so a longer label
@@ -260,9 +263,10 @@ private fun labelShare(label: String): Float = maxOf(label.length, 6).toFloat()
 
 /** One line that names the moment: say it, recording, listening. Cross-fades. */
 @Composable
-private fun DeckStatus(recording: Boolean, scoring: Boolean) {
+private fun DeckStatus(recording: Boolean, scoring: Boolean, secondsLeft: Int?) {
     val text = when {
         scoring -> stringResource(Res.string.practice_listening)
+        recording && secondsLeft != null -> stringResource(Res.string.practice_stops_in, secondsLeft)
         recording -> stringResource(Res.string.practice_recording)
         else -> stringResource(Res.string.practice_tap_say)
     }

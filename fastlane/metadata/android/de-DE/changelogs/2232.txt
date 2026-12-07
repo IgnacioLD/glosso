@@ -1,0 +1,2 @@
+- Aufnahmen stoppen jetzt nach 30 Sekunden von selbst, mit einem Countdown am Ende.
+- Eine zu lange Aufnahme sagt das jetzt, statt dich um lauteres Sprechen zu bitten.
