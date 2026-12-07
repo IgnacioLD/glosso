@@ -49,6 +49,10 @@ data class AttemptState(
      * of leaving the learner at an error with nothing to do.
      */
     val offlineNoModel: Boolean = false,
+    /** Whole seconds before the take stops by itself, in its last seconds; else null. */
+    val secondsLeft: Int? = null,
+    /** With [notEvaluated]: the take ran to the length limit, so "too long", not "too quiet". */
+    val tooLong: Boolean = false,
 ) {
     val hasTake: Boolean get() = takePath != null
 
@@ -169,11 +173,12 @@ class PracticeEngine(
         if (_state.value.recording) {
             stopAndScore(text, expectedIpa, expectedVariants, referenceAudio, accentIpa)
         } else {
-            start()
+            start { stopAndScore(text, expectedIpa, expectedVariants, referenceAudio, accentIpa) }
         }
     }
 
-    private fun start() {
+    /** [atLimit] stops and scores the take when it reaches [TAKE_LIMIT_MS]. */
+    private fun start(atLimit: () -> Unit) {
         runCatching { recorder.start() }
             .onSuccess {
                 _state.value = _state.value.copy(
@@ -182,8 +187,9 @@ class PracticeEngine(
                     notEvaluated = false,
                     error = null,
                     offlineNoModel = false,
+                    tooLong = false,
                 )
-                startLevelLoop()
+                startLevelLoop(atLimit)
             }
             .onFailure { e ->
                 // Resources load through a suspend call; on the main dispatcher it
@@ -193,11 +199,24 @@ class PracticeEngine(
             }
     }
 
-    private fun startLevelLoop() {
+    /**
+     * Polls the microphone level and the take's length. It lives exactly as long as
+     * the recording (every stop path ends it), so it also runs the countdown and
+     * the stop at [TAKE_LIMIT_MS].
+     */
+    private fun startLevelLoop(atLimit: () -> Unit) {
         levelJob?.cancel()
+        val started = TimeSource.Monotonic.markNow()
         levelJob = scope.launch {
             while (true) {
                 _level.value = recorder.amplitude
+                val elapsed = started.elapsedNow().inWholeMilliseconds
+                if (elapsed >= TAKE_LIMIT_MS) {
+                    atLimit()
+                    return@launch
+                }
+                val left = takeSecondsLeft(elapsed)
+                if (left != _state.value.secondsLeft) _state.value = _state.value.copy(secondsLeft = left)
                 kotlinx.coroutines.delay(50)
             }
         }
@@ -207,6 +226,7 @@ class PracticeEngine(
         levelJob?.cancel()
         levelJob = null
         _level.value = 0f
+        if (_state.value.secondsLeft != null) _state.value = _state.value.copy(secondsLeft = null)
     }
 
     private fun stopAndScore(
@@ -297,6 +317,7 @@ class PracticeEngine(
                             scoring = false,
                             result = null,
                             notEvaluated = true,
+                            tooLong = isLongTake(wav),
                             takePath = saved,
                         )
                         UsageEvents.appError("not_evaluated", screen)

@@ -452,6 +452,7 @@
     <string name="practice_your_take">تسجيلك</string>
     <string name="practice_listening">جارٍ الاستماع إلى تسجيلك</string>
     <string name="practice_recording">جارٍ التسجيل - اضغط للإيقاف</string>
+    <string name="practice_stops_in">يتوقف بعد %1$d ث</string>
     <string name="practice_tap_say">اضغط وانطق العبارة</string>
     <string name="practice_stop_score">إيقاف وتقييم</string>
     <string name="practice_start_recording">بدء التسجيل</string>
@@ -471,6 +472,8 @@
     <string name="error_phoneme_dropped">لم يُنطق /%1$s/</string>
     <string name="score_not_evaluated_title">تعذّر تقييم نطقك.</string>
     <string name="score_not_evaluated_detail">الصوت منخفض جدًا أو فيه ضوضاء. كرّر بصوت أعلى واقترب من الميكروفون.</string>
+    <string name="score_too_long_title">كان التسجيل طويلًا جدًا.</string>
+    <string name="score_too_long_detail">يتوقف التسجيل بعد 30 ثانية. قل العبارة فقط ثم اضغط للإيقاف.</string>
 
     <!-- Theme fallback names (server ids) -->
     <string name="theme_family">العائلة</string>

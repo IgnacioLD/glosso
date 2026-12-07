@@ -444,6 +444,7 @@
     <string name="practice_your_take">आपकी रिकॉर्डिंग</string>
     <string name="practice_listening">आपकी रिकॉर्डिंग जाँची जा रही है</string>
     <string name="practice_recording">रिकॉर्ड हो रहा है - रोकने के लिए टैप करें</string>
+    <string name="practice_stops_in">%1$d से. में रुकेगा</string>
     <string name="practice_tap_say">टैप करें और वाक्य बोलें</string>
     <string name="practice_stop_score">रोकें और स्कोर देखें</string>
     <string name="practice_start_recording">रिकॉर्डिंग शुरू करें</string>
@@ -463,6 +464,8 @@
     <string name="error_phoneme_dropped">/%1$s/ छूट गया</string>
     <string name="score_not_evaluated_title">आपका उच्चारण जाँचा नहीं जा सका।</string>
     <string name="score_not_evaluated_detail">ऑडियो बहुत धीमा था या उसमें शोर था। माइक के पास आकर ज़ोर से दोहराएँ।</string>
+    <string name="score_too_long_title">यह रिकॉर्डिंग बहुत लंबी थी।</string>
+    <string name="score_too_long_detail">रिकॉर्डिंग 30 सेकंड पर रुक जाती है। सिर्फ़ वाक्य बोलें और रोकने के लिए टैप करें।</string>
 
     <!-- Theme fallback names (server ids) -->
     <string name="theme_family">परिवार</string>

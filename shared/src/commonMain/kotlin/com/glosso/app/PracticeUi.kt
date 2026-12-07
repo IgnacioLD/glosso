@@ -37,6 +37,7 @@ import androidx.compose.material.icons.outlined.DownloadForOffline
 import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.MicOff
+import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material3.Icon
@@ -1153,7 +1154,7 @@ internal fun OnDeviceModelOffer(onDownload: () -> Unit, modifier: Modifier = Mod
  * verdict: the attempt simply could not be evaluated, and repeating it is free.
  */
 @Composable
-internal fun NotEvaluatedCard() {
+internal fun NotEvaluatedCard(tooLong: Boolean = false) {
     // Not a score and not an error: a calm card that says the system could not
     // judge this take, in the neutral tone, so it never reads as a bad mark.
     Surface(
@@ -1171,7 +1172,7 @@ internal fun NotEvaluatedCard() {
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    imageVector = Icons.Outlined.MicOff,
+                    imageVector = if (tooLong) Icons.Outlined.Timer else Icons.Outlined.MicOff,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(Sizes.iconSmall),
@@ -1180,13 +1181,13 @@ internal fun NotEvaluatedCard() {
             Spacer(Modifier.width(Space.x16))
             Column(Modifier.weight(1f)) {
                 Text(
-                    text = stringResource(Res.string.score_not_evaluated_title),
+                    text = stringResource(if (tooLong) Res.string.score_too_long_title else Res.string.score_not_evaluated_title),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Spacer(Modifier.height(Space.x4))
                 Text(
-                    text = stringResource(Res.string.score_not_evaluated_detail),
+                    text = stringResource(if (tooLong) Res.string.score_too_long_detail else Res.string.score_not_evaluated_detail),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

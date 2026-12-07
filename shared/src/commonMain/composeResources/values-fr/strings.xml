@@ -429,6 +429,7 @@
     <string name="practice_your_take">Ta prise</string>
     <string name="practice_listening">Écoute de ta prise</string>
     <string name="practice_recording">Enregistrement - touche pour arrêter</string>
+    <string name="practice_stops_in">Arrêt dans %1$d s</string>
     <string name="practice_tap_say">Touche et dis la phrase</string>
     <string name="practice_stop_score">Arrêter et noter</string>
     <string name="practice_start_recording">Commencer l'enregistrement</string>
@@ -448,6 +449,8 @@
     <string name="error_phoneme_dropped">/%1$s/ a été omis</string>
     <string name="score_not_evaluated_title">Nous n'avons pas pu évaluer ta prononciation.</string>
     <string name="score_not_evaluated_detail">L'audio était trop faible ou bruité. Répète plus fort, près du micro.</string>
+    <string name="score_too_long_title">Cette prise était trop longue.</string>
+    <string name="score_too_long_detail">Les prises s'arrêtent à 30 secondes. Dis seulement la phrase et touche pour arrêter.</string>
 
     <string name="theme_family">Famille</string>
     <string name="theme_travel">Voyages</string>

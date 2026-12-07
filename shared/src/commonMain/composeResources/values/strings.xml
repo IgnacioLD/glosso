@@ -455,6 +455,7 @@
     <string name="practice_your_take">Your take</string>
     <string name="practice_listening">Listening to your take</string>
     <string name="practice_recording">Recording - tap to stop</string>
+    <string name="practice_stops_in">Stops in %1$d s</string>
     <string name="practice_tap_say">Tap and say the phrase</string>
     <string name="practice_stop_score">Stop and score</string>
     <string name="practice_start_recording">Start recording</string>
@@ -474,6 +475,8 @@
     <string name="error_phoneme_dropped">/%1$s/ was missing</string>
     <string name="score_not_evaluated_title">We couldn't evaluate your pronunciation.</string>
     <string name="score_not_evaluated_detail">The audio was too quiet or noisy. Repeat louder, closer to the mic.</string>
+    <string name="score_too_long_title">That take was too long.</string>
+    <string name="score_too_long_detail">Takes stop at 30 seconds. Say just the phrase and tap to stop.</string>
 
     <!-- Theme fallback names (server ids) -->
     <string name="theme_family">Family</string>

@@ -429,6 +429,7 @@
     <string name="practice_your_take">Deine Aufnahme</string>
     <string name="practice_listening">Deine Aufnahme wird abgespielt</string>
     <string name="practice_recording">Aufnahme - zum Stoppen tippen</string>
+    <string name="practice_stops_in">Stoppt in %1$d s</string>
     <string name="practice_tap_say">Tippe und sprich den Satz</string>
     <string name="practice_stop_score">Stoppen und bewerten</string>
     <string name="practice_start_recording">Aufnahme starten</string>
@@ -448,6 +449,8 @@
     <string name="error_phoneme_dropped">/%1$s/ wurde weggelassen</string>
     <string name="score_not_evaluated_title">Wir konnten deine Aussprache nicht bewerten.</string>
     <string name="score_not_evaluated_detail">Das Audio war zu leise oder verrauscht. Nimm lauter und näher am Mikrofon auf.</string>
+    <string name="score_too_long_title">Die Aufnahme war zu lang.</string>
+    <string name="score_too_long_detail">Aufnahmen stoppen nach 30 Sekunden. Sag nur den Satz und tippe zum Stoppen.</string>
 
     <string name="theme_family">Familie</string>
     <string name="theme_travel">Reisen</string>

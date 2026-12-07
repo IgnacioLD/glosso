@@ -840,7 +840,7 @@ internal fun PracticeScreen(
                         Column {
                             if (attempt.notEvaluated) {
                                 Spacer(Modifier.height(Space.x32))
-                                NotEvaluatedCard()
+                                NotEvaluatedCard(tooLong = attempt.tooLong)
                             } else {
                                 attempt.result?.let {
                                     Spacer(Modifier.height(Space.x32))
