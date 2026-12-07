@@ -1,0 +1,2 @@
+- Fixed the app freezing when you play a sound on a slow connection.
+- Switching courses no longer deletes the other course's downloads.

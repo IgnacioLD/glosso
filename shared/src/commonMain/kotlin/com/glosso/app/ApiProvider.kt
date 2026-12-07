@@ -14,9 +14,11 @@ object AppApi {
     internal val client: GlossoApi by lazy {
         factory().also { api ->
             // The content version is learned from the manifest. Propagate it to the
-            // offline store so packs from an older catalogue are dropped and fetched
-            // again, and seed it with whatever version was persisted from last run.
+            // offline store so only packs of that version are served, drop the assets
+            // of a catalogue a course replaced, and seed the store with whatever
+            // version was persisted from last run.
             api.onContentVersionChanged = { OfflineStore.setContentVersion(it) }
+            api.onContentVersionSuperseded = { OfflineStore.dropVersion(it) }
             OfflineStore.setContentVersion(api.contentVersion)
         }
     }

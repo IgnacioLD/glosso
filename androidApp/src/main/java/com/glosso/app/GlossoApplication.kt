@@ -1,6 +1,7 @@
 package com.glosso.app
 
 import android.app.Application
+import android.os.StrictMode
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
@@ -26,6 +27,11 @@ class GlossoApplication : Application(), SingletonImageLoader.Factory {
 
     override fun onCreate() {
         super.onCreate()
+        // Debug builds log disk and network access on the main thread, the kind of
+        // call behind the 2.5.6 ANRs (MediaPlayer reaching a slow stream).
+        if (BuildConfig.DEBUG) {
+            StrictMode.setThreadPolicy(StrictMode.ThreadPolicy.Builder().detectAll().penaltyLog().build())
+        }
         // Everything the shared GlossoApi depends on is ready before anything can
         // build it. The order matters: ProductConfigRepository refreshes on a
         // background coroutine, which constructs the process-wide appApi, and

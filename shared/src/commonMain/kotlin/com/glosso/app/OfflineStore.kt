@@ -97,9 +97,11 @@ object OfflineStore {
     }
 
     /**
-     * The content version in use. Downloads are scoped to it and anything from an
-     * older one is dropped, so an update never serves a stale pack. Called when
-     * [GlossoApi] learns the served version (once at startup and on every change).
+     * The content version in use. Only downloads made for it are served, so an
+     * update never plays a stale pack. Called when [GlossoApi] learns the served
+     * version (at startup, on a new catalogue and on a course switch). Nothing is
+     * deleted here: each course has its own version, and switching courses must
+     * not wipe the other course's packs (see [dropVersion]).
      */
     fun setContentVersion(version: String) {
         if (version == contentVersion) return
@@ -107,10 +109,17 @@ object OfflineStore {
         assetSizes.clear()
         estimateCache.clear()
         if (!::layout.isInitialized) return
-        scope.launch {
-            if (version.isNotBlank()) pruneOtherVersions(version)
-            reload()
-        }
+        scope.launch { reload() }
+    }
+
+    /**
+     * Deletes the assets of [version], a catalogue a newer one of the same course
+     * replaced. Its lessons stay listed in the index as stale, so they are offered
+     * for download again.
+     */
+    fun dropVersion(version: String) {
+        if (version.isBlank() || version == contentVersion || !::layout.isInitialized) return
+        scope.launch { runCatching { fileSystem.deleteRecursively(assetsDir(version)) } }
     }
 
     private fun pruneOtherVersions(version: String) {

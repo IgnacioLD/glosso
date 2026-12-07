@@ -1,0 +1,2 @@
+- Corregido que la app se quedara congelada al reproducir un sonido con mala conexión.
+- Cambiar de curso ya no borra las descargas del otro curso.

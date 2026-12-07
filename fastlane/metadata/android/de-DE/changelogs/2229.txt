@@ -1,0 +1,2 @@
+- Behoben: Die App fror ein, wenn bei langsamer Verbindung ein Ton abgespielt wurde.
+- Ein Kurswechsel löscht nicht mehr die Downloads des anderen Kurses.
