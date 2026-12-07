@@ -152,6 +152,7 @@
     <string name="lessons_size_unavailable">Taille indisponible hors ligne</string>
     <string name="lessons_download_detail">Télécharge la base, son audio et ses visuels, les exercices et les entraînements de prononciation sur cet appareil. Le cloud reste la norme.</string>
     <string name="lessons_download_for_offline">Télécharger hors ligne</string>
+    <string name="lessons_download_level">Tout télécharger en %1$s (%2$d)</string>
     <string name="lessons_storage">Stockage hors ligne : %1$s utilisés</string>
     <string name="lessons_delete_device">Supprimer de l'appareil</string>
     <string name="lessons_offline_needs_connection">Il faut une connexion pour télécharger. Connecte-toi et réessaie.</string>

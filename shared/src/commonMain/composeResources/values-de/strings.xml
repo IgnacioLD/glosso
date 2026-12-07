@@ -152,6 +152,7 @@
     <string name="lessons_size_unavailable">Größe offline nicht verfügbar</string>
     <string name="lessons_download_detail">Lade die Basis, ihr Audio und ihre Bilder, die Übungen und ihre Ausspracheübungen auf dieses Gerät. Die Cloud bleibt die Regel.</string>
     <string name="lessons_download_for_offline">Für offline herunterladen</string>
+    <string name="lessons_download_level">Ganz %1$s herunterladen (%2$d)</string>
     <string name="lessons_storage">Offline-Speicher: %1$s belegt</string>
     <string name="lessons_delete_device">Vom Gerät löschen</string>
     <string name="lessons_offline_needs_connection">Zum Herunterladen brauchst du eine Verbindung. Stelle sie her und versuche es erneut.</string>

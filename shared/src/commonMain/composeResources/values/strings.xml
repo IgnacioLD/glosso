@@ -148,6 +148,7 @@
     <string name="lessons_size_unavailable">Size unavailable offline</string>
     <string name="lessons_download_detail">Download the base, its audio and art, the exercises and its drills to this device. The cloud stays the norm.</string>
     <string name="lessons_download_for_offline">Download for offline</string>
+    <string name="lessons_download_level">Download all of %1$s (%2$d)</string>
     <string name="lessons_storage">Offline storage: %1$s used</string>
     <string name="lessons_delete_device">Delete from device</string>
     <string name="lessons_offline_needs_connection">You need a connection to download. Connect and try again.</string>

@@ -138,6 +138,7 @@
     <string name="lessons_size_unavailable">الحجم غير متاح بلا اتصال</string>
     <string name="lessons_download_detail">نزّل النص وصوته وصوره والتمارين وتمارين النطق على هذا الجهاز. أما الاستخدام المعتاد فيبقى عبر السحابة.</string>
     <string name="lessons_download_for_offline">تنزيل للاستخدام بلا اتصال</string>
+    <string name="lessons_download_level">تنزيل كل %1$s (%2$d)</string>
     <string name="lessons_storage">المساحة المستخدمة للتنزيلات: %1$s</string>
     <string name="lessons_delete_device">حذف من الجهاز</string>
     <string name="lessons_offline_needs_connection">تحتاج إلى اتصال للتنزيل. اتصل بالإنترنت وحاول مرة أخرى.</string>

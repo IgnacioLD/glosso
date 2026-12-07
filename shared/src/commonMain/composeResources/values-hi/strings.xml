@@ -138,6 +138,7 @@
     <string name="lessons_size_unavailable">ऑफ़लाइन होने पर साइज़ नहीं दिखता</string>
     <string name="lessons_download_detail">लेसन का टेक्स्ट, ऑडियो, तस्वीरें, एक्सरसाइज़ और ड्रिल इस डिवाइस पर डाउनलोड करें। आम तौर पर सब कुछ क्लाउड से ही चलता है।</string>
     <string name="lessons_download_for_offline">ऑफ़लाइन के लिए डाउनलोड करें</string>
+    <string name="lessons_download_level">पूरा %1$s डाउनलोड करें (%2$d)</string>
     <string name="lessons_storage">ऑफ़लाइन स्टोरेज: %1$s इस्तेमाल हुआ</string>
     <string name="lessons_delete_device">डिवाइस से डिलीट करें</string>
     <string name="lessons_offline_needs_connection">डाउनलोड के लिए कनेक्शन चाहिए। कनेक्ट करके फिर से कोशिश करें।</string>

@@ -131,6 +131,7 @@
     <string name="lessons_size_unavailable">Без интернета размер неизвестен</string>
     <string name="lessons_download_detail">На устройство скачаются текст урока, аудио, иллюстрации и все упражнения. Обычно приложение работает через интернет, а этот урок будет доступен и без него.</string>
     <string name="lessons_download_for_offline">Скачать на устройство</string>
+    <string name="lessons_download_level">Скачать весь %1$s (%2$d)</string>
     <string name="lessons_storage">Занято на устройстве: %1$s</string>
     <string name="lessons_delete_device">Удалить с устройства</string>
     <string name="lessons_offline_needs_connection">Для скачивания нужен интернет. Подключитесь и попробуйте ещё раз.</string>
