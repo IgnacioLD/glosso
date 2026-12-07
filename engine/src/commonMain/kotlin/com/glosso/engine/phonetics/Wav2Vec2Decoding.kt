@@ -67,6 +67,11 @@ internal object Wav2Vec2Audio {
             EngineLog.d(TAG, "No speech above the noise floor - not scoring")
             return null
         }
+        // What the model would hear, margin included: too long a take is refused before it can exhaust memory.
+        if (SpeechGate.isTooLong(pcm.size)) {
+            EngineLog.e(TAG, "Take too long to score (${pcm.size / SAMPLE_RATE} s of speech)")
+            return null
+        }
         // Length and loudness are judged on the speech itself: the wide margin
         // kept for the model would let a click pass as long enough and would
         // dilute a quiet word with the silence around it.

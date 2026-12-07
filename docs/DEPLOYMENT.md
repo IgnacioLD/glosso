@@ -187,6 +187,15 @@ vez, sin purgas manuales.
 ## 8. Operacion
 
 - Health check: `GET /health`.
+- Si se cae: Docker reinicia el contenedor que muere (`restart: unless-stopped`; Java sale ante un
+  OOM del heap con `-XX:+ExitOnOutOfMemoryError`). Uno colgado queda `unhealthy`, y eso Docker no lo
+  reinicia: lo hace `deploy/watchdog/` (timer de systemd cada minuto, reinicia todo contenedor
+  `unhealthy` y lo apunta en `journalctl -t glosso-watchdog`). Instalarlo una vez:
+  `install -m 755 deploy/watchdog/glosso-watchdog.sh /usr/local/bin/ && install -m 644
+  deploy/watchdog/glosso-watchdog.{service,timer} /etc/systemd/system/ && systemctl daemon-reload &&
+  systemctl enable --now glosso-watchdog.timer`.
+- Memoria: el motor rechaza tomas de más de 30 s de voz (`SpeechGate.MAX_SAMPLES`); la atención del
+  modelo crece con el cuadrado de la duración y una toma de minutos agotaba los 3 GB del contenedor.
 - Logs: `docker compose logs -f glosso-server` o `journalctl -u glosso-server`.
 - Cambios del `deploy/Caddyfile`: vive en el repo (bind mount en el contenedor
   `caddy`), asi que se edita, se sincroniza al VPS y se recarga sin reiniciar:
