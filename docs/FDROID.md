@@ -96,7 +96,18 @@ whose Ogg decoder is a committed WebAssembly build of the vendored stb_vorbis
 `shared/src/nativeInterop/stb_vorbis/build-wasm.sh`). `fdroid scanner` flags it
 as a binary. The Android app never uses it, so the recipe deletes it (`rm:`) and
 turns the web target off (`glosso.web=false`), which also keeps the Kotlin/Wasm
-toolchain (a prebuilt Node download) out of the F-Droid build.
+toolchain (a prebuilt Node download) out of the F-Droid build. That toolchain's
+repositories (Node.js, Yarn, Binaryen) are not Maven repositories the scanner
+knows, and it fails the build on them even unused, so they live in
+`gradle/web-repositories.settings.gradle.kts`, which `settings.gradle.kts`
+applies only if present and the recipe also deletes.
+
+**Licence catalogue on the build server.** `licensesCatalogueCheck` runs in
+F-Droid's build too, with an empty Gradle cache and only the fdroid flavor's
+dependencies downloaded, so a Play-only entry must not depend on its POM being
+cached: those are pinned in `ID_OVERRIDES`/`GROUP_RULES` in
+`tools/licensing/collect.py` (2.5.7 failed there on Play Billing; 2.5.8 is the
+first F-Droid build).
 
 **Self-updater.** None. The server's version policy is only a dismissible notice
 with no link and no download.
@@ -165,7 +176,8 @@ last two.
 3. With the `SIGNING_*` variables set, run
    `tools/fdroid/release.sh <versionName>`. It checks that the tag, the recipe
    and the changelogs agree, builds the tag twice from fresh clones (signed, and
-   unsigned exactly as the recipe says), requires `apksigcopier compare` to pass
+   unsigned exactly as the recipe says, with an empty Gradle home like F-Droid's
+   server), requires `apksigcopier compare` to pass
    and the certificate to be the pinned `AllowedAPKSigningKeys`, and runs
    `fdroid scanner` on the APK. Nothing is published.
 4. `tools/fdroid/release.sh <versionName> --publish` does the same, then pushes

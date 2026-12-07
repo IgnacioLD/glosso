@@ -43,7 +43,7 @@ android {
     }
     val releaseSigning = if (hasReleaseKeystore) signingConfigs.getByName("release") else null
 
-    val baseVersionName = "2.5.7"
+    val baseVersionName = "2.5.8"
 
     defaultConfig {
         applicationId = "me.shirobyte42.glosso"
@@ -61,7 +61,8 @@ android {
         // 2227 is 2.5.5: Spanish, the course switcher and the first F-Droid build.
         // 2228 is 2.5.6: feedback sounds, pronunciation-only lessons, Cyrillic fonts.
         // 2229 is 2.5.7: audio off the main thread (the 2.5.6 ANRs), downloads kept across course switches.
-        versionCode = 2229
+        // 2230 is 2.5.8: 2.5.7 plus the fixes F-Droid's build server needed (first F-Droid release).
+        versionCode = 2230
         versionName = baseVersionName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

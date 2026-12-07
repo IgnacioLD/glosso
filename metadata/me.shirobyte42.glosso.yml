@@ -17,6 +17,7 @@ License: AGPL-3.0-or-later
 AuthorName: IgnacioLD
 SourceCode: https://github.com/IgnacioLD/glosso
 IssueTracker: https://github.com/IgnacioLD/glosso/issues
+Donate: https://ko-fi.com/ignaciold
 
 AutoName: Glosso
 
@@ -25,14 +26,15 @@ Repo: https://github.com/IgnacioLD/glosso.git
 Binaries: https://github.com/IgnacioLD/glosso/releases/download/v%v/glosso-%v-fdroid.apk
 
 Builds:
-  - versionName: 2.5.7
-    versionCode: 2229
-    commit: v2.5.7
+  - versionName: 2.5.8
+    versionCode: 2230
+    commit: v2.5.8
     subdir: androidApp
     gradle:
       - fdroid
     rm:
       - shared/src/wasmJsMain/resources/stb_vorbis.wasm
+      - gradle/web-repositories.settings.gradle.kts
     gradleprops:
       - glosso.ios=false
       - glosso.web=false
@@ -41,5 +43,7 @@ AllowedAPKSigningKeys: e1cce8e8b8801e8b3ec90df840b6f80c99248d68b9c276bf79e8ead0f
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 2.5.7
-CurrentVersionCode: 2229
+UpdateCheckData: 
+  androidApp/build.gradle.kts|versionCode\s=\s(\d+)|.|baseVersionName\s=\s"([^"]+)"
+CurrentVersion: 2.5.8
+CurrentVersionCode: 2230
