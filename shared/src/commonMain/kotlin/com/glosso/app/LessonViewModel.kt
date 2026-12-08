@@ -1036,6 +1036,14 @@ class LessonViewModel(private val services: AppServices) : ViewModel() {
     private fun derivedLevelsFromOffline(): List<String> =
         orderedLevels(OfflineStore.state.value.metas.map { it.level })
 
+    /** The exercises of the open lesson settled in an earlier visit. */
+    fun exercisesDone(): Set<String> = _state.value.active?.id?.let { savedExercisesDone(progress, it) }.orEmpty()
+
+    fun exerciseSettled(exerciseId: String) {
+        val lessonId = _state.value.active?.id ?: return
+        saveExerciseDone(progress, lessonId, exerciseId)
+    }
+
     private fun saveProgress(lessonId: String, step: LessonStep, lessonLevel: String) {
         val skippedAfter = _state.value.skippedAfter
         saveLessonProgress(progress, lessonId, step, lessonLevel, skippedAfter)

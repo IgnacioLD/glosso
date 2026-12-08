@@ -43,7 +43,7 @@ android {
     }
     val releaseSigning = if (hasReleaseKeystore) signingConfigs.getByName("release") else null
 
-    val baseVersionName = "2.5.11"
+    val baseVersionName = "2.5.12"
 
     defaultConfig {
         applicationId = "me.shirobyte42.glosso"
@@ -65,7 +65,8 @@ android {
         // 2231 is 2.5.9: the licence check also passes from a checkout under build/ (F-Droid's).
         // 2232 is 2.5.10: takes stop at the scorer's 30 s limit, with a countdown.
         // 2233 is 2.5.11: optional daily reminder, whole-level downloads, content retries.
-        versionCode = 2233
+        // 2234 is 2.5.12: quieter feedback sounds, exercise sets that resume.
+        versionCode = 2234
         versionName = baseVersionName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

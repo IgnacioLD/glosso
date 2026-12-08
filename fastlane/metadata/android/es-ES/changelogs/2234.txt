@@ -1,0 +1,3 @@
+- Si dejas una lección a mitad de los ejercicios, sigues donde lo dejaste.
+- Menos ruido: un solo sonido suave al acertar y silencio al fallar.
+- También: recordatorio diario opcional y descarga de niveles enteros.

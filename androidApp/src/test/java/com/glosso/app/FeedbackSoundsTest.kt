@@ -2,7 +2,6 @@ package com.glosso.app
 
 import android.content.Context
 import android.media.AudioAttributes
-import com.glosso.engine.model.ExerciseModel
 import java.io.File
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -43,7 +42,7 @@ class FeedbackSoundsTest {
     @Test
     fun `sounds are on by default`() {
         assertTrue(FeedbackSounds.enabled.value)
-        FeedbackSounds.answer(correct = true, combo = 1)
+        FeedbackSounds.answer(correct = true)
 
         assertEquals(listOf(FeedbackCue.CORRECT), played)
     }
@@ -52,7 +51,7 @@ class FeedbackSoundsTest {
     fun `the switch off mutes every cue and is remembered`() {
         FeedbackSounds.setEnabled(app, false)
         FeedbackCue.entries.forEach(FeedbackSounds::play)
-        FeedbackSounds.answer(correct = false, combo = 0)
+        FeedbackSounds.answer(correct = true)
 
         assertTrue(played.isEmpty())
         assertFalse(app.getSharedPreferences("glosso_sounds", Context.MODE_PRIVATE).getBoolean("enabled", true))
@@ -82,29 +81,12 @@ class FeedbackSoundsTest {
     }
 
     @Test
-    fun `a run of correct answers climbs two steps and a miss is the soft cue`() {
-        val cues = (1..6).map { FeedbackSounds.answerCue(correct = true, combo = it) }
+    fun `a right answer dings and a miss stays silent`() {
+        FeedbackSounds.answer(correct = true)
+        FeedbackSounds.answer(correct = false)
+        FeedbackSounds.answer(correct = true)
 
-        assertEquals(
-            listOf(
-                FeedbackCue.CORRECT, FeedbackCue.CORRECT,
-                FeedbackCue.CORRECT_2, FeedbackCue.CORRECT_2,
-                FeedbackCue.CORRECT_3, FeedbackCue.CORRECT_3,
-            ),
-            cues,
-        )
-        assertEquals(FeedbackCue.WRONG, FeedbackSounds.answerCue(correct = false, combo = 0))
-    }
-
-    @Test
-    fun `a session counts the combo and a miss resets it`() {
-        val session = ExerciseSession((1..4).map { ExerciseModel(id = "e$it", type = "multiple-choice", prompt = "p") })
-        val combos = listOf(true, true, false, true).map { correct ->
-            session.submit(correct)
-            session.combo.also { session.advance() }
-        }
-
-        assertEquals(listOf(1, 2, 0, 1), combos)
+        assertEquals(listOf(FeedbackCue.CORRECT, FeedbackCue.CORRECT), played)
     }
 
     @Test

@@ -36,15 +36,6 @@ targets:
       - path: ../shared/src/androidMain/res/raw/feedback_correct.wav
         buildPhase: resources
         group: Glosso/Sounds
-      - path: ../shared/src/androidMain/res/raw/feedback_correct_2.wav
-        buildPhase: resources
-        group: Glosso/Sounds
-      - path: ../shared/src/androidMain/res/raw/feedback_correct_3.wav
-        buildPhase: resources
-        group: Glosso/Sounds
-      - path: ../shared/src/androidMain/res/raw/feedback_wrong.wav
-        buildPhase: resources
-        group: Glosso/Sounds
       - path: ../shared/src/androidMain/res/raw/feedback_complete.wav
         buildPhase: resources
         group: Glosso/Sounds
