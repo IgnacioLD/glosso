@@ -1,0 +1,3 @@
+- A lesson left half-way through its exercises picks up where you stopped.
+- Quieter feedback: one soft sound for a right answer, silence for a miss.
+- Also new: an optional daily reminder and whole-level downloads.
