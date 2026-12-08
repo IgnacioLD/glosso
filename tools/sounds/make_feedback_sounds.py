@@ -89,11 +89,6 @@ def correct(root: str, third: str, fifth: str) -> np.ndarray:
 CUES = {
     # (signal, peak dBFS)
     "correct": (correct("C6", "E6", "G6"), -8),
-    # Combo steps: the same ding a whole tone higher each time.
-    "correct_2": (correct("D6", "F#6", "A6"), -8),
-    "correct_3": (correct("E6", "G#6", "B6"), -8),
-    # Soft and low: two muted notes falling a minor third, nothing harsh.
-    "wrong": (mix(0.42, notes(0, ["A4", "F#4"], 0.12, 0.09, 1.0, 0.3)), -11),
     # Lesson or set done: a rising arpeggio landing on a held, ringing chord.
     "complete": (
         mix(

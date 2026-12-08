@@ -13,11 +13,8 @@ import kotlinx.coroutines.flow.asStateFlow
  * shared/src/androidMain/res/raw, written by tools/sounds/make_feedback_sounds.py.
  */
 enum class FeedbackCue {
-    /** A correct answer. The two steps up play on a run of correct answers. */
+    /** A correct answer. A miss stays silent: the card's shake and the verdict already say it. */
     CORRECT,
-    CORRECT_2,
-    CORRECT_3,
-    WRONG,
     /** An exercise set or a whole lesson is done. */
     COMPLETE,
     /** A pronunciation take scored perfect. */
@@ -76,15 +73,9 @@ object FeedbackSounds {
         if (_enabled.value) player?.play(cue)
     }
 
-    /** [combo] is the run of correct answers including this one. */
-    fun answer(correct: Boolean, combo: Int) = play(answerCue(correct, combo))
+    fun answer(correct: Boolean) = answerCue(correct)?.let(::play)
 
-    fun answerCue(correct: Boolean, combo: Int): FeedbackCue = when {
-        !correct -> FeedbackCue.WRONG
-        combo >= 5 -> FeedbackCue.CORRECT_3
-        combo >= 3 -> FeedbackCue.CORRECT_2
-        else -> FeedbackCue.CORRECT
-    }
+    fun answerCue(correct: Boolean): FeedbackCue? = if (correct) FeedbackCue.CORRECT else null
 
     /**
      * The one cue for a scored take, biggest moment first. A celebration plays its

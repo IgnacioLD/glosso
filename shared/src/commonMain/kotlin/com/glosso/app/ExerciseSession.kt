@@ -46,23 +46,28 @@ import org.jetbrains.compose.resources.stringResource
  * A run through a set of exercises. Answer right and the exercise is done;
  * answer wrong and it goes to the back of the queue to be tried again, until it
  * is answered right or missed [maxAttempts] times. Nothing is silently skipped.
+ * [done] are the ids settled in an earlier visit: they count as progress and are
+ * not asked again. [onSettled] hears each id as it settles, so it can be saved.
  */
-class ExerciseSession(exercises: List<ExerciseModel>, private val maxAttempts: Int = 3) {
+class ExerciseSession(
+    exercises: List<ExerciseModel>,
+    private val maxAttempts: Int = 3,
+    done: Set<String> = emptySet(),
+    private val onSettled: (String) -> Unit = {},
+) {
 
     private val byId = exercises.associateBy { it.id }
     private val orderNumber = exercises.mapIndexed { index, e -> e.id to index + 1 }.toMap()
-    private val queue = ArrayDeque(exercises.map { it.id })
+    private val queue = ArrayDeque(exercises.map { it.id }.filterNot { it in done })
     private val misses = HashMap<String, Int>()
 
-    var current by mutableStateOf(exercises.firstOrNull()); private set
+    var current by mutableStateOf(queue.firstOrNull()?.let { byId[it] }); private set
     var revealed by mutableStateOf(false); private set
     var lastCorrect by mutableStateOf(false); private set
     /** Bumps on every advance so re-queued exercises get fresh input state. */
     var round by mutableIntStateOf(0); private set
     /** Number of exercises answered right plus those that hit the miss limit. */
-    var settled by mutableIntStateOf(0); private set
-    /** Correct answers in a row, for the rising answer cue. */
-    var combo = 0; private set
+    var settled by mutableIntStateOf(exercises.size - queue.size); private set
 
     val total = exercises.size
     val progress: Float get() = if (total == 0) 0f else settled.toFloat() / total
@@ -73,19 +78,19 @@ class ExerciseSession(exercises: List<ExerciseModel>, private val maxAttempts: I
         if (revealed) return
         lastCorrect = correct
         revealed = true
-        combo = if (correct) combo + 1 else 0
     }
 
     fun advance() {
         if (!revealed) return
         val id = queue.firstOrNull() ?: return
         queue.removeFirst()
-        if (lastCorrect) {
+        val missed = if (lastCorrect) 0 else (misses[id] ?: 0) + 1
+        if (!lastCorrect) misses[id] = missed
+        if (lastCorrect || missed >= maxAttempts) {
             settled++
+            onSettled(id)
         } else {
-            val missed = (misses[id] ?: 0) + 1
-            misses[id] = missed
-            if (missed >= maxAttempts) settled++ else queue.addLast(id)
+            queue.addLast(id)
         }
         revealed = false
         lastCorrect = false
@@ -98,7 +103,8 @@ class ExerciseSession(exercises: List<ExerciseModel>, private val maxAttempts: I
  * Runs one exercise at a time with immediate feedback. Nothing advances on its
  * own: after an answer the verdict stays until the learner reads it and taps
  * Continue, so the feedback has time to teach. Calls [onComplete] when the whole
- * set is settled.
+ * set is settled. A lesson passes [done] and [onSettled] so a set left half-way
+ * picks up where it was.
  *
  * The runner owns its shell: the card scrolls in the space it is given, while
  * Continue sits in the shared [BottomActionBar] pinned to the bottom. On a full
@@ -121,9 +127,14 @@ internal fun ExerciseRunner(
      */
     sourceOf: ((ExerciseModel) -> ExerciseSource?)? = null,
     onOpenSource: ((ExerciseSource) -> Unit)? = null,
+    done: Set<String> = emptySet(),
+    onSettled: (String) -> Unit = {},
 ) {
     var sessionKey by remember { mutableIntStateOf(0) }
-    val session = remember(exercises, sessionKey) { ExerciseSession(exercises) }
+    // "Try again" (a new sessionKey) starts the whole set over.
+    val session = remember(exercises, sessionKey) {
+        ExerciseSession(exercises, done = if (sessionKey == 0) done else emptySet(), onSettled = onSettled)
+    }
     val haptics = rememberHaptics()
 
     val current = session.current
@@ -181,7 +192,7 @@ internal fun ExerciseRunner(
                             "exercise_completed",
                             mapOf("kind" to exercise.type.lowercase(), "mastery" to correct),
                         )
-                        FeedbackSounds.answer(correct, session.combo)
+                        FeedbackSounds.answer(correct)
                         haptics.answer(correct)
                         ProgressStore.recordAnswer(
                             correct,
@@ -226,7 +237,8 @@ internal fun ExerciseRunner(
                     text = stringResource(Res.string.exercise_continue),
                     onClick = {
                         session.advance()
-                        if (session.current == null) FeedbackSounds.play(FeedbackCue.COMPLETE)
+                        // In a lesson the set is one step of several: the lesson's summary plays this cue.
+                        if (session.current == null && onComplete == null) FeedbackSounds.play(FeedbackCue.COMPLETE)
                     },
                 )
             }

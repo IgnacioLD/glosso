@@ -96,4 +96,22 @@ class LessonProgressPersistenceTest {
         assertEquals("B2", snapshot.lastCompletedLevel)
         assertEquals("A2", startupLevel(snapshot))
     }
+
+    @Test
+    fun `settled exercises are kept for their lesson and dropped when another starts or it finishes`() {
+        saveLessonProgress(store, "l1", LessonStep.EXERCISES, "A1")
+        saveExerciseDone(store, "l1", "e1")
+        saveExerciseDone(store, "l1", "e3")
+        saveLessonProgress(store, "l1", LessonStep.EXERCISES, "A1")
+
+        assertEquals(setOf("e1", "e3"), savedExercisesDone(store, "l1"))
+        assertEquals(emptySet<String>(), savedExercisesDone(store, "l2"))
+
+        saveLessonProgress(store, "l2", LessonStep.BASE, "A1")
+        assertEquals(emptySet<String>(), savedExercisesDone(store, "l1"))
+
+        saveExerciseDone(store, "l2", "e9")
+        clearLessonProgress(store)
+        assertEquals(emptySet<String>(), savedExercisesDone(store, "l2"))
+    }
 }

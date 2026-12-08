@@ -15,6 +15,8 @@ object ProgressKeys {
     const val LESSON_ID = "lesson_id"
     const val LESSON_STEP = "lesson_step"
     const val LESSON_SKIPPED_AFTER = "lesson_skipped_after"
+    /** `<lesson id>|<exercise id>,<exercise id>`: the exercises of that lesson already settled. */
+    const val LESSON_EXERCISES_DONE = "lesson_exercises_done"
     const val RESUME_LEVEL = "resume_level"
     const val LEVEL = "level"
     const val LAST_COMPLETED_LEVEL = "last_completed_level"
@@ -59,7 +61,9 @@ fun saveLessonProgress(
     lessonLevel: String,
     skippedAfter: LessonStep? = null,
 ) {
+    val otherLesson = prefs.getString(ProgressKeys.LESSON_ID) != lessonId
     prefs.edit {
+        if (otherLesson) remove(ProgressKeys.LESSON_EXERCISES_DONE)
         putString(ProgressKeys.LESSON_ID, lessonId)
         putString(ProgressKeys.LESSON_STEP, step.name)
         putString(ProgressKeys.RESUME_LEVEL, lessonLevel)
@@ -86,7 +90,21 @@ fun clearLessonProgress(prefs: KeyValueStore) {
         remove(ProgressKeys.LESSON_STEP)
         remove(ProgressKeys.LESSON_SKIPPED_AFTER)
         remove(ProgressKeys.RESUME_LEVEL)
+        remove(ProgressKeys.LESSON_EXERCISES_DONE)
     }
+}
+
+/** The exercises of [lessonId] settled in an earlier visit, so a set left half-way resumes there. */
+fun savedExercisesDone(prefs: KeyValueStore, lessonId: String): Set<String> {
+    val saved = prefs.getString(ProgressKeys.LESSON_EXERCISES_DONE) ?: return emptySet()
+    val ids = saved.removePrefix("$lessonId|").takeIf { it != saved } ?: return emptySet()
+    return ids.split(',').filter { it.isNotEmpty() }.toSet()
+}
+
+/** Adds [exerciseId] to the settled exercises of [lessonId]. */
+fun saveExerciseDone(prefs: KeyValueStore, lessonId: String, exerciseId: String) {
+    val done = savedExercisesDone(prefs, lessonId) + exerciseId
+    prefs.edit { putString(ProgressKeys.LESSON_EXERCISES_DONE, "$lessonId|" + done.joinToString(",")) }
 }
 
 /** Records the level the learner picked by hand, so it wins on the next cold start. */

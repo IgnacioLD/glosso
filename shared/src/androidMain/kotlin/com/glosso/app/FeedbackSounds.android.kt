@@ -71,9 +71,6 @@ private class SoundPoolCues(context: Context) : FeedbackSoundPlayer {
 private val FeedbackCue.resource: Int
     get() = when (this) {
         FeedbackCue.CORRECT -> R.raw.feedback_correct
-        FeedbackCue.CORRECT_2 -> R.raw.feedback_correct_2
-        FeedbackCue.CORRECT_3 -> R.raw.feedback_correct_3
-        FeedbackCue.WRONG -> R.raw.feedback_wrong
         FeedbackCue.COMPLETE -> R.raw.feedback_complete
         FeedbackCue.PERFECT -> R.raw.feedback_perfect
         FeedbackCue.ACHIEVEMENT -> R.raw.feedback_achievement

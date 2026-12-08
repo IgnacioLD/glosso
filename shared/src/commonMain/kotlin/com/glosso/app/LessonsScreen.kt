@@ -1199,10 +1199,13 @@ private fun ExercisesStep(vm: LessonViewModel, state: LessonState) {
                 )
             }
         } else {
+            val done = remember(state.exercises) { vm.exercisesDone() }
             ExerciseRunner(
                 exercises = state.exercises,
                 modifier = Modifier.fillMaxSize(),
                 onComplete = { vm.nextStep() },
+                done = done,
+                onSettled = vm::exerciseSettled,
             )
         }
     }
