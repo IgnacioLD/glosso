@@ -5,9 +5,11 @@ you speak and tells you exactly which sounds you pronounce wrong. No ads, no sub
 
 [![License: AGPL v3+](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue.svg)](LICENSE)
 ![Platforms: Android and web](https://img.shields.io/badge/platforms-Android%20%7C%20web-brightgreen.svg)
+[![F-Droid](https://img.shields.io/f-droid/v/me.shirobyte42.glosso.svg)](https://f-droid.org/packages/me.shirobyte42.glosso/)
 
 **[Website](https://glossostudio.com)** ·
 **[Get it on Google Play](https://play.google.com/store/apps/details?id=me.shirobyte42.glosso)** ·
+**[Get it on F-Droid](https://f-droid.org/packages/me.shirobyte42.glosso/)** ·
 **[Try it in your browser](https://app.glossostudio.com)**
 
 <p>
@@ -18,7 +20,7 @@ you speak and tells you exactly which sounds you pronounce wrong. No ads, no sub
 
 Glosso is a language course that measures your pronunciation for real. It listens to each take,
 recognizes the sounds you actually made, compares them with the expected ones and tells you
-exactly which sound to fix. On Android, and in the browser as an installable web app (iPhone, desktop).
+exactly which sound to fix. On Android (Google Play or F-Droid), and in the browser as an installable web app (iPhone, desktop).
 Courses: English (British and American, A1 to B2), Russian (A1 to B2) and Spanish (A1); Russian
 and Spanish are still experimental.
 

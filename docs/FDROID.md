@@ -5,11 +5,12 @@ The Android app has two product flavors in `:androidApp`:
 | Flavor | For | Differences |
 |---|---|---|
 | `playstore` | Google Play | Sign in with Google ("Change phone"), through Credential Manager and Play services. Voluntary tips through Play Billing (`docs/BILLING.md`). Usage statistics stay off until the learner accepts the consent prompt. |
-| `fdroid` | F-Droid | No Google library at all, so "Change phone" is hidden and support links to Ko-fi. Usage statistics off until the learner turns them on in Settings. |
+| `fdroid` | [F-Droid](https://f-droid.org/packages/me.shirobyte42.glosso/) | No Google library at all, so "Change phone" is hidden and support links to Ko-fi. Usage statistics off until the learner turns them on in Settings. |
 
 Everything else (lessons, cloud and on-device scoring, the model download and
-import from a file) is the same in both. The build recipe for fdroiddata is
-drafted in `metadata/me.shirobyte42.glosso.yml`; store texts are in
+import from a file) is the same in both. Glosso is published on
+[F-Droid](https://f-droid.org/packages/me.shirobyte42.glosso/). Its build recipe
+in fdroiddata mirrors `metadata/me.shirobyte42.glosso.yml`; store texts are in
 `fastlane/metadata/android/<locale>/`.
 
 ```sh
