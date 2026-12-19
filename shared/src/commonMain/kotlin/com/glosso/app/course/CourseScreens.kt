@@ -1,0 +1,460 @@
+package com.glosso.app.course
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import com.glosso.app.CourseSwitcher
+import com.glosso.app.ErrorState
+import com.glosso.app.GlossoTag
+import com.glosso.app.LabelledSteps
+import com.glosso.app.LessonHeroSurface
+import com.glosso.app.LessonHeroTitle
+import com.glosso.app.LoadingState
+import com.glosso.app.PathNode
+import com.glosso.app.PathRow
+import com.glosso.app.PrimaryButton
+import com.glosso.app.ProgressLine
+import com.glosso.app.ProgressStore
+import com.glosso.app.SectionLabel
+import com.glosso.app.StreakChip
+import com.glosso.app.TopHeader
+import com.glosso.app.designsystem.GlossoColors
+import com.glosso.app.designsystem.Radius
+import com.glosso.app.designsystem.Sizes
+import com.glosso.app.designsystem.Space
+import com.glosso.app.rememberCollapse
+import com.glosso.app.resources.*
+import com.glosso.app.shownDailyStreak
+import org.jetbrains.compose.resources.stringResource
+
+/** The Lessons tab with the course: the map, or the unit, step or reading the learner opened. */
+@Composable
+fun CourseTab(vm: CourseViewModel) {
+    val state by vm.state.collectAsState()
+    val done by vm.done.collectAsState()
+    val outline = state.outline
+    val route = state.route
+    val unitId = when (route) {
+        is CourseRoute.Unit -> route.id
+        is CourseRoute.Step -> route.id
+        is CourseRoute.Reading -> route.id
+        CourseRoute.Map -> null
+    }
+    val unitOutline = outline?.units?.firstOrNull { it.id == unitId }
+    if (outline == null || unitOutline == null) {
+        CourseMap(vm, state, done)
+        return
+    }
+    val unit = state.units[unitOutline.id]
+    val states = unitStates(outline.units) { u, s -> stepKey(u, s) in done }
+    val unitState = states.first { it.unit.id == unitOutline.id }
+    when {
+        unit != null && route is CourseRoute.Step -> StepScreen(vm, outline, unitState, unit, route.step)
+        unit != null && route is CourseRoute.Reading -> ReadingScreen(vm, outline, unitState, unit, route.reading)
+        else -> UnitScreen(vm, state, unitState, unit, done)
+    }
+}
+
+/** Today's course card: the next step of the unit in progress, one tap away. */
+@Composable
+fun CourseTodayCard(vm: CourseViewModel, onOpen: (CourseRoute) -> Unit) {
+    val state by vm.state.collectAsState()
+    val done by vm.done.collectAsState()
+    val outline = state.outline
+    when {
+        outline == null && state.error != null -> ErrorState(onRetry = { vm.load() }, detail = state.error)
+        outline == null -> LessonHeroSurface(kicker = stringResource(Res.string.course_today_kicker)) {
+            LoadingState(label = stringResource(Res.string.course_loading))
+        }
+        else -> CourseHero(outline, done, onOpen)
+    }
+}
+
+@Composable
+private fun CourseHero(outline: CourseOutline, done: Set<String>, onOpen: (CourseRoute) -> Unit) {
+    val isDone = { u: String, s: String -> stepKey(u, s) in done }
+    val states = unitStates(outline.units, isDone)
+    val next = nextStep(states)
+    LessonHeroSurface(
+        kicker = stringResource(Res.string.course_today_kicker),
+        tags = next?.let { (state, _) -> { GlossoTag(stringResource(Res.string.course_level_unit, state.unit.level, state.number)) } },
+    ) {
+        if (next == null) {
+            Text(
+                stringResource(Res.string.course_all_done),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            return@LessonHeroSurface
+        }
+        val (state, step) = next
+        LessonHeroTitle(state.unit.title, state.unit.canDo.firstOrNull())
+        Spacer(Modifier.height(Space.x20))
+        LabelledSteps(
+            current = COURSE_STEPS.indexOf(step),
+            total = COURSE_STEPS.size,
+            caption = stringResource(Res.string.lessons_step_progress, COURSE_STEPS.indexOf(step) + 1, COURSE_STEPS.size, stepName(step)),
+        )
+        Spacer(Modifier.height(Space.x24))
+        PrimaryButton(
+            text = stringResource(if (state.done == 0) Res.string.today_start else Res.string.today_continue),
+            onClick = { onOpen(CourseRoute.Step(state.unit.id, step)) },
+        )
+        Spacer(Modifier.height(Space.x4))
+        TextButton(
+            onClick = { onOpen(CourseRoute.Unit(state.unit.id)) },
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
+        ) {
+            Text(stringResource(Res.string.course_today_unit), style = MaterialTheme.typography.labelLarge)
+            Spacer(Modifier.width(Space.x4))
+            Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, modifier = Modifier.size(Sizes.iconSmall))
+        }
+    }
+}
+
+/** What each CEFR level lets the learner do, in one line. */
+@Composable
+private fun levelLine(level: String): String = when (level) {
+    "A1" -> stringResource(Res.string.course_level_a1)
+    "A2" -> stringResource(Res.string.course_level_a2)
+    "B1" -> stringResource(Res.string.course_level_b1)
+    "B2" -> stringResource(Res.string.course_level_b2)
+    "C1" -> stringResource(Res.string.course_level_c1)
+    else -> level
+}
+
+/** The course map: the next step as the hero, the story, then each level folding into its units. */
+@Composable
+private fun CourseMap(vm: CourseViewModel, state: CourseState, done: Set<String>) {
+    val progress by ProgressStore.state.collectAsState()
+    val scroll = rememberScrollState()
+    val collapse = rememberCollapse(scroll)
+    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        TopHeader(
+            title = stringResource(Res.string.lessons_title),
+            collapse = { collapse.value },
+            trailing = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    StreakChip(days = progress.shownDailyStreak())
+                    Spacer(Modifier.width(Space.x12))
+                    CourseSwitcher()
+                }
+            },
+        )
+        val outline = state.outline
+        when {
+            outline == null && state.error != null ->
+                ErrorState(onRetry = { vm.load() }, modifier = Modifier.weight(1f), detail = state.error)
+
+            outline == null -> LoadingState(Modifier.weight(1f), label = stringResource(Res.string.course_loading))
+
+            else -> Column(
+                Modifier
+                    .weight(1f)
+                    .verticalScroll(scroll)
+                    .padding(horizontal = Space.gutter)
+                    .padding(bottom = Space.x40),
+            ) {
+                val isDone = { u: String, s: String -> stepKey(u, s) in done }
+                val states = unitStates(outline.units, isDone)
+                val current = nextStep(states)?.first
+                Spacer(Modifier.height(Space.x20))
+                CourseHero(outline, done) { vm.open(it) }
+                if (outline.story.title.isNotBlank()) {
+                    Spacer(Modifier.height(Space.x32))
+                    SectionLabel(outline.story.title)
+                    Spacer(Modifier.height(Space.x8))
+                    Text(
+                        outline.story.premise,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                val here = current ?: states.lastOrNull { it.open }
+                states.groupBy { it.unit.level }.forEach { (level, levelStates) ->
+                    LevelSection(level, levelStates, done, startOpen = level == here?.unit?.level, current = current) {
+                        vm.open(CourseRoute.Unit(it.unit.id))
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** One level: a heading with its progress that unfolds into its units on the course path. */
+@Composable
+private fun LevelSection(
+    level: String,
+    states: List<UnitState>,
+    done: Set<String>,
+    startOpen: Boolean,
+    current: UnitState?,
+    open: (UnitState) -> Unit,
+) {
+    var expanded by rememberSaveable(level) { mutableStateOf(startOpen) }
+    val turn by animateFloatAsState(if (expanded) 180f else 0f, label = "levelChevron")
+    val passed = states.count { unitPassed(it.unit.id) { u, s -> stepKey(u, s) in done } }
+    // Only the first unit still shut says how it opens: the same line on every row is noise.
+    val waiting = states.firstOrNull { !it.open }
+    Column(Modifier.fillMaxWidth().padding(top = Space.x32)) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(Radius.m))
+                .clickable(role = Role.Button) { expanded = !expanded }
+                .padding(vertical = Space.x8),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        level,
+                        style = MaterialTheme.typography.titleLarge,
+                        color = GlossoColors.accentText,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                    Spacer(Modifier.width(Space.x12))
+                    Text(
+                        levelLine(level),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                Spacer(Modifier.height(Space.x8))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    ProgressLine(passed / states.size.toFloat(), Modifier.weight(1f))
+                    Spacer(Modifier.width(Space.x12))
+                    Text(
+                        stringResource(Res.string.course_count, passed, states.size),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            Spacer(Modifier.width(Space.x8))
+            Icon(
+                Icons.Filled.KeyboardArrowDown,
+                contentDescription = stringResource(if (expanded) Res.string.course_hide_units else Res.string.course_show_units),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.rotate(turn),
+            )
+        }
+        AnimatedVisibility(expanded) {
+            Column(Modifier.padding(top = Space.x8)) {
+                states.forEachIndexed { i, state ->
+                    PathRow(
+                        first = i == 0,
+                        last = i == states.lastIndex,
+                        finished = state.finished,
+                        stepFraction = (state.done / state.total.toFloat()).takeIf { state.open && !state.finished && (state.done > 0 || state == current) },
+                    ) {
+                        UnitRow(state, waiting = state == waiting) { open(state) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun UnitRow(state: UnitState, waiting: Boolean, onClick: () -> Unit) {
+    val meta = when {
+        waiting -> stringResource(Res.string.course_unit_locked)
+        state.finished -> stringResource(Res.string.course_unit_finished)
+        state.open && state.done > 0 && state.next != null ->
+            stringResource(Res.string.course_step_of, COURSE_STEPS.indexOf(state.next) + 1, state.total)
+        else -> null
+    }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = Sizes.touch)
+            .clip(RoundedCornerShape(Radius.m))
+            .then(if (state.open) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+            .padding(vertical = Space.x12, horizontal = Space.x4),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                stringResource(Res.string.course_unit_number, state.number),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(Space.x2))
+            Text(
+                state.unit.title,
+                style = MaterialTheme.typography.titleMedium,
+                color = if (state.open) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (meta != null) {
+                Spacer(Modifier.height(Space.x2))
+                Text(meta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        if (!state.open) {
+            Icon(
+                Icons.Outlined.Lock,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(Sizes.iconSmall),
+            )
+        }
+    }
+}
+
+/** A unit: what the learner will be able to do, its steps in order and its readings. */
+@Composable
+private fun UnitScreen(vm: CourseViewModel, state: CourseState, unitState: UnitState, unit: CourseUnit?, done: Set<String>) {
+    val outline = unitState.unit
+    val next = unitState.next
+    CourseScaffold(
+        eyebrow = stringResource(Res.string.course_level_unit, outline.level, unitState.number),
+        progress = unitState.done / unitState.total.toFloat(),
+        onBack = { vm.back() },
+        bottom = {
+            if (unit != null && unitState.open) {
+                CourseActions {
+                    PrimaryButton(
+                        text = if (next == null) stringResource(Res.string.course_replay)
+                        else stringResource(Res.string.course_next_step, stepName(next)),
+                        onClick = { vm.open(CourseRoute.Step(outline.id, next ?: "episode")) },
+                    )
+                }
+            }
+        },
+    ) {
+        Text(outline.title, style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onSurface)
+        if (outline.canDo.isNotEmpty()) {
+            CourseSection(stringResource(Res.string.course_goals)) {
+                outline.canDo.forEach { goal ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(Space.x12)) {
+                        Tick()
+                        Text(goal, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+                    }
+                }
+            }
+        }
+        when {
+            unit == null && state.unitError != null ->
+                ErrorState(onRetry = { vm.loadUnit(outline.id) }, detail = state.unitError)
+
+            unit == null -> LoadingState(Modifier.padding(vertical = Space.x32))
+
+            else -> {
+                CourseSection(stringResource(Res.string.course_steps), stringResource(Res.string.course_count, unitState.done, unitState.total)) {
+                    Column {
+                        COURSE_STEPS.forEachIndexed { i, step ->
+                            val stepDone = stepKey(outline.id, step) in done
+                            PathRow(
+                                first = i == 0,
+                                last = i == COURSE_STEPS.lastIndex,
+                                finished = stepDone,
+                                stepFraction = 0f.takeIf { step == next },
+                            ) {
+                                StepRow(step, enabled = unitState.open) { vm.open(CourseRoute.Step(outline.id, step)) }
+                            }
+                        }
+                    }
+                }
+                if (unit.library.isNotEmpty()) {
+                    CourseSection(stringResource(Res.string.course_readings)) {
+                        Text(
+                            stringResource(Res.string.course_readings_hint),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Column {
+                            unit.library.forEach { reading ->
+                                ReadingRow(reading.title) { vm.open(CourseRoute.Reading(outline.id, reading.id)) }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StepRow(step: String, enabled: Boolean, onClick: () -> Unit) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = Sizes.touch)
+            .clip(RoundedCornerShape(Radius.m))
+            .then(if (enabled) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+            .padding(vertical = Space.x12, horizontal = Space.x4),
+    ) {
+        Text(stepName(step), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+        STEP_HELP[step]?.let {
+            Spacer(Modifier.height(Space.x2))
+            Text(stringResource(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun ReadingRow(title: String, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = Sizes.touch)
+            .clip(RoundedCornerShape(Radius.m))
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(vertical = Space.x12, horizontal = Space.x4),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+        Box(Modifier.size(Sizes.touch), contentAlignment = Alignment.Center) {
+            Icon(
+                Icons.AutoMirrored.Filled.ArrowForward,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(Sizes.iconSmall),
+            )
+        }
+    }
+}
