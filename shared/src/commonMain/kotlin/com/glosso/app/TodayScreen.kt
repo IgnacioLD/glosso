@@ -68,6 +68,8 @@ fun TodayScreen(
     offline: Boolean = false,
     error: String? = null,
     onRetry: () -> Unit = {},
+    /** The English course's card, which takes the lesson card's place when the course is taught. */
+    courseCard: (@Composable () -> Unit)? = null,
     profileVm: ProfileViewModel = profileViewModel(),
 ) {
     val profile by profileVm.profile.collectAsState()
@@ -107,7 +109,9 @@ fun TodayScreen(
         ) {
             Spacer(Modifier.height(Space.x20))
             StaggeredAppear(index = 0) {
-                if (!loading && plan.lesson == null && error != null) {
+                if (courseCard != null) {
+                    courseCard()
+                } else if (!loading && plan.lesson == null && error != null) {
                     ErrorState(
                         onRetry = onRetry,
                         detail = error,
