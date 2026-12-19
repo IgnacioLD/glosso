@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -420,7 +421,7 @@ private fun OrderBoard(words: List<String>, built: List<Int>, enabled: Boolean, 
                 color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.32f),
                 shape = RoundedCornerShape(Radius.m),
                 border = BorderStroke(if (correct == null) 1.dp else 2.dp, edge),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 FlowRow(
                     Modifier.fillMaxWidth().padding(Space.x12),
@@ -430,7 +431,8 @@ private fun OrderBoard(words: List<String>, built: List<Int>, enabled: Boolean, 
                     if (built.isEmpty()) {
                         Text(
                             stringResource(Res.string.course_order_hint),
-                            Modifier.padding(vertical = Space.x12),
+                            // As tall as a word chip, so the tray keeps its height when the first word lands.
+                            Modifier.heightIn(min = 48.dp).wrapContentHeight(Alignment.CenterVertically),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
