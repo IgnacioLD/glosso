@@ -909,6 +909,7 @@ fun Application.module(
             },
         )
     }
+    install(StuckCallLog)
     install(RequestBodyLimit)
     install(DefaultHeaders) {
         header("X-Content-Type-Options", "nosniff")
