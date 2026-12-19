@@ -1,0 +1,107 @@
+package com.glosso.app.course
+
+/** A unit's steps, in teaching order (Glossaria's PEDAGOGIA.md). */
+val COURSE_STEPS = listOf("episode", "discover", "explanation", "practice", "sound", "rehearsal", "task", "fluency")
+
+/** Where a unit stands for this learner: [number] within its level, [done] of [total] steps, the first step left. */
+data class UnitState(val unit: UnitOutline, val number: Int, val done: Int, val total: Int, val open: Boolean, val next: String?) {
+    val finished: Boolean get() = done >= total
+}
+
+/** A unit is passed by its rehearsal: the step where the learner says the unit's language out loud. */
+fun unitPassed(unit: String, done: (unit: String, step: String) -> Boolean): Boolean = done(unit, "rehearsal")
+
+/** Units open in order: the first always, each next one once the one before is passed. */
+fun unitStates(units: List<UnitOutline>, done: (unit: String, step: String) -> Boolean): List<UnitState> {
+    var previousPassed = true
+    val numbers = HashMap<String, Int>()
+    return units.map { unit ->
+        val number = (numbers[unit.level] ?: 0) + 1
+        numbers[unit.level] = number
+        UnitState(
+            unit, number, COURSE_STEPS.count { done(unit.id, it) }, COURSE_STEPS.size, open = previousPassed,
+            next = COURSE_STEPS.firstOrNull { !done(unit.id, it) },
+        )
+            .also { previousPassed = unitPassed(unit.id, done) }
+    }
+}
+
+/** What Today proposes: the first open unit with a step left, and that step. Null when the course is done. */
+fun nextStep(states: List<UnitState>): Pair<UnitState, String>? =
+    states.firstNotNullOfOrNull { s -> s.next?.takeIf { s.open }?.let { s to it } }
+
+/** The asset path of a unit's file inside its language folder: "a1-u01" of A1 is "A1/u01.json". */
+fun unitFile(unit: UnitOutline): String = "${unit.level}/${unit.id.substringAfterLast('-')}.json"
+
+/**
+ * The course folders to try, in order: the interface language, then English.
+ * A learner whose language has no course gets the English one.
+ */
+fun courseLanguages(uiLanguage: String): List<String> = listOf(uiLanguage.substringBefore('-').lowercase(), FALLBACK_LANGUAGE).distinct()
+
+const val FALLBACK_LANGUAGE = "en"
+
+/** The key of a clip in [CourseUnit.clips]; [slow] is the 0.75 reading only episodes have. */
+fun clipKey(speaker: String, text: String, slow: Boolean = false): String = "$speaker|${if (slow) "0.75" else "1"}|$text"
+
+/** A diagram row read as one sentence: "What" + "'s" + "your name?" is "What's your name?". */
+fun sentence(row: List<Piece>): String = row.joinToString(" ") { it.text }.replace(" '", "'")
+
+/** How an exercise is answered. */
+enum class ExerciseKind { CHOICE, WRITTEN, ORDER, SPOKEN }
+
+fun kindOf(e: Exercise): ExerciseKind = when (e.type) {
+    "interpret", "discriminate" -> ExerciseKind.CHOICE
+    "order" -> ExerciseKind.ORDER
+    "shadow", "speak" -> ExerciseKind.SPOKEN
+    else -> ExerciseKind.WRITTEN
+}
+
+/** The competence an answer counts for in the learner's profile (a `SkillDimension` name). */
+fun skillOf(e: Exercise): String? = when (e.type) {
+    "interpret", "discriminate", "dictation" -> "COMPREHENSION"
+    "gap", "transform", "find_error", "order" -> "GRAMMAR"
+    "trap" -> "VOCABULARY"
+    else -> null
+}
+
+/**
+ * The practice step's queue: the core ladder, plus one extra exercise of the same
+ * tag right after each mistake. Nothing else is added: a learner who gets it right
+ * does only the core. Spoken items are never graded, so never chosen as an extra.
+ */
+data class Ladder(val queue: List<Exercise>, val index: Int = 0) {
+    val current: Exercise get() = queue[index]
+    val last: Boolean get() = index == queue.lastIndex
+
+    /** The queue after the current item was answered. */
+    fun answered(correct: Boolean, extra: List<Exercise>): Ladder {
+        if (correct) return this
+        val served = queue.map { it.id }.toSet()
+        val next = extra.firstOrNull { it.tag == current.tag && it.id !in served && kindOf(it) != ExerciseKind.SPOKEN }
+            ?: return this
+        return copy(queue = queue.toMutableList().apply { add(index + 1, next) })
+    }
+
+    fun advanced(): Ladder = if (last) this else copy(index = index + 1)
+
+    companion object {
+        fun of(unit: CourseUnit) = Ladder(unit.exercises)
+    }
+}
+
+/**
+ * Whether a typed answer is one of the accepted ones. Case, spacing, curly apostrophes and
+ * punctuation do not count; apostrophes do, they are spelling ("I'm", "don't").
+ */
+fun matches(typed: String, accepted: List<String>): Boolean {
+    val mine = normalizeAnswer(typed)
+    return mine.isNotEmpty() && accepted.any { normalizeAnswer(it) == mine }
+}
+
+fun normalizeAnswer(text: String): String = text
+    .replace('’', '\'').replace('‘', '\'')
+    .replace(Regex("[.,;:!?¿¡\"“”]"), " ")
+    .lowercase()
+    .replace(Regex("\\s+"), " ")
+    .trim()

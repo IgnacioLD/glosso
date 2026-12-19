@@ -1,0 +1,73 @@
+package com.glosso.app.course
+
+import com.glosso.app.platform.ioDispatcher
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.withContext
+import okio.FileSystem
+import okio.Path
+
+/**
+ * Loads the course files. Each file is asked from the server first, so a new
+ * build of the course shows up at once, and kept on the device, so a unit seen
+ * once opens again offline. [fetch] answers null when the server has no such
+ * file: that is how a language without a course is told apart from no network.
+ */
+class CourseRepository(
+    private val fetch: suspend (path: String) -> String?,
+    private val fileSystem: FileSystem?,
+    private val dir: Path?,
+) {
+    /** The course for [uiLanguage], or the English one when that language has none; with the folder it came from. */
+    suspend fun outline(uiLanguage: String): Pair<String, CourseOutline> {
+        var failure: Throwable? = null
+        for (language in courseLanguages(uiLanguage)) {
+            val text = try {
+                read("course/$language/syllabus.json")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Offline with nothing kept for this language: a kept fallback still beats an error.
+                failure = failure ?: e
+                continue
+            } ?: continue
+            return language to parseOutline(text)
+        }
+        throw failure ?: IllegalStateException("No course for $uiLanguage")
+    }
+
+    suspend fun unit(language: String, outline: UnitOutline): CourseUnit {
+        val path = "course/$language/${unitFile(outline)}"
+        val text = read(path) ?: throw IllegalStateException("Missing $path")
+        return parseUnit(text)
+    }
+
+    /** The server's copy (kept for later), the kept copy when the server cannot be reached, or null on a 404. */
+    private suspend fun read(path: String): String? {
+        val fresh = try {
+            fetch(path)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            return kept(path) ?: throw e
+        }
+        if (fresh != null) keep(path, fresh)
+        return fresh
+    }
+
+    private suspend fun kept(path: String): String? {
+        val fs = fileSystem ?: return null
+        val file = dir?.resolve(path) ?: return null
+        return withContext(ioDispatcher) { runCatching { fs.read(file) { readUtf8() } }.getOrNull() }
+    }
+
+    private suspend fun keep(path: String, text: String) {
+        val fs = fileSystem ?: return
+        val file = dir?.resolve(path) ?: return
+        withContext(ioDispatcher) {
+            runCatching {
+                file.parent?.let { fs.createDirectories(it) }
+                fs.write(file) { writeUtf8(text) }
+            }
+        }
+    }
+}

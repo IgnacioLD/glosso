@@ -698,6 +698,17 @@ class GlossoApi(
         }.body()
 
     /**
+     * A text asset (a course file), or null when the server has none (404), so a
+     * missing file is told apart from no connection, which throws.
+     */
+    suspend fun assetTextOrNull(path: String): String? {
+        val response = client.get(assetUrl(path)) { noCache() }
+        if (response.status == HttpStatusCode.NotFound) return null
+        if (!response.status.isSuccess()) throw ApiStatusException(response.status.value)
+        return response.bodyAsText()
+    }
+
+    /**
      * Content length of an asset, used to estimate a download before it starts.
      * Uses GET-without-reading rather than HEAD: the static file route answers
      * HEAD with 404, and the body is discarded at the end of the block.

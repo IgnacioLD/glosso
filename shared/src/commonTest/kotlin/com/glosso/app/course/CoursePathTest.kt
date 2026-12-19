@@ -1,0 +1,108 @@
+package com.glosso.app.course
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class CoursePathTest {
+
+    private val units = listOf(
+        UnitOutline("a1-u01", "A1", "One"),
+        UnitOutline("a1-u02", "A1", "Two"),
+        UnitOutline("a2-u01", "A2", "Three"),
+    )
+
+    private fun doneOf(vararg keys: String): (String, String) -> Boolean = { u, s -> stepKey(u, s) in keys.toSet() }
+
+    @Test
+    fun `units open in order, each once the one before is rehearsed`() {
+        val fresh = unitStates(units, doneOf())
+        assertEquals(listOf(true, false, false), fresh.map { it.open })
+        assertEquals(listOf(1, 2, 1), fresh.map { it.number })
+
+        val rehearsed = unitStates(units, doneOf("a1-u01:episode", "a1-u01:rehearsal"))
+        assertEquals(listOf(true, true, false), rehearsed.map { it.open })
+        assertEquals(2, rehearsed[0].done)
+    }
+
+    @Test
+    fun `the next step is the first one left in the first unit not finished`() {
+        assertEquals("a1-u01" to "episode", nextStep(unitStates(units, doneOf()))?.let { it.first.unit.id to it.second })
+
+        val partly = doneOf("a1-u01:episode", "a1-u01:discover")
+        assertEquals("explanation", nextStep(unitStates(units, partly))?.second)
+
+        val first = COURSE_STEPS.map { "a1-u01:$it" }.toTypedArray()
+        val afterFirst = doneOf(*first)
+        assertEquals("a1-u02" to "episode", nextStep(unitStates(units, afterFirst))?.let { it.first.unit.id to it.second })
+
+        val all = doneOf(*units.flatMap { u -> COURSE_STEPS.map { "${u.id}:$it" } }.toTypedArray())
+        assertNull(nextStep(unitStates(units, all)))
+    }
+
+    @Test
+    fun `a step done out of order does not skip the ones before it`() {
+        val skipped = doneOf("a1-u01:practice")
+        assertEquals("episode", nextStep(unitStates(units, skipped))?.second)
+    }
+
+    private fun ex(id: String, tag: String, type: String = "gap") = Exercise(id = id, type = type, tag = tag)
+
+    @Test
+    fun `a right answer adds nothing to the ladder`() {
+        val ladder = Ladder(listOf(ex("e1", "be"), ex("e2", "have")))
+        val after = ladder.answered(correct = true, extra = listOf(ex("x1", "be")))
+        assertEquals(listOf("e1", "e2"), after.queue.map { it.id })
+    }
+
+    @Test
+    fun `a mistake brings one extra of the same tag right after it`() {
+        val ladder = Ladder(listOf(ex("e1", "be"), ex("e2", "have")))
+        val extra = listOf(ex("x0", "have"), ex("x1", "be"), ex("x2", "be"))
+        val after = ladder.answered(correct = false, extra = extra)
+        assertEquals(listOf("e1", "x1", "e2"), after.queue.map { it.id })
+        assertFalse(after.last)
+
+        // A second mistake on the extra brings the next unused one, never the same twice.
+        val again = after.advanced().answered(correct = false, extra = extra)
+        assertEquals(listOf("e1", "x1", "x2", "e2"), again.queue.map { it.id })
+        val third = again.advanced().answered(correct = false, extra = extra)
+        assertEquals(again.queue, third.queue)
+    }
+
+    @Test
+    fun `no extra of that tag, or only a spoken one, adds nothing`() {
+        val ladder = Ladder(listOf(ex("e1", "be")))
+        assertEquals(1, ladder.answered(false, listOf(ex("x1", "other"))).queue.size)
+        assertEquals(1, ladder.answered(false, listOf(ex("x1", "be", type = "shadow"))).queue.size)
+        assertTrue(ladder.answered(false, emptyList()).last)
+    }
+
+    @Test
+    fun `typed answers ignore case, spacing and punctuation but keep apostrophes`() {
+        assertTrue(matches("hi i'm tom  nice to meet you", listOf("Hi, I'm Tom. Nice to meet you.")))
+        assertTrue(matches("I’m a cook", listOf("I'm a cook.")))
+        assertFalse(matches("Im a cook", listOf("I'm a cook.")))
+        assertFalse(matches("  ", listOf("")))
+    }
+
+    @Test
+    fun `files, clips and language folders are named as the build names them`() {
+        assertEquals("A1/u01.json", unitFile(units[0]))
+        assertEquals("tom|1|Hello!", clipKey("tom", "Hello!"))
+        assertEquals("tom|0.75|Hello!", clipKey("tom", "Hello!", slow = true))
+        assertEquals(listOf("fr", "en"), courseLanguages("fr"))
+        assertEquals(listOf("pt", "en"), courseLanguages("pt-BR"))
+        assertEquals(listOf("en"), courseLanguages("en"))
+    }
+
+    @Test
+    fun `done steps survive a round trip through the store`() {
+        val steps = setOf("a1-u01:episode", "a1-u02:task")
+        assertEquals(steps, decodeSteps(encodeSteps(steps)))
+        assertEquals(emptySet(), decodeSteps(null))
+        assertEquals(setOf("a:b"), decodeSteps("a:b,,junk"))
+    }
+}
