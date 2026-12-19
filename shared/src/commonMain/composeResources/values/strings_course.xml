@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The English course ("a year in Bristol"): map, unit and steps. -->
+    <string name="course_step_episode">Episode</string>
+    <string name="course_step_discover">Discover</string>
+    <string name="course_step_explanation">The rule</string>
+    <string name="course_step_practice">Practice</string>
+    <string name="course_step_sound">Sound</string>
+    <string name="course_step_rehearsal">Rehearsal</string>
+    <string name="course_step_task">Conversation</string>
+    <string name="course_step_fluency">Fluency</string>
+    <string name="course_help_episode">Listen to a scene of the story and follow it</string>
+    <string name="course_help_discover">Look at some examples and work out the rule</string>
+    <string name="course_help_explanation">Why it works this way, with diagrams</string>
+    <string name="course_help_practice">Short exercises, from understanding to saying it</string>
+    <string name="course_help_sound">One sound to hear and say well</string>
+    <string name="course_help_rehearsal">Say your part of a conversation out loud</string>
+    <string name="course_help_task">Talk with a tutor. Coming soon</string>
+    <string name="course_help_fluency">Answer fast, without thinking</string>
+
+    <string name="course_level_a1">The basics: introduce yourself, shop and get around</string>
+    <string name="course_level_a2">Your daily life: plans, memories and errands</string>
+    <string name="course_level_b1">Getting by: give opinions, tell stories, solve problems</string>
+    <string name="course_level_b2">With ease: debate, nuance and persuade</string>
+    <string name="course_level_c1">With nuance: register, irony and speaking in public</string>
+    <string name="course_count">%1$d of %2$d</string>
+    <string name="course_level_unit">Level %1$s · Unit %2$d</string>
+    <string name="course_unit_number">Unit %1$d</string>
+    <string name="course_unit_step">Unit %1$d · %2$s</string>
+    <string name="course_unit_locked">Opens after the rehearsal of the unit before</string>
+    <string name="course_unit_finished">Finished</string>
+    <string name="course_step_of">Step %1$d of %2$d</string>
+    <string name="course_show_units">Show units</string>
+    <string name="course_hide_units">Hide units</string>
+    <string name="course_all_done">You have finished every unit. Practice in Library keeps your English going.</string>
+    <string name="course_loading">Loading the course</string>
+
+    <string name="course_today_kicker">Your course</string>
+    <string name="course_today_unit">See the unit</string>
+
+    <string name="course_goals">By the end you can</string>
+    <string name="course_steps">Steps</string>
+    <string name="course_next_step">Next: %1$s</string>
+    <string name="course_replay">Listen to the episode again</string>
+    <string name="course_readings">Readings</string>
+    <string name="course_readings_hint">Short readings with what you already know. Pick the ones you like.</string>
+    <string name="course_step_done">Done</string>
+
+    <string name="course_listen">Listen</string>
+    <string name="course_next">Next</string>
+    <string name="course_finish">Finish</string>
+    <string name="course_check">Check</string>
+    <string name="course_got_it">Got it</string>
+    <string name="course_continue">Continue</string>
+    <string name="course_start">Start</string>
+    <string name="course_right">Well done!</string>
+    <string name="course_wrong">Not quite</string>
+    <string name="course_for_example">For example: %1$s</string>
+
+    <string name="course_episode_kicker">Listen</string>
+    <string name="course_episode_lines">%1$d lines</string>
+    <string name="course_play_episode">Play the episode</string>
+    <string name="course_play_all">Play all</string>
+    <string name="course_pause">Pause</string>
+    <string name="course_resume">Resume</string>
+    <string name="course_episode_first">First listen without reading. It is normal not to catch everything: follow what happens.</string>
+    <string name="course_toggle_text">Text</string>
+    <string name="course_toggle_translation">Translation</string>
+    <string name="course_toggle_slow">Slow</string>
+    <string name="course_episode_focus">Highlighted: the new structure of the unit, %1$s.</string>
+    <string name="course_questions">Questions</string>
+
+    <string name="course_contrast_title">Careful with word-for-word</string>
+    <string name="course_role_subject">subject</string>
+    <string name="course_role_verb">verb</string>
+    <string name="course_role_question">question word</string>
+    <string name="course_role_auxiliary">auxiliary</string>
+    <string name="course_role_negation">negation</string>
+    <string name="course_role_rest">rest</string>
+
+    <string name="course_kind_interpret">Understand</string>
+    <string name="course_kind_discriminate">Listen closely</string>
+    <string name="course_kind_dictation">Dictation</string>
+    <string name="course_kind_order">Put in order</string>
+    <string name="course_kind_gap">Fill the gap</string>
+    <string name="course_kind_transform">Transform</string>
+    <string name="course_kind_find_error">Fix the sentence</string>
+    <string name="course_kind_trap">Translate</string>
+    <string name="course_kind_shadow">Say it with the audio</string>
+    <string name="course_kind_speak">Answer</string>
+    <string name="course_prompt_dictation">Write what you hear</string>
+    <string name="course_prompt_order">Build the sentence</string>
+    <string name="course_prompt_gap">Write the missing word</string>
+    <string name="course_prompt_find_error">There is a mistake: write the sentence correctly</string>
+    <string name="course_prompt_trap">How do you say it in English?</string>
+    <string name="course_prompt_shadow">Listen and say it at the same time</string>
+    <string name="course_prompt_transform">Change it as asked</string>
+    <string name="course_one_more">One more like this</string>
+    <string name="course_voices_hint">A different voice each time</string>
+    <string name="course_listen_again">Listen again</string>
+    <string name="course_type_english">Type in English</string>
+    <string name="course_order_hint">Tap the words in order</string>
+    <string name="course_shadow_note">Say it out loud along with the audio. Repeat until it comes without thinking.</string>
+    <string name="course_speak_note">Answer out loud, with a full sentence.</string>
+    <string name="course_compare_note">Glosso does not check free answers yet: say yours, then compare it with the example.</string>
+    <string name="course_said_it">I said it</string>
+
+    <string name="course_syllables_prompt">How many syllables do you hear?</string>
+    <string name="course_syllables_answer">Syllables in “%1$s”: %2$d.</string>
+    <string name="course_heard">You heard “%1$s”.</string>
+    <string name="course_say_now">Now you: listen to each one, say it and record yourself to see your score.</string>
+
+    <string name="course_you">You</string>
+    <string name="course_show_example">Show an example</string>
+
+    <string name="course_task_kicker">Your mission</string>
+    <string name="course_task_soon">Conversations with a tutor are coming soon. For now, read the mission and try it out loud on your own.</string>
+    <string name="course_task_goals">What the tutor will check</string>
+
+    <string name="course_repeat">Repeat</string>
+    <string name="course_fluency_heard">%1$d of %2$d · You heard</string>
+    <string name="course_fluency_check">Did you answer in time? If not, repeat it.</string>
+
+    <string name="course_new_words">New words</string>
+    <string name="course_back_to_unit">Back to the unit</string>
+
+    <string name="library_lessons_title">Themed lessons</string>
+    <string name="library_lessons_subtitle">Glosso's lessons by theme, with pronunciation drills</string>
+</resources>

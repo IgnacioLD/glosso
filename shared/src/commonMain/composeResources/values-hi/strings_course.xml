@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="course_step_episode">एपिसोड</string>
+    <string name="course_step_discover">खोजें</string>
+    <string name="course_step_explanation">नियम</string>
+    <string name="course_step_practice">अभ्यास</string>
+    <string name="course_step_sound">ध्वनि</string>
+    <string name="course_step_rehearsal">रिहर्सल</string>
+    <string name="course_step_task">बातचीत</string>
+    <string name="course_step_fluency">रवानी</string>
+    <string name="course_help_episode">कहानी का एक दृश्य सुनें और समझें</string>
+    <string name="course_help_discover">कुछ उदाहरण देखें और नियम का अंदाज़ा लगाएँ</string>
+    <string name="course_help_explanation">यह ऐसे क्यों काम करता है, चित्रों के साथ</string>
+    <string name="course_help_practice">छोटे अभ्यास, समझने से बोलने तक</string>
+    <string name="course_help_sound">एक ध्वनि, जिसे सुनना और सही बोलना है</string>
+    <string name="course_help_rehearsal">बातचीत में अपना हिस्सा ज़ोर से बोलें</string>
+    <string name="course_help_task">ट्यूटर से बात करें। जल्द आ रहा है</string>
+    <string name="course_help_fluency">बिना सोचे, जल्दी जवाब दें</string>
+
+    <string name="course_level_a1">बुनियादी बातें: अपना परिचय देना, ख़रीदारी करना और आना-जाना</string>
+    <string name="course_level_a2">रोज़मर्रा की ज़िंदगी: योजनाएँ, यादें और काम-काज</string>
+    <string name="course_level_b1">काम चला लेना: राय देना, किस्से सुनाना, समस्याएँ सुलझाना</string>
+    <string name="course_level_b2">सहजता से: बहस करना, बारीकियाँ बताना और मनाना</string>
+    <string name="course_level_c1">बारीकी से: शैली, व्यंग्य और सबके सामने बोलना</string>
+    <string name="course_count">%2$d में से %1$d</string>
+    <string name="course_level_unit">लेवल %1$s · यूनिट %2$d</string>
+    <string name="course_unit_number">यूनिट %1$d</string>
+    <string name="course_unit_step">यूनिट %1$d · %2$s</string>
+    <string name="course_unit_locked">पिछली यूनिट का रिहर्सल पूरा होने पर खुलेगी</string>
+    <string name="course_unit_finished">पूरी हुई</string>
+    <string name="course_step_of">%2$d में से चरण %1$d</string>
+    <string name="course_show_units">यूनिटें दिखाएँ</string>
+    <string name="course_hide_units">यूनिटें छिपाएँ</string>
+    <string name="course_all_done">आपने सभी यूनिटें पूरी कर लीं। लाइब्रेरी में अभ्यास से आपकी अंग्रेज़ी बनी रहेगी।</string>
+    <string name="course_loading">कोर्स लोड हो रहा है</string>
+
+    <string name="course_today_kicker">आपका कोर्स</string>
+    <string name="course_today_unit">यूनिट देखें</string>
+
+    <string name="course_goals">अंत तक आप कर पाएँगे</string>
+    <string name="course_steps">चरण</string>
+    <string name="course_next_step">आगे: %1$s</string>
+    <string name="course_replay">एपिसोड फिर से सुनें</string>
+    <string name="course_readings">पढ़ने के लिए</string>
+    <string name="course_readings_hint">जो आप पहले से जानते हैं, उससे बने छोटे पाठ। जो पसंद आएँ, वे चुनें।</string>
+    <string name="course_step_done">पूरा</string>
+
+    <string name="course_listen">सुनें</string>
+    <string name="course_next">आगे</string>
+    <string name="course_finish">पूरा करें</string>
+    <string name="course_check">जाँचें</string>
+    <string name="course_got_it">ठीक है</string>
+    <string name="course_continue">जारी रखें</string>
+    <string name="course_start">शुरू करें</string>
+    <string name="course_right">बहुत बढ़िया!</string>
+    <string name="course_wrong">लगभग</string>
+    <string name="course_for_example">उदाहरण के लिए: %1$s</string>
+
+    <string name="course_episode_kicker">सुनें</string>
+    <string name="course_episode_lines">%1$d वाक्य</string>
+    <string name="course_play_episode">एपिसोड सुनें</string>
+    <string name="course_play_all">सब सुनें</string>
+    <string name="course_pause">रोकें</string>
+    <string name="course_resume">फिर चलाएँ</string>
+    <string name="course_episode_first">पहले बिना पढ़े सुनें। सब कुछ न समझ आना सामान्य है: बस यह समझें कि क्या हो रहा है।</string>
+    <string name="course_toggle_text">टेक्स्ट</string>
+    <string name="course_toggle_translation">अनुवाद</string>
+    <string name="course_toggle_slow">धीमा</string>
+    <string name="course_episode_focus">हाइलाइट किया गया: इस यूनिट की नई संरचना, %1$s।</string>
+    <string name="course_questions">सवाल</string>
+
+    <string name="course_contrast_title">शब्दशः अनुवाद से सावधान</string>
+    <string name="course_role_subject">कर्ता</string>
+    <string name="course_role_verb">क्रिया</string>
+    <string name="course_role_question">प्रश्नवाचक शब्द</string>
+    <string name="course_role_auxiliary">सहायक क्रिया</string>
+    <string name="course_role_negation">नकार</string>
+    <string name="course_role_rest">बाक़ी</string>
+
+    <string name="course_kind_interpret">समझें</string>
+    <string name="course_kind_discriminate">ध्यान से सुनें</string>
+    <string name="course_kind_dictation">श्रुतलेख</string>
+    <string name="course_kind_order">क्रम में लगाएँ</string>
+    <string name="course_kind_gap">खाली जगह भरें</string>
+    <string name="course_kind_transform">बदलें</string>
+    <string name="course_kind_find_error">वाक्य ठीक करें</string>
+    <string name="course_kind_trap">अनुवाद करें</string>
+    <string name="course_kind_shadow">ऑडियो के साथ बोलें</string>
+    <string name="course_kind_speak">जवाब दें</string>
+    <string name="course_prompt_dictation">जो सुनें, वह लिखें</string>
+    <string name="course_prompt_order">वाक्य बनाएँ</string>
+    <string name="course_prompt_gap">छूटा हुआ शब्द लिखें</string>
+    <string name="course_prompt_find_error">इसमें एक गलती है: वाक्य सही लिखें</string>
+    <string name="course_prompt_trap">इसे अंग्रेज़ी में कैसे कहते हैं?</string>
+    <string name="course_prompt_shadow">सुनें और साथ-साथ बोलें</string>
+    <string name="course_prompt_transform">जैसा कहा गया है, वैसा बदलें</string>
+    <string name="course_one_more">ऐसा एक और</string>
+    <string name="course_voices_hint">हर बार अलग आवाज़</string>
+    <string name="course_listen_again">फिर से सुनें</string>
+    <string name="course_type_english">अंग्रेज़ी में लिखें</string>
+    <string name="course_order_hint">शब्दों को क्रम से छुएँ</string>
+    <string name="course_shadow_note">ऑडियो के साथ-साथ ज़ोर से बोलें। तब तक दोहराएँ जब तक बिना सोचे न निकले।</string>
+    <string name="course_speak_note">पूरे वाक्य में, ज़ोर से जवाब दें।</string>
+    <string name="course_compare_note">Glosso अभी खुले जवाब नहीं जाँचता: अपना जवाब बोलें, फिर उदाहरण से मिलाएँ।</string>
+    <string name="course_said_it">मैंने बोल दिया</string>
+
+    <string name="course_syllables_prompt">आपको कितने सिलेबल सुनाई देते हैं?</string>
+    <string name="course_syllables_answer">“%1$s” में सिलेबल: %2$d।</string>
+    <string name="course_heard">आपने “%1$s” सुना।</string>
+    <string name="course_say_now">अब आपकी बारी: हर वाक्य सुनें, उसे बोलें और अपना स्कोर देखने के लिए रिकॉर्ड करें।</string>
+
+    <string name="course_you">आप</string>
+    <string name="course_show_example">उदाहरण देखें</string>
+
+    <string name="course_task_kicker">आपका मिशन</string>
+    <string name="course_task_soon">ट्यूटर से बातचीत जल्द आ रही है। तब तक मिशन पढ़ें और ख़ुद ज़ोर से बोलकर आज़माएँ।</string>
+    <string name="course_task_goals">ट्यूटर क्या जाँचेगा</string>
+
+    <string name="course_repeat">दोहराएँ</string>
+    <string name="course_fluency_heard">%2$d में से %1$d · आपने सुना</string>
+    <string name="course_fluency_check">क्या आपने समय पर जवाब दिया? नहीं तो दोहराएँ।</string>
+
+    <string name="course_new_words">नए शब्द</string>
+    <string name="course_back_to_unit">यूनिट पर वापस जाएँ</string>
+
+    <string name="library_lessons_title">विषय के हिसाब से लेसन</string>
+    <string name="library_lessons_subtitle">Glosso के लेसन विषय के हिसाब से, उच्चारण अभ्यास के साथ</string>
+</resources>
