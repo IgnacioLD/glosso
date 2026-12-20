@@ -520,9 +520,6 @@
     <string name="settings_sounds_toggle">Включить звуки</string>
     <string name="settings_pronunciation_only">Только произношение</string>
     <string name="settings_pronunciation_only_desc">Уроки открываются сразу на произношении, без текста, упражнений и «Вашей очереди».</string>
-    <string name="settings_online_tutor">Онлайн-репетитор</string>
-    <string name="settings_online_tutor_desc">Голосовой разговор после теста на уровень использует Cartesia, онлайн-сервис, который не является свободным ПО. Звук разговора передаётся ему, а запись удаляется после окончания разговора.</string>
-    <string name="settings_online_tutor_switch">Предлагать голосовой разговор</string>
     <string name="translation_show">Показать перевод</string>
     <string name="translation_hide">Скрыть перевод</string>
     <string name="practice_work_on_plain">Над звуком стоит поработать</string>

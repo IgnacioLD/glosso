@@ -61,8 +61,6 @@ import com.glosso.app.designsystem.Sizes
 import com.glosso.app.designsystem.Space
 import com.glosso.app.download.WifiOnlyPreference
 import com.glosso.app.resources.*
-import com.glosso.app.tutor.OnlineTutorPreference
-import com.glosso.app.tutor.tutorCallsSupported
 import com.glosso.engine.model.LanguagePack
 import com.glosso.engine.model.LanguagePacks
 import kotlinx.coroutines.launch
@@ -327,38 +325,6 @@ fun SettingsScreen(onBack: () -> Unit, vm: ScoringViewModel = scoringViewModel()
                         UsageEvents.settingChanged("pronunciation_only", it)
                     },
                 )
-            }
-
-            if (tutorCallsSupported) {
-                SectionBreak()
-                SectionLabel(stringResource(Res.string.settings_online_tutor))
-                Spacer(Modifier.height(Space.x8))
-                Text(
-                    stringResource(Res.string.settings_online_tutor_desc),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.height(Space.x20))
-                OnlineTutorPreference.init(context)
-                val onlineTutor by OnlineTutorPreference.enabled.collectAsState()
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        stringResource(Res.string.settings_online_tutor_switch),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Switch(
-                        checked = onlineTutor,
-                        onCheckedChange = {
-                            OnlineTutorPreference.set(context, it)
-                            UsageEvents.settingChanged("online_tutor", it)
-                        },
-                    )
-                }
             }
 
             SectionBreak()

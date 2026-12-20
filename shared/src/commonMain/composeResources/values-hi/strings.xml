@@ -537,9 +537,6 @@
     <string name="settings_sounds_toggle">साउंड चलाएँ</string>
     <string name="settings_pronunciation_only">सिर्फ़ उच्चारण</string>
     <string name="settings_pronunciation_only_desc">लेसन सीधे उच्चारण से शुरू होते हैं, कहानी, एक्सरसाइज़ और आपकी बारी के बिना।</string>
-    <string name="settings_online_tutor">ऑनलाइन ट्यूटर</string>
-    <string name="settings_online_tutor_desc">लेवल टेस्ट के बाद की वॉइस बातचीत Cartesia का उपयोग करती है, जो एक ऑनलाइन सेवा है और फ़्री सॉफ़्टवेयर नहीं है। बातचीत का ऑडियो उस तक जाता है, और बातचीत खत्म होने पर रिकॉर्डिंग मिटा दी जाती है।</string>
-    <string name="settings_online_tutor_switch">वॉइस बातचीत दिखाएँ</string>
     <string name="translation_show">अनुवाद दिखाएँ</string>
     <string name="translation_hide">अनुवाद छिपाएँ</string>
     <string name="practice_work_on_plain">एक साउंड पर काम करना है</string>

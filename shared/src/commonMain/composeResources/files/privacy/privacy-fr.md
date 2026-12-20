@@ -1,6 +1,6 @@
 # Politique de confidentialité de Glosso
 
-Dernière mise à jour : 20 décembre 2026.
+Dernière mise à jour : 7 décembre 2026.
 
 ## Responsable du traitement
 
@@ -13,7 +13,6 @@ exercer vos droits, demandez-la à cette adresse e-mail.
 | Données | Finalité | Base légale | Durée |
 |---|---|---|---|
 | Audio de vos essais | Reconnaître et noter votre prononciation | Fournir le service que vous demandez | Traité en mémoire et supprimé à la fin de la requête. Avec la notation sur l'appareil, il ne quitte jamais le téléphone |
-| Audio de votre conversation vocale avec le tuteur, si vous la lancez | Converser avec vous pour ajuster votre niveau | Fournir le service que vous demandez | Envoyé à Cartesia pendant la conversation. Notre serveur ne le conserve pas. Cartesia enregistre la conversation et sa transcription, et nous les supprimons à la fin |
 | Identifiant aléatoire d'installation, profil d'apprentissage et avantages | Faire fonctionner l'application et conserver votre niveau | Fournir le service | Jusqu'à la suppression de votre compte |
 | Identifiant opaque de votre compte Google, si vous choisissez de continuer avec Google | Transférer votre compte vers un autre téléphone | Fournir le service | Jusqu'à la suppression de votre compte |
 | Statistiques d'utilisation et rapports de plantage | Améliorer le cours et corriger les erreurs | Votre consentement | 180 jours, avec une purge quotidienne |
@@ -63,11 +62,6 @@ Les rapports de plantage comprennent le type d'erreur et la pile d'appels techni
 - **Google** vérifie votre identité si vous choisissez de continuer avec Google,
   selon sa propre politique de confidentialité.
 - **E-mail :** si vous nous écrivez, votre message passe par Cloudflare et est conservé dans une boîte Google.
-- **Cartesia** (États-Unis) fait fonctionner la conversation vocale avec le tuteur,
-  seulement si vous la lancez : elle reçoit l'audio de la conversation et produit la
-  voix du tuteur, en tant que sous-traitant, avec les garanties de son accord de
-  traitement des données. Vous pouvez désactiver le tuteur en ligne dans les
-  Réglages ; dans la version F-Droid, il est désactivé au départ.
 - **Ko-fi** n'intervient que si vous ouvrez le lien facultatif de don, qui quitte
   l'application et relève de sa propre politique.
 - **Google Play** traite le paiement si vous laissez un pourboire facultatif dans la

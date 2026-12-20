@@ -545,9 +545,6 @@
     <string name="settings_sounds_toggle">تشغيل الأصوات</string>
     <string name="settings_pronunciation_only">النطق فقط</string>
     <string name="settings_pronunciation_only_desc">تبدأ الدروس مباشرة بالنطق، دون القصة والتمارين و«دورك».</string>
-    <string name="settings_online_tutor">المعلّم عبر الإنترنت</string>
-    <string name="settings_online_tutor_desc">تستخدم المحادثة الصوتية بعد اختبار المستوى Cartesia، وهي خدمة عبر الإنترنت ليست برمجيات حرة. يصل إليها صوت المحادثة، ويُحذف التسجيل عند انتهائها.</string>
-    <string name="settings_online_tutor_switch">اعرض المحادثة الصوتية</string>
     <string name="translation_show">إظهار الترجمة</string>
     <string name="translation_hide">إخفاء الترجمة</string>
     <string name="practice_work_on_plain">صوت يحتاج إلى تدريب</string>

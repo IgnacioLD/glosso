@@ -4,8 +4,8 @@ The Android app has two product flavors in `:androidApp`:
 
 | Flavor | For | Differences |
 |---|---|---|
-| `playstore` | Google Play | Sign in with Google ("Change phone"), through Credential Manager and Play services. Voluntary tips through Play Billing (`docs/BILLING.md`). Usage statistics stay off until the learner accepts the consent prompt. The online tutor (Cartesia) is on: the voice chat after the level test is offered, one tap per call. |
-| `fdroid` | [F-Droid](https://f-droid.org/packages/me.shirobyte42.glosso/) | No Google library at all, so "Change phone" is hidden and support links to Ko-fi. Usage statistics off until the learner turns them on in Settings. The online tutor (Cartesia) is off: the voice chat after the level test is hidden until the learner turns on Settings > Online tutor. |
+| `playstore` | Google Play | Sign in with Google ("Change phone"), through Credential Manager and Play services. Voluntary tips through Play Billing (`docs/BILLING.md`). Usage statistics stay off until the learner accepts the consent prompt. |
+| `fdroid` | [F-Droid](https://f-droid.org/packages/me.shirobyte42.glosso/) | No Google library at all, so "Change phone" is hidden and support links to Ko-fi. Usage statistics off until the learner turns them on in Settings. |
 
 Everything else (lessons, cloud and on-device scoring, the model download and
 import from a file) is the same in both. Glosso is published on
@@ -43,26 +43,9 @@ flavor-aware (it only reads `implementation`/`fdroidImplementation` lines for
 encrypts for Google Play. `dependenciesInfo.includeInApk = false` leaves it out of
 APKs; bundles for Play keep it.
 
-**Network services.** [Anti-Features](https://f-droid.org/docs/Anti-Features/)
-defines `NonFreeNet` in one sentence: "This Anti-Feature is applied to apps that
-promote or depend entirely on a proprietary network service." The Glosso server
-is AGPL and in this repository, so scoring and content do not trigger it.
-
-The online tutor does: the optional voice chat after the level test runs on
-Cartesia Managed Agents, a proprietary service (the Glosso server only opens the
-session; the audio goes between the app and Cartesia, and the server deletes the
-call's recording and transcript at Cartesia once it ends). The F-Droid build
-ships it off (`ONLINE_TUTOR_DEFAULT=false`): nothing is offered or sent until
-the learner turns on Settings > Online tutor, whose text says Cartesia is not
-free software, and even then each chat starts only with a tap. The app does not
-depend entirely on it. F-Droid's wording has no exemption for an opt-in feature
-(the opt-in exemption on that page is written for `Tracking` only), and "promote"
-can be read to cover an option offered in Settings, so expect the reviewers to
-ask for `NonFreeNet` while the option exists in the F-Droid build. The ways out
-are declaring `NonFreeNet`, or leaving the cloud tutor out of the F-Droid
-flavor and offering only the on-device tutor there once it exists. The recipe
-(`metadata/me.shirobyte42.glosso.yml`) is the owner's call and is not changed
-here. `TetheredNet` applies to an app
+**Network services.** [Anti-Features](https://f-droid.org/docs/Anti-Features/):
+`NonFreeNet` is for "a proprietary network service"; the Glosso server is AGPL
+and in this repository, so it does not apply. `TetheredNet` applies to an app
 that "depends entirely on a service which is impossible (or not easy) to
 replace", unless there is "a simple configuration option that allows pointing the
 app to a running instance of an alternative, publicly available, self-hostable

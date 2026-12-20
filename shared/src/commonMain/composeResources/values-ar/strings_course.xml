@@ -137,24 +137,5 @@
     <string name="course_test_result_below">وتبقى وحدات المستويات السابقة مفتوحة أيضًا.</string>
     <string name="course_test_start">ابدأ من %1$s</string>
     <string name="course_test_take">أجرِ اختبار تحديد المستوى</string>
-
-    <!-- The optional chat with the tutor after the level test -->
-    <string name="course_tutor_offer_title">اضبطه بالمحادثة</string>
-    <string name="course_tutor_offer_body">محادثة اختيارية بالإنجليزية مع المعلّم، نحو 3 دقائق. قد ترفع بدايتك حتى مستويين، أو تخفضها مستوى واحدًا.</string>
-    <string name="course_tutor_online">تستخدم Cartesia، وهي خدمة صوتية عبر الإنترنت: يصل صوتك إليها أثناء المحادثة، وتُحذف التسجيلات عند انتهائها.</string>
-    <string name="course_tutor_talk">تحدّث مع المعلّم 3 دقائق</string>
-    <string name="course_tutor_eyebrow">محادثة مع المعلّم</string>
-    <string name="course_tutor_connecting">جارٍ الاتصال بالمعلّم</string>
-    <string name="course_tutor_speaking">المعلّم يتحدث</string>
-    <string name="course_tutor_listening">دورك: المعلّم يستمع</string>
-    <string name="course_tutor_left">بقي %1$s</string>
-    <string name="course_tutor_hang_up">إنهاء المكالمة</string>
-    <string name="course_tutor_hint">تحدّث بالإنجليزية كما في مكالمة هاتفية. يمكنك إنهاء المكالمة متى شئت.</string>
-    <string name="course_tutor_done_up">بعد المحادثة، رفعك المعلّم إلى %1$s.</string>
-    <string name="course_tutor_done_same">المعلّم يوافق الاختبار: المستوى %1$s يناسبك.</string>
-    <string name="course_tutor_done_down">بعد المحادثة، وضعك المعلّم في %1$s لتبدأ براحة.</string>
-    <string name="course_tutor_done_none">انتهت المحادثة قبل أن يقرّر المعلّم، لذا يبقى مستوى الاختبار.</string>
-    <string name="course_tutor_failed">تعذّر الوصول إلى المعلّم، لذا يبقى مستوى الاختبار.</string>
-    <string name="course_tutor_mic">تحتاج المحادثة إلى الميكروفون. اسمح به في إعدادات النظام، أو ابدأ بدون المحادثة.</string>
     <string name="course_news_title">أصبح Glosso دورة كاملة لتعلّم الإنجليزية</string>
 </resources>

@@ -20,9 +20,4 @@ class PlaystoreFlavorTest {
         assertEquals(false, BuildConfig.USAGE_STATISTICS_DEFAULT)
         assertEquals(true, BuildConfig.USAGE_STATISTICS_ASK)
     }
-
-    @Test
-    fun `the online tutor is offered unless the learner turns it off`() {
-        assertEquals(true, BuildConfig.ONLINE_TUTOR_DEFAULT)
-    }
 }

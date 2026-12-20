@@ -125,7 +125,7 @@ object ClientEvents {
             "setting" to OneOf(
                 setOf(
                     "target_language", "accent", "ui_language", "phonetics", "translations", "reminder", "wifi_only",
-                    "sounds", "pronunciation_only", "online_tutor",
+                    "sounds", "pronunciation_only",
                 ),
             ),
             "value" to Id,

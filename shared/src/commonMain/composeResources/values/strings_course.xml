@@ -138,24 +138,5 @@
     <string name="course_test_result_below">The units of the levels before it stay open too.</string>
     <string name="course_test_start">Start at %1$s</string>
     <string name="course_test_take">Take the level test</string>
-
-    <!-- The optional chat with the tutor after the level test -->
-    <string name="course_tutor_offer_title">Fine-tune it by talking</string>
-    <string name="course_tutor_offer_body">An optional chat in English with the tutor, about 3 minutes. It may move your start up to two levels higher, or one lower.</string>
-    <string name="course_tutor_online">Uses Cartesia, an online voice service: your voice goes to it during the chat, and the recording is deleted when the chat ends.</string>
-    <string name="course_tutor_talk">Talk with the tutor for 3 minutes</string>
-    <string name="course_tutor_eyebrow">Chat with the tutor</string>
-    <string name="course_tutor_connecting">Connecting to the tutor</string>
-    <string name="course_tutor_speaking">The tutor is speaking</string>
-    <string name="course_tutor_listening">Your turn: the tutor is listening</string>
-    <string name="course_tutor_left">%1$s left</string>
-    <string name="course_tutor_hang_up">Hang up</string>
-    <string name="course_tutor_hint">Speak English, as in a phone call. You can hang up at any time.</string>
-    <string name="course_tutor_done_up">After your chat, the tutor moved you up to %1$s.</string>
-    <string name="course_tutor_done_same">The tutor agrees with the test: %1$s fits you.</string>
-    <string name="course_tutor_done_down">After your chat, the tutor moved you to %1$s, so you start comfortably.</string>
-    <string name="course_tutor_done_none">The chat ended before the tutor decided, so you keep the test's level.</string>
-    <string name="course_tutor_failed">The tutor could not be reached, so you keep the test's level.</string>
-    <string name="course_tutor_mic">The chat needs the microphone. Allow it in the system settings, or start without the chat.</string>
     <string name="course_news_title">Glosso is now a full English course</string>
 </resources>

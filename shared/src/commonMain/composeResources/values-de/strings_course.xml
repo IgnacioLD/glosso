@@ -137,24 +137,5 @@
     <string name="course_test_result_below">Die Einheiten der Stufen davor bleiben ebenfalls offen.</string>
     <string name="course_test_start">Bei %1$s starten</string>
     <string name="course_test_take">Einstufungstest machen</string>
-
-    <!-- The optional chat with the tutor after the level test -->
-    <string name="course_tutor_offer_title">Per Gespräch feinjustieren</string>
-    <string name="course_tutor_offer_body">Ein freiwilliges Gespräch auf Englisch mit dem Tutor, etwa 3 Minuten. Es kann deinen Start bis zu zwei Stufen höher oder eine Stufe tiefer setzen.</string>
-    <string name="course_tutor_online">Nutzt Cartesia, einen Online-Sprachdienst: Deine Stimme geht während des Gesprächs dorthin, und die Aufnahme wird am Ende gelöscht.</string>
-    <string name="course_tutor_talk">3 Minuten mit dem Tutor sprechen</string>
-    <string name="course_tutor_eyebrow">Gespräch mit dem Tutor</string>
-    <string name="course_tutor_connecting">Verbindung zum Tutor</string>
-    <string name="course_tutor_speaking">Der Tutor spricht</string>
-    <string name="course_tutor_listening">Du bist dran: Der Tutor hört zu</string>
-    <string name="course_tutor_left">Noch %1$s</string>
-    <string name="course_tutor_hang_up">Auflegen</string>
-    <string name="course_tutor_hint">Sprich Englisch, wie am Telefon. Du kannst jederzeit auflegen.</string>
-    <string name="course_tutor_done_up">Nach dem Gespräch hat dich der Tutor auf %1$s hochgestuft.</string>
-    <string name="course_tutor_done_same">Der Tutor stimmt dem Test zu: %1$s passt zu dir.</string>
-    <string name="course_tutor_done_down">Nach dem Gespräch hat dich der Tutor auf %1$s gesetzt, damit du entspannt startest.</string>
-    <string name="course_tutor_done_none">Das Gespräch endete, bevor der Tutor entschieden hat, also bleibt das Niveau des Tests.</string>
-    <string name="course_tutor_failed">Der Tutor war nicht erreichbar, also bleibt das Niveau des Tests.</string>
-    <string name="course_tutor_mic">Das Gespräch braucht das Mikrofon. Erlaube es in den Systemeinstellungen oder starte ohne Gespräch.</string>
     <string name="course_news_title">Glosso ist jetzt ein vollständiger Englischkurs</string>
 </resources>

@@ -1,6 +1,6 @@
 # Datenschutzerklärung von Glosso
 
-Letzte Aktualisierung: 20. Dezember 2026.
+Letzte Aktualisierung: 7. Dezember 2026.
 
 ## Verantwortlicher
 
@@ -13,7 +13,6 @@ Postanschrift brauchst, frage sie unter dieser E-Mail-Adresse an.
 | Daten | Zweck | Rechtsgrundlage | Dauer |
 |---|---|---|---|
 | Audio deiner Versuche | Deine Aussprache erkennen und bewerten | Erbringung des von dir gewünschten Dienstes | Wird im Arbeitsspeicher verarbeitet und am Ende der Anfrage verworfen. Bei der Bewertung auf dem Gerät verlässt es das Handy nie |
-| Audio deines Sprachgesprächs mit dem Tutor, wenn du eines startest | Mit dir sprechen, um dein Niveau genauer zu bestimmen | Erbringung des Dienstes, den du anforderst | Wird während des Gesprächs an Cartesia gesendet. Unser Server speichert es nicht. Cartesia zeichnet das Gespräch und sein Transkript auf, und wir löschen beides, wenn es endet |
 | Zufällige Installations-ID, Lernprofil und Vorteile | Die App betreiben und dein Niveau speichern | Erbringung des Dienstes | Bis du dein Konto löschst |
 | Anonyme Kennung deines Google-Kontos, wenn du dich für die Anmeldung mit Google entscheidest | Dein Konto auf ein anderes Handy übertragen | Erbringung des Dienstes | Bis du dein Konto löschst |
 | Nutzungsstatistiken und Absturzberichte | Den Kurs verbessern und Fehler beheben | Deine Einwilligung | 180 Tage, mit täglicher Bereinigung |
@@ -61,11 +60,6 @@ Statistiken enthalten nie Audio oder freien Text.
 - **Google** prüft deine Identität, wenn du dich für die Anmeldung mit Google
   entscheidest, nach seiner eigenen Datenschutzerklärung.
 - **E-Mail:** Wenn du uns schreibst, läuft deine Nachricht über Cloudflare und wird in einem Google-Postfach gespeichert.
-- **Cartesia** (USA) betreibt das Sprachgespräch mit dem Tutor, nur wenn du eines
-  startest: Es erhält das Audio des Gesprächs und erzeugt die Stimme des Tutors, als
-  Auftragsverarbeiter und mit den Garantien seines Auftragsverarbeitungsvertrags. Du
-  kannst den Online-Tutor in den Einstellungen ausschalten; in der F-Droid-Version
-  ist er anfangs ausgeschaltet.
 - **Ko-fi** ist nur beteiligt, wenn du den optionalen Spendenlink öffnest. Er führt
   aus der App heraus und unterliegt der Richtlinie von Ko-fi.
 - **Google Play** wickelt die Zahlung ab, wenn du in der Google-Play-Version ein
