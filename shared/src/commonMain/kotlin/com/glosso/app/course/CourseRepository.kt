@@ -37,9 +37,10 @@ class CourseRepository(
         throw failure ?: IllegalStateException("No course for $uiLanguage")
     }
 
-    suspend fun unit(language: String, outline: UnitOutline): CourseUnit {
+    /** [keptFirst] takes the copy on the device when there is one, without asking the server: for a review, which must open at once. */
+    suspend fun unit(language: String, outline: UnitOutline, keptFirst: Boolean = false): CourseUnit {
         val path = "course/$language/${unitFile(outline)}"
-        val text = read(path) ?: throw IllegalStateException("Missing $path")
+        val text = (if (keptFirst) kept(path) else null) ?: read(path) ?: throw IllegalStateException("Missing $path")
         return parseUnit(text)
     }
 

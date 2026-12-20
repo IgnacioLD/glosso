@@ -15,11 +15,6 @@
     <string name="course_done_can">Теперь вы умеете</string>
     <string name="course_done_next">Дальше: %1$s</string>
     <string name="course_done_extras">Посмотреть дополнения к этому разделу</string>
-    <string name="course_review_take">Повторить пройденные разделы</string>
-    <string name="course_review_eyebrow">Повторение</string>
-    <string name="course_review_done_title">Повторение закончено</string>
-    <string name="course_review_done_body">Правильных ответов: %1$d%.</string>
-    <string name="course_review_again">Ещё одно повторение</string>
     <string name="course_task_say">Произнесите свою реплику вслух (%1$d из %2$d)</string>
     <string name="course_jump_part_title">Вы начинаете с уровня %1$s</string>
     <string name="course_jump_part_body">Вы показали, что знаете всё до уровня %1$s. На уровне %1$s правильных ответов %2$d%, а нужно %3$d%, поэтому вы продолжите с этого уровня.</string>

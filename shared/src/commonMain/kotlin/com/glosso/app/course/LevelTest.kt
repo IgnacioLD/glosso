@@ -149,26 +149,14 @@ fun jumpTestUnits(stretch: List<UnitOutline>, max: Int = JUMP_STRETCH_UNITS): Li
     if (stretch.size <= max) stretch
     else List(max) { i -> stretch[(stretch.lastIndex * (i + 1)) / max] }.distinct()
 
-/** The questions of a review, and the units it draws them from. */
-const val REVIEW_QUESTIONS = 6
-const val REVIEW_UNITS = 3
-
-/** The [JumpTest.target] of a review: the same quiz over units already passed, with nothing to open. */
-const val REVIEW = ""
-
-/** The units a review asks about: [max] of the passed ones, picked by [seed]. */
-fun reviewUnits(units: List<UnitOutline>, done: (unit: String, step: String) -> Boolean, seed: Int, max: Int = REVIEW_UNITS): List<UnitOutline> =
-    units.filter { unitPassed(it.id, done) }.shuffled(Random(seed)).take(max)
-
 /** One stretch of a jump: the level it covers, its first unit (where a learner who fails it starts) and its questions. */
-data class JumpStretch(val level: String, val start: String, val pool: List<TestItem>, val questions: Int = JUMP_STRETCH_QUESTIONS) {
-    val total: Int = minOf(questions, pool.size)
+data class JumpStretch(val level: String, val start: String, val pool: List<TestItem>) {
+    val total: Int = minOf(JUMP_STRETCH_QUESTIONS, pool.size)
 }
 
 /**
  * A jump test in progress towards the unit [target], over [stretches] in course order.
- * [answers] carry the stretch each was asked in. A review ([REVIEW]) is one stretch
- * asked whole: there is nothing to open, so nothing ends it early.
+ * [answers] carry the stretch each was asked in.
  */
 data class JumpTest(
     val target: String,
@@ -176,8 +164,6 @@ data class JumpTest(
     val seed: Int,
     val answers: List<Triple<Int, TestItem, Boolean>> = emptyList(),
 ) {
-    private val whole: Boolean get() = target == REVIEW
-
     private fun right(stretch: Int) = answers.count { it.first == stretch && it.third }
     private fun asked(stretch: Int) = answers.count { it.first == stretch }
     private fun held(stretch: Int) = right(stretch) >= jumpPassMark(stretches[stretch].total)
@@ -185,7 +171,6 @@ data class JumpTest(
     /** A stretch is over once it is held, can no longer be, or has no question left. */
     private fun over(stretch: Int): Boolean {
         val total = stretches[stretch].total
-        if (whole) return asked(stretch) >= total
         val wrong = asked(stretch) - right(stretch)
         return held(stretch) || wrong > total - jumpPassMark(total) || asked(stretch) >= total
     }
@@ -207,20 +192,20 @@ data class JumpTest(
      * the stretch it stopped at when an earlier one was held, null when none was.
      */
     val reached: String? get() = when {
-        !finished || whole -> null
+        !finished -> null
         at >= stretches.size -> target
         at > 0 -> stretches[at].start
         else -> null
     }
 
-    val passed: Boolean get() = finished && reached == target && !whole
+    val passed: Boolean get() = finished && reached == target
 
     /** The level the learner did not hold, when the test stopped short. */
     val stoppedAt: String? get() = stretches.getOrNull(at)?.level?.takeIf { finished }
 
     /** Right answers as the learner reads them, a whole percentage: of the stretch the test stopped at, or of all of it. */
     val percent: Int get() {
-        val mine = if (finished && at < stretches.size && !whole) answers.filter { it.first == at } else answers
+        val mine = if (finished && at < stretches.size) answers.filter { it.first == at } else answers
         return if (mine.isEmpty()) 0 else mine.count { it.third } * 100 / mine.size
     }
 

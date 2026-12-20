@@ -15,11 +15,6 @@
     <string name="course_done_can">الآن تستطيع</string>
     <string name="course_done_next">التالي: %1$s</string>
     <string name="course_done_extras">عرض إضافات هذه الوحدة</string>
-    <string name="course_review_take">راجع الوحدات المكتملة</string>
-    <string name="course_review_eyebrow">مراجعة</string>
-    <string name="course_review_done_title">انتهت المراجعة</string>
-    <string name="course_review_done_body">نسبة إجاباتك الصحيحة %1$d%.</string>
-    <string name="course_review_again">مراجعة أخرى</string>
     <string name="course_task_say">قل دورك بصوت عالٍ (%1$d من %2$d)</string>
     <string name="course_jump_part_title">تبدأ من المستوى %1$s</string>
     <string name="course_jump_part_body">أثبتّ أنك تعرف ما قبل المستوى %1$s. في المستوى %1$s كانت نسبة إجاباتك الصحيحة %2$d%، والمطلوب %3$d%، لذلك تتابع من هناك.</string>

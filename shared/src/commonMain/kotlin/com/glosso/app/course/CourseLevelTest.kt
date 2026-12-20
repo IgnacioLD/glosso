@@ -3,11 +3,7 @@ package com.glosso.app.course
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -20,16 +16,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.input.KeyboardType
 import com.glosso.app.ErrorState
 import com.glosso.app.LoadingState
 import com.glosso.app.PrimaryButton
 import com.glosso.app.QuietTextButton
-import com.glosso.app.designsystem.Radius
 import com.glosso.app.designsystem.Space
-import com.glosso.app.glossoTextFieldColors
 import com.glosso.app.resources.*
 import org.jetbrains.compose.resources.stringResource
 
@@ -83,48 +74,6 @@ fun LevelTestScreen(vm: CourseViewModel, onBack: () -> Unit, onPlaced: (level: S
         else -> key(test.answers.size) {
             TestQuestion(item, test.answers.size, LEVEL_TEST_QUESTIONS, eyebrow, onBack, play = { vm.playTestItem(item) }) {
                 vm.answerLevelTest(item, it)
-            }
-        }
-    }
-}
-
-/** A review ([REVIEW]): a few questions from units already passed, and how many came out right. */
-@Composable
-internal fun ReviewScreen(vm: CourseViewModel, onBack: () -> Unit) {
-    val state by vm.jumpTest.collectAsState()
-    val test = state.test?.takeIf { it.target == REVIEW }
-    val eyebrow = stringResource(Res.string.course_review_eyebrow)
-    val item = test?.current
-    when {
-        state.error != null -> CourseScaffold(eyebrow, null, onBack, bottom = {}) {
-            ErrorState(onRetry = { vm.startReview() }, detail = state.error)
-        }
-
-        test == null -> CourseScaffold(eyebrow, null, onBack, bottom = {}) {
-            LoadingState(Modifier.padding(vertical = Space.x32), label = stringResource(Res.string.course_loading))
-        }
-
-        item == null -> CourseScaffold(eyebrow, 1f, onBack, bottom = {
-            CourseActions {
-                PrimaryButton(stringResource(Res.string.course_finish), onClick = onBack)
-                QuietTextButton(stringResource(Res.string.course_review_again), onClick = { vm.startReview() }, modifier = Modifier.fillMaxWidth())
-            }
-        }) {
-            Text(
-                stringResource(Res.string.course_review_done_title),
-                style = MaterialTheme.typography.headlineLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
-                stringResource(Res.string.course_review_done_body, test.percent),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-
-        else -> key(test.answers.size) {
-            TestQuestion(item, test.answers.size, test.total, eyebrow, onBack, play = { vm.playTestItem(item) }) {
-                vm.answerJumpTest(item, it)
             }
         }
     }
@@ -247,26 +196,7 @@ private fun TestQuestion(
         e.text?.let { Text(it, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface) }
         when (kind) {
             ExerciseKind.CHOICE -> Options(e.options, null, e.answer ?: 0) { onAnswer(it == e.answer) }
-            ExerciseKind.WRITTEN -> OutlinedTextField(
-                value = typed,
-                // Some keyboards give a field of several lines a line break for Enter, never "Done": take it as the answer.
-                onValueChange = {
-                    typed = it.replace("\n", "")
-                    if ('\n' in it) submit()
-                },
-                placeholder = { Text(stringResource(Res.string.course_type_english)) },
-                keyboardOptions = KeyboardOptions(
-                    capitalization = KeyboardCapitalization.None,
-                    autoCorrectEnabled = false,
-                    keyboardType = KeyboardType.Ascii,
-                    imeAction = ImeAction.Done,
-                ),
-                keyboardActions = KeyboardActions(onDone = { submit() }),
-                shape = RoundedCornerShape(Radius.m),
-                colors = glossoTextFieldColors(),
-                textStyle = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.fillMaxWidth().onEnter { submit() },
-            )
+            ExerciseKind.WRITTEN -> AnswerField(typed, { typed = it }, onSubmit = { submit() })
             ExerciseKind.ORDER -> OrderBoard(e.words, e.answers, built, enabled = true, correct = null) { built = it }
             ExerciseKind.SPOKEN -> Unit
         }

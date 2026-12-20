@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -30,6 +32,7 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -48,6 +51,9 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.glosso.app.BottomActionBar
@@ -60,6 +66,7 @@ import com.glosso.app.designsystem.GlossoColors
 import com.glosso.app.designsystem.Radius
 import com.glosso.app.designsystem.Sizes
 import com.glosso.app.designsystem.Space
+import com.glosso.app.glossoTextFieldColors
 import com.glosso.app.platform.PlatformBackHandler
 import com.glosso.app.resources.*
 import com.glosso.app.scrollEdgeFade
@@ -125,6 +132,36 @@ internal fun Modifier.onEnter(action: () -> Unit): Modifier = onPreviewKeyEvent 
     if (event.key != Key.Enter && event.key != Key.NumPadEnter) return@onPreviewKeyEvent false
     if (event.type == KeyEventType.KeyUp) action()
     true
+}
+
+/**
+ * Where the learner types an answer in English. [checked] is the verdict once given: the
+ * field then stays as answered. A line break counts as sending it, see [onEnter].
+ */
+@Composable
+internal fun AnswerField(typed: String, onChange: (String) -> Unit, checked: Boolean? = null, onSubmit: () -> Unit) {
+    OutlinedTextField(
+        value = typed,
+        // Some keyboards give a field of several lines a line break for Enter, never "Done": take it as the answer.
+        onValueChange = {
+            onChange(it.replace("\n", ""))
+            if ('\n' in it) onSubmit()
+        },
+        readOnly = checked != null,
+        isError = checked == false,
+        placeholder = { Text(stringResource(Res.string.course_type_english)) },
+        keyboardOptions = KeyboardOptions(
+            capitalization = KeyboardCapitalization.None,
+            autoCorrectEnabled = false,
+            keyboardType = KeyboardType.Ascii,
+            imeAction = ImeAction.Done,
+        ),
+        keyboardActions = KeyboardActions(onDone = { onSubmit() }),
+        shape = RoundedCornerShape(Radius.m),
+        colors = glossoTextFieldColors(),
+        textStyle = MaterialTheme.typography.titleMedium,
+        modifier = Modifier.fillMaxWidth().onEnter(onSubmit),
+    )
 }
 
 /** The pinned footer with the screen's one action, or two side by side. */

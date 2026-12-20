@@ -85,9 +85,11 @@ fun CourseTab(vm: CourseViewModel) {
         })
         return
     }
-    if (route == CourseRoute.Review) {
-        ReviewScreen(vm, onBack = { vm.back() })
-        return
+    when (route) {
+        CourseRoute.Review -> return ReviewScreen(vm, onBack = { vm.back() })
+        CourseRoute.Vocabulary -> return VocabularyScreen(vm, onBack = { vm.back() })
+        CourseRoute.Notice -> return NoticeScreen(onBack = { vm.back() })
+        else -> Unit
     }
     val unitId = when (route) {
         is CourseRoute.JumpTest -> route.id
@@ -95,7 +97,7 @@ fun CourseTab(vm: CourseViewModel) {
         is CourseRoute.Unit -> route.id
         is CourseRoute.Step -> route.id
         is CourseRoute.Reading -> route.id
-        CourseRoute.Map, CourseRoute.LevelTest, CourseRoute.Review -> null
+        CourseRoute.Map, CourseRoute.LevelTest, CourseRoute.Review, CourseRoute.Vocabulary, CourseRoute.Notice -> null
     }
     val unitOutline = outline?.units?.firstOrNull { it.id == unitId }
     if (outline == null || unitOutline == null) {
@@ -106,7 +108,7 @@ fun CourseTab(vm: CourseViewModel) {
     val states = unitStates(outline.units, { u, s -> stepKey(u, s) in done }, start, startUnit)
     val unitState = states.first { it.unit.id == unitOutline.id }
     when {
-        route is CourseRoute.UnitDone -> UnitDoneScreen(vm, unitState, states.getOrNull(states.indexOf(unitState) + 1))
+        route is CourseRoute.UnitDone -> UnitDoneScreen(vm, unitState, states.getOrNull(states.indexOf(unitState) + 1), route.notice)
         route is CourseRoute.JumpTest -> JumpTestScreen(vm, unitState, onBack = { vm.back() }) { vm.open(CourseRoute.Unit(it)) }
         unit != null && route is CourseRoute.Step -> StepScreen(vm, outline, unitState, unit, route.step)
         unit != null && route is CourseRoute.Reading -> ReadingScreen(vm, outline, unitState, unit, route.reading)
@@ -127,7 +129,10 @@ fun CourseTodayCard(vm: CourseViewModel, onOpen: (CourseRoute) -> Unit) {
         outline == null -> LessonHeroSurface(kicker = stringResource(Res.string.course_today_kicker)) {
             LoadingState(label = stringResource(Res.string.course_loading))
         }
-        else -> CourseHero(outline, done, start, startUnit, onOpen)
+        else -> Column {
+            CourseHero(outline, done, start, startUnit, onOpen)
+            ReviewCard(vm, Modifier.padding(top = Space.x16)) { onOpen(CourseRoute.Review) }
+        }
     }
 }
 
@@ -224,19 +229,18 @@ private fun CourseMap(vm: CourseViewModel, state: CourseState, done: Set<String>
                 val current = nextStep(states)?.first
                 Spacer(Modifier.height(Space.x20))
                 CourseHero(outline, done, start, startUnit) { vm.open(it) }
+                ReviewCard(vm, Modifier.padding(top = Space.x16)) { vm.open(CourseRoute.Review) }
                 Spacer(Modifier.height(Space.x4))
                 QuietTextButton(
                     text = stringResource(Res.string.course_test_take),
                     onClick = { vm.open(CourseRoute.LevelTest) },
                     modifier = Modifier.fillMaxWidth(),
                 )
-                if (states.any { unitPassed(it.unit.id, isDone) }) {
-                    QuietTextButton(
-                        text = stringResource(Res.string.course_review_take),
-                        onClick = { vm.open(CourseRoute.Review) },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
+                QuietTextButton(
+                    text = stringResource(Res.string.vocab_title),
+                    onClick = { vm.open(CourseRoute.Vocabulary) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
                 if (outline.story.title.isNotBlank()) {
                     Spacer(Modifier.height(Space.x32))
                     SectionLabel(outline.story.title)
@@ -411,7 +415,7 @@ private fun UnitRow(state: UnitState, waiting: Boolean, onClick: () -> Unit) {
 
 /** The end of a unit: what the learner can do now, then on to the next one or back for the extras. */
 @Composable
-private fun UnitDoneScreen(vm: CourseViewModel, unitState: UnitState, next: UnitState?) {
+private fun UnitDoneScreen(vm: CourseViewModel, unitState: UnitState, next: UnitState?, notice: Boolean) {
     val outline = unitState.unit
     CourseScaffold(
         eyebrow = stringResource(Res.string.course_level_unit, outline.level, unitState.number),
@@ -449,6 +453,7 @@ private fun UnitDoneScreen(vm: CourseViewModel, unitState: UnitState, next: Unit
                 }
             }
         }
+        if (notice) CourseSection(stringResource(Res.string.learn_title)) { LearnNotice() }
     }
 }
 

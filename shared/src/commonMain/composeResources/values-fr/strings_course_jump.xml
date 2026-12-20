@@ -15,11 +15,6 @@
     <string name="course_done_can">Maintenant, tu sais</string>
     <string name="course_done_next">Suivante : %1$s</string>
     <string name="course_done_extras">Voir les extras de cette unité</string>
-    <string name="course_review_take">Réviser les unités terminées</string>
-    <string name="course_review_eyebrow">Révision</string>
-    <string name="course_review_done_title">Révision terminée</string>
-    <string name="course_review_done_body">Tu as %1$d% de bonnes réponses.</string>
-    <string name="course_review_again">Une autre révision</string>
     <string name="course_task_say">Dis ta réplique à voix haute (%1$d sur %2$d)</string>
     <string name="course_jump_part_title">Tu commences au niveau %1$s</string>
     <string name="course_jump_part_body">Tu as montré que tu connais ce qui précède le niveau %1$s. Au niveau %1$s, tu as %2$d% de bonnes réponses et il en faut %3$d%, donc tu continues à partir de là.</string>

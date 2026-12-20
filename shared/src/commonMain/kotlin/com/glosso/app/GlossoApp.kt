@@ -378,9 +378,20 @@ fun GlossoApp() {
     val browseLessons: () -> Unit = {
         shell = shell.openLessons(courseMode)
     }
+    // A review, the vocabulary or the notice opened from another tab closes back onto that tab, not onto the course map.
+    var courseOpenedFrom by remember { mutableStateOf<GlossoDestination?>(null) }
     val openCourse: (CourseRoute) -> Unit = {
+        val aside = it == CourseRoute.Review || it == CourseRoute.Vocabulary || it == CourseRoute.Notice
+        courseOpenedFrom = destination.takeIf { from -> aside && from != GlossoDestination.LESSONS }
         courseVm.open(it)
         shell = shell.copy(destination = GlossoDestination.LESSONS, route = null)
+    }
+    LaunchedEffect(courseState.route) {
+        val from = courseOpenedFrom
+        if (courseState.route == CourseRoute.Map && from != null) {
+            courseOpenedFrom = null
+            if (destination == GlossoDestination.LESSONS) shell = shell.copy(destination = from)
+        }
     }
     val openTodayReview: () -> Unit = {
         shell = shell.copy(destination = GlossoDestination.LIBRARY, route = LibraryRoute.PRACTICE)
@@ -472,6 +483,7 @@ fun GlossoApp() {
                                 onPractice = {
                                     shell = shell.copy(destination = GlossoDestination.LIBRARY, route = LibraryRoute.PRACTICE)
                                 },
+                                onCourse = openCourse.takeIf { courseMode },
                             )
 
                             GlossoDestination.LIBRARY -> LibraryRoutes(

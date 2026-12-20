@@ -15,11 +15,6 @@
     <string name="course_done_can">अब आप यह कर सकते हैं</string>
     <string name="course_done_next">आगे: %1$s</string>
     <string name="course_done_extras">इस यूनिट की अतिरिक्त सामग्री देखें</string>
-    <string name="course_review_take">पूरी की गई यूनिटें दोहराएँ</string>
-    <string name="course_review_eyebrow">दोहराव</string>
-    <string name="course_review_done_title">दोहराव पूरा हुआ</string>
-    <string name="course_review_done_body">आपके %1$d% जवाब सही हैं।</string>
-    <string name="course_review_again">एक और दोहराव</string>
     <string name="course_task_say">अपना हिस्सा ज़ोर से बोलें (%2$d में से %1$d)</string>
     <string name="course_jump_part_title">आप %1$s से शुरू करेंगे</string>
     <string name="course_jump_part_body">आपने दिखा दिया कि %1$s से पहले का सब आपको आता है। %1$s में आपके %2$d% जवाब सही हैं, जबकि %3$d% चाहिए, इसलिए आप वहीं से आगे बढ़ेंगे।</string>

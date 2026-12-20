@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_title">مراجعة</string>
+    <string name="review_due">لليوم: %1$d</string>
+    <string name="review_none">لا شيء للمراجعة اليوم.</string>
+    <string name="review_next">التالي يأتي %1$s.</string>
+    <string name="review_when_tomorrow">غدًا</string>
+    <string name="review_when_today">اليوم</string>
+    <plurals name="review_when_days">
+        <item quantity="zero">بعد %1$d يوم</item>
+        <item quantity="one">بعد يوم واحد</item>
+        <item quantity="two">بعد يومين</item>
+        <item quantity="few">بعد %1$d أيام</item>
+        <item quantity="many">بعد %1$d يومًا</item>
+        <item quantity="other">بعد %1$d يوم</item>
+    </plurals>
+    <string name="review_kind_word">كلمة</string>
+    <string name="review_meaning_prompt">ما معناها؟</string>
+    <string name="review_done_title">انتهت المراجعة</string>
+    <string name="review_done_score">إجاباتك الصحيحة: %1$d من %2$d.</string>
+    <string name="review_done_missed">ما أخطأت فيه يعود غدًا.</string>
+    <string name="review_more">المتبقي لليوم: %1$d</string>
+    <string name="review_another">جولة أخرى</string>
+    <string name="review_caught_up">هذا كل شيء لليوم.</string>
+
+    <string name="vocab_title">المفردات</string>
+    <string name="vocab_met">الكلمات التي مرّت بك: %1$d</string>
+    <string name="vocab_known">المحفوظة: %1$d</string>
+    <string name="vocab_states_help">جديدة: لم تُراجَع بعد. قيد المراجعة: تعود في مراجعاتك. محفوظة: تذكّرتها بعد أسبوع أو أكثر.</string>
+    <string name="vocab_search">ابحث عن كلمة</string>
+    <string name="vocab_no_match">لا توجد كلمة مطابقة.</string>
+    <string name="vocab_empty">تتجمّع هنا كلمات كل وحدة تنهيها، وتعود في مراجعاتك.</string>
+    <string name="vocab_no_meanings">كلمات هذه الدورة ليس لها معنى بلغتك بعد، لذلك لا تتجمّع هنا.</string>
+    <string name="vocab_state_new">جديدة</string>
+    <string name="vocab_state_learning">قيد المراجعة</string>
+    <string name="vocab_state_known">محفوظة</string>
+    <string name="vocab_next_review">المراجعة القادمة: %1$s</string>
+    <string name="vocab_retired">لم تعد تظهر في مراجعاتك.</string>
+    <string name="vocab_mark_known">أعرفها</string>
+    <string name="vocab_bring_back">راجعها من جديد</string>
+
+    <string name="learn_title">كيف تتعلّم حقًا</string>
+    <string name="learn_lead">Glosso وحده لن يعلّمك الإنجليزية. ولا أي تطبيق آخر.</string>
+    <string name="learn_what">اللغة تُكتسب بكثرة الاستماع والقراءة، في أشياء تفهم معظمها وتستمتع بها. يسمّى هذا المُدخَل المفهوم: تتابع ما يجري، والكلمات الجديدة تثبت شيئًا فشيئًا.</string>
+    <string name="learn_how">لذلك، خارج Glosso، قليلًا كل يوم:</string>
+    <string name="learn_series">مسلسلات وأفلام بالإنجليزية، مع ترجمة مكتوبة بالإنجليزية أيضًا</string>
+    <string name="learn_podcasts">بودكاست معدّ للمتعلمين، بإيقاع هادئ</string>
+    <string name="learn_readers">قصص مبسّطة: كتب قصيرة مكتوبة لمستواك</string>
+    <string name="learn_music">أغانٍ، وكلماتها أمامك</string>
+    <string name="learn_close">خمس عشرة دقيقة كل يوم أنفع من ساعتين يوم الأحد. Glosso يعطيك البنية والتمرين والدافع لتقولها بصوت عالٍ؛ أما ساعات الإنجليزية فعليك أنت.</string>
+</resources>

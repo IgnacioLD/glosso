@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_title">Repaso</string>
+    <string name="review_due">%1$d para hoy</string>
+    <string name="review_none">Hoy no hay nada que repasar.</string>
+    <string name="review_next">Lo siguiente llega %1$s.</string>
+    <string name="review_when_tomorrow">mañana</string>
+    <string name="review_when_today">hoy</string>
+    <plurals name="review_when_days">
+        <item quantity="one">en %1$d día</item>
+        <item quantity="other">en %1$d días</item>
+    </plurals>
+    <string name="review_kind_word">Palabra</string>
+    <string name="review_meaning_prompt">¿Qué significa?</string>
+    <string name="review_done_title">Repaso hecho</string>
+    <string name="review_done_score">Has acertado %1$d de %2$d.</string>
+    <string name="review_done_missed">Lo que has fallado vuelve mañana.</string>
+    <string name="review_more">Quedan para hoy: %1$d</string>
+    <string name="review_another">Otra ronda</string>
+    <string name="review_caught_up">Eso es todo por hoy.</string>
+
+    <string name="vocab_title">Vocabulario</string>
+    <string name="vocab_met">Palabras vistas: %1$d</string>
+    <string name="vocab_known">Aprendidas: %1$d</string>
+    <string name="vocab_states_help">Nuevas: aún sin repasar. En repaso: vuelven en tus repasos. Aprendidas: las recordaste después de una semana o más.</string>
+    <string name="vocab_search">Buscar una palabra</string>
+    <string name="vocab_no_match">Ninguna palabra coincide.</string>
+    <string name="vocab_empty">Aquí se juntan las palabras de cada unidad que terminas, y vuelven en tus repasos.</string>
+    <string name="vocab_no_meanings">Las palabras de este curso aún no tienen significado en tu idioma, así que no se juntan aquí.</string>
+    <string name="vocab_state_new">Nuevas</string>
+    <string name="vocab_state_learning">En repaso</string>
+    <string name="vocab_state_known">Aprendidas</string>
+    <string name="vocab_next_review">Próximo repaso: %1$s</string>
+    <string name="vocab_retired">Ya no vuelve en tus repasos.</string>
+    <string name="vocab_mark_known">Ya me la sé</string>
+    <string name="vocab_bring_back">Volver a repasarla</string>
+
+    <string name="learn_title">Cómo aprender de verdad</string>
+    <string name="learn_lead">Solo con Glosso no vas a aprender inglés. Con ninguna app.</string>
+    <string name="learn_what">Un idioma entra escuchando y leyendo mucho, cosas que entiendes casi del todo y que te gustan. Se llama input comprensible: sigues lo que pasa y las palabras nuevas se te van quedando.</string>
+    <string name="learn_how">Así que, fuera de Glosso, un poco cada día:</string>
+    <string name="learn_series">Series y películas en inglés, con los subtítulos también en inglés</string>
+    <string name="learn_podcasts">Pódcast hechos para estudiantes, que hablan despacio</string>
+    <string name="learn_readers">Lecturas graduadas: libros cortos escritos para tu nivel</string>
+    <string name="learn_music">Canciones, con la letra delante</string>
+    <string name="learn_close">Quince minutos al día hacen más que dos horas un domingo. Glosso te da la estructura, la práctica y el empujón para decirlo en voz alta; las horas de inglés las pones tú.</string>
+</resources>

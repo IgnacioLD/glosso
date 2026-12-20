@@ -19,10 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -44,9 +41,6 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -70,7 +64,6 @@ import com.glosso.app.deckState
 import com.glosso.app.designsystem.GlossoColors
 import com.glosso.app.designsystem.Radius
 import com.glosso.app.designsystem.Space
-import com.glosso.app.glossoTextFieldColors
 import com.glosso.app.audio.PieceStatus
 import com.glosso.app.resources.*
 import kotlinx.coroutines.delay
@@ -298,6 +291,7 @@ private fun PracticeStep(vm: CourseViewModel, unit: CourseUnit, eyebrow: String,
     fun grade(correct: Boolean) {
         checked = correct
         ProgressStore.recordAnswer(correct, skillOf(e))
+        vm.practiceAnswered(unit, e, correct)
         ladder = ladder.answered(correct, unit.extra)
     }
     fun check() = when (kind) {
@@ -380,28 +374,7 @@ private fun PracticeStep(vm: CourseViewModel, unit: CourseUnit, eyebrow: String,
         e.native?.let { Text(it, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface) }
         when (kind) {
             ExerciseKind.CHOICE -> Options(e.options, picked, e.answer ?: 0) { picked = it; grade(it == e.answer) }
-            ExerciseKind.WRITTEN -> OutlinedTextField(
-                value = typed,
-                // Some keyboards give a field of several lines a line break for Enter, never "Done": take it as the answer.
-                onValueChange = {
-                    typed = it.replace("\n", "")
-                    if ('\n' in it && typed.isNotBlank() && checked == null) check()
-                },
-                readOnly = checked != null,
-                isError = checked == false,
-                placeholder = { Text(stringResource(Res.string.course_type_english)) },
-                keyboardOptions = KeyboardOptions(
-                    capitalization = KeyboardCapitalization.None,
-                    autoCorrectEnabled = false,
-                    keyboardType = KeyboardType.Ascii,
-                    imeAction = ImeAction.Done,
-                ),
-                keyboardActions = KeyboardActions(onDone = { if (typed.isNotBlank() && checked == null) check() }),
-                shape = RoundedCornerShape(Radius.m),
-                colors = glossoTextFieldColors(),
-                textStyle = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.fillMaxWidth().onEnter { if (typed.isNotBlank() && checked == null) check() },
-            )
+            ExerciseKind.WRITTEN -> AnswerField(typed, { typed = it }, checked = checked, onSubmit = { if (typed.isNotBlank() && checked == null) check() })
             ExerciseKind.ORDER -> OrderBoard(e.words, e.answers, built, enabled = checked == null, correct = checked) { built = it }
             ExerciseKind.SPOKEN -> if (shadowing) {
                 Note(stringResource(Res.string.course_shadow_note))

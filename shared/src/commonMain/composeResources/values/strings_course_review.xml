@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_title">Review</string>
+    <string name="review_due">%1$d due today</string>
+    <string name="review_none">Nothing to review today.</string>
+    <string name="review_next">The next ones come %1$s.</string>
+    <string name="review_when_tomorrow">tomorrow</string>
+    <string name="review_when_today">today</string>
+    <plurals name="review_when_days">
+        <item quantity="one">in %1$d day</item>
+        <item quantity="other">in %1$d days</item>
+    </plurals>
+    <string name="review_kind_word">Word</string>
+    <string name="review_meaning_prompt">What does it mean?</string>
+    <string name="review_done_title">Review done</string>
+    <string name="review_done_score">%1$d of %2$d right.</string>
+    <string name="review_done_missed">What you missed comes back tomorrow.</string>
+    <string name="review_more">Still due today: %1$d</string>
+    <string name="review_another">Another round</string>
+    <string name="review_caught_up">That is all for today.</string>
+
+    <string name="vocab_title">Vocabulary</string>
+    <string name="vocab_met">Words met: %1$d</string>
+    <string name="vocab_known">Known: %1$d</string>
+    <string name="vocab_states_help">New: not reviewed yet. Learning: coming back in your reviews. Known: you remembered it after a week or more.</string>
+    <string name="vocab_search">Search a word</string>
+    <string name="vocab_no_match">No word matches.</string>
+    <string name="vocab_empty">The words of each unit you finish gather here, and come back in your reviews.</string>
+    <string name="vocab_no_meanings">The words of this course have no meaning in your language yet, so they are not gathered here.</string>
+    <string name="vocab_state_new">New</string>
+    <string name="vocab_state_learning">Learning</string>
+    <string name="vocab_state_known">Known</string>
+    <string name="vocab_next_review">Next review: %1$s</string>
+    <string name="vocab_retired">It no longer comes back in your reviews.</string>
+    <string name="vocab_mark_known">I already know it</string>
+    <string name="vocab_bring_back">Review it again</string>
+
+    <string name="learn_title">How to really learn</string>
+    <string name="learn_lead">Glosso alone will not teach you English. No app will.</string>
+    <string name="learn_what">A language gets in by hearing and reading a lot of it, in things you mostly understand and enjoy. This is called comprehensible input: you follow what is going on, and the new words stay with you little by little.</string>
+    <string name="learn_how">So, outside Glosso, a little every day:</string>
+    <string name="learn_series">Series and films in English, with the subtitles in English too</string>
+    <string name="learn_podcasts">Podcasts made for learners, at a slow pace</string>
+    <string name="learn_readers">Graded readers: short books written for your level</string>
+    <string name="learn_music">Songs, with the lyrics in front of you</string>
+    <string name="learn_close">Fifteen minutes a day do more than two hours on a Sunday. Glosso gives you the structure, the practice and the push to say it out loud; the hours of English are yours to add.</string>
+</resources>

@@ -38,6 +38,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 
 /** Where the learner is inside the course. */
 sealed interface CourseRoute {
@@ -48,10 +50,27 @@ sealed interface CourseRoute {
     data object LevelTest : CourseRoute
     /** The test that opens the shut unit [id] for a learner who knows what comes before it. */
     data class JumpTest(val id: String) : CourseRoute
-    /** The unit [id] just finished: what the learner can do now, and the way on. */
-    data class UnitDone(val id: String) : CourseRoute
-    /** A short quiz over units already passed. */
+    /** The unit [id] just finished: what the learner can do now, and the way on; with the [notice] on learning outside the app when it is its turn. */
+    data class UnitDone(val id: String, val notice: Boolean = false) : CourseRoute
+    /** A session of what is due today ([CourseReview]). */
     data object Review : CourseRoute
+    /** The words met so far. */
+    data object Vocabulary : CourseRoute
+    /** "How to really learn": what the app alone does not give. */
+    data object Notice : CourseRoute
+}
+
+/** A review session: its questions once their units are loaded, the one on screen and how it was answered. */
+data class ReviewSession(
+    val loading: Boolean = true,
+    val error: String? = null,
+    val questions: List<ReviewQuestion> = emptyList(),
+    val index: Int = 0,
+    val right: Int = 0,
+    /** How the question on screen was answered; null while it waits. */
+    val correct: Boolean? = null,
+) {
+    val current: ReviewQuestion? get() = questions.getOrNull(index)
 }
 
 /** A jump test while it runs: its units loading, or the test itself. */
@@ -107,10 +126,23 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
     private val _jumpTest = MutableStateFlow(JumpTestState())
     val jumpTest: StateFlow<JumpTestState> = _jumpTest.asStateFlow()
 
+    private val _review = MutableStateFlow(ReviewSession())
+    val review: StateFlow<ReviewSession> = _review.asStateFlow()
+    private var reviewJob: Job? = null
+
+    /** True while the vocabulary screen waits for the units its words come from. */
+    private val _vocabularyLoading = MutableStateFlow(false)
+    val vocabularyLoading: StateFlow<Boolean> = _vocabularyLoading.asStateFlow()
+
+    /** Units whose words were looked for once this run, so a unit without any is not read again on every load. */
+    private val backlogTried = HashSet<String>()
+    private var noticeBack: CourseRoute = CourseRoute.Map
+
     private var unitJob: Job? = null
 
     init {
         CourseProgress.init(services.context)
+        CourseReview.init(services.context)
         CourseOffline.init(files)
         CourseProgress.placeExistingLearner(OnboardingStore.done.value) {
             existingLearnerLevel(readProgressSnapshot(keyValueStore(services.context, PROGRESS_FILE)))
@@ -136,6 +168,7 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
                         it.copy(loading = false, language = language, outline = outline, units = units)
                     }
                     (_state.value.route as? CourseRoute.Unit)?.id?.let(::loadUnit)
+                    catchUpReview(outline)
                 }
                 .onFailure { e ->
                     _state.update { it.copy(loading = false, error = networkOrServerError(services.connectivity)) }
@@ -164,6 +197,7 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
     fun open(route: CourseRoute) {
         stopAudio()
         engine.clearResult()
+        if (route == CourseRoute.Notice) noticeBack = _state.value.route.takeIf { it == CourseRoute.Vocabulary } ?: CourseRoute.Map
         _state.update { it.copy(route = route) }
         when (route) {
             is CourseRoute.Unit -> loadUnit(route.id)
@@ -171,7 +205,8 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
             is CourseRoute.Reading -> loadUnit(route.id)
             is CourseRoute.JumpTest -> startJumpTest(route.id)
             CourseRoute.Review -> startReview()
-            is CourseRoute.UnitDone, CourseRoute.LevelTest, CourseRoute.Map -> Unit
+            CourseRoute.Vocabulary -> loadVocabulary()
+            is CourseRoute.UnitDone, CourseRoute.LevelTest, CourseRoute.Map, CourseRoute.Notice -> Unit
         }
     }
 
@@ -243,32 +278,120 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
         }
     }
 
-    /** Starts a review: a few questions from units already passed, kept ones first in line when offline. */
-    fun startReview() {
-        levelTestJob?.cancel()
-        _jumpTest.value = JumpTestState()
-        levelTestJob = viewModelScope.launch {
-            runCatching {
-                val ready = state.first { !it.loading || it.outline != null }
-                val outline = ready.outline ?: error(ready.error ?: "No course")
-                val seed = Random.nextInt()
-                val sources = reviewUnits(outline.units, { u, s -> CourseProgress.isDone(u, s) }, seed)
-                val units = coroutineScope {
-                    sources.map { u -> async { u to (ready.units[u.id] ?: repository.unit(ready.language, u)) } }.awaitAll()
+    /**
+     * The content of the units [ids], the kept copy first: a review must open at once and
+     * offline. A unit that cannot be had is left out.
+     */
+    private suspend fun unitsFor(ids: Collection<String>): Map<String, CourseUnit> {
+        val s = _state.value
+        val outlines = s.outline?.units.orEmpty().associateBy { it.id }
+        val gate = Semaphore(4)
+        val loaded = coroutineScope {
+            ids.distinct().filter { it !in s.units }.mapNotNull(outlines::get).map { u ->
+                async {
+                    try {
+                        gate.withPermit { u.id to repository.unit(s.language, u, keptFirst = true) }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        null
+                    }
                 }
-                _state.update { s -> s.copy(units = s.units + units.map { (u, unit) -> u.id to unit }) }
-                val pool = units.flatMap { (u, unit) -> testItems(u.level, unit) }
-                check(pool.isNotEmpty()) { "Nothing to review" }
-                JumpTest(REVIEW, listOf(JumpStretch("", "", pool, REVIEW_QUESTIONS)), seed)
-            }
-                .onSuccess { test -> _jumpTest.value = JumpTestState(loading = false, test = test) }
-                .onFailure { e ->
-                    if (e is CancellationException) throw e
-                    _jumpTest.value = JumpTestState(loading = false, error = networkOrServerError(services.connectivity))
-                    UsageEvents.appError("content_failed", "lessons", e)
-                }
+            }.awaitAll().filterNotNull()
+        }
+        _state.update { if (it.language == s.language) it.copy(units = it.units + loaded) else it }
+        val units = _state.value.units
+        return ids.mapNotNull { id -> units[id]?.let { id to it } }.toMap()
+    }
+
+    /**
+     * Brings the review items in line with the course as loaded: those of units it no longer
+     * has are dropped, and a unit finished before reviews existed gets its words scheduled,
+     * [NEW_PER_DAY] a day from today.
+     */
+    private fun catchUpReview(outline: CourseOutline) {
+        CourseReview.use(outline.language)
+        CourseReview.update { dropMissingUnits(it, outline.units.mapTo(HashSet()) { u -> u.id }) }
+        if (!outline.asksWords) return
+        val scheduled = CourseReview.items.value.filter { it.kind == WORD }.mapTo(HashSet()) { it.unit }
+        val waiting = outline.units.map { it.id }
+            .filter { it !in scheduled && it !in backlogTried && unitPassed(it) { u, s -> CourseProgress.isDone(u, s) } }
+        if (waiting.isEmpty()) return
+        backlogTried += waiting
+        viewModelScope.launch {
+            val units = unitsFor(waiting)
+            CourseReview.update { items -> waiting.mapNotNull(units::get).fold(items) { all, unit -> scheduleWords(all, unit, CourseReview.today()) } }
         }
     }
+
+    /** Starts a session over what is due today; items whose content is gone are dropped on the way. */
+    fun startReview() {
+        reviewJob?.cancel()
+        _review.value = ReviewSession()
+        reviewJob = viewModelScope.launch {
+            val ready = state.first { !it.loading || it.outline != null }
+            val outline = ready.outline
+            if (outline == null) {
+                _review.value = ReviewSession(loading = false, error = ready.error ?: networkOrServerError(services.connectivity))
+                return@launch
+            }
+            val levels = outline.units.associate { it.id to it.level }
+            val seed = Random.nextInt()
+            while (true) {
+                val before = CourseReview.items.value
+                val picked = sessionItems(before, CourseReview.today(), seed, outline.asksWords)
+                val units = unitsFor(picked.map { it.unit })
+                units.values.forEach { unit -> CourseReview.update { dropVanished(it, unit) } }
+                val live = CourseReview.items.value.mapTo(HashSet()) { it.key }
+                val all = _state.value.units
+                val questions = picked.filter { it.key in live }.mapNotNull { item ->
+                    val unit = units[item.unit] ?: return@mapNotNull null
+                    val pool = all.filterKeys { levels[it] == levels[item.unit] }.values.flatMap { it.vocab }
+                    question(item, unit, pool, seed + item.key.hashCode())
+                }
+                // Everything picked was gone from the course: pick again from what is left.
+                if (questions.isEmpty() && CourseReview.items.value != before) continue
+                val unreachable = questions.isEmpty() && picked.isNotEmpty()
+                _review.value = ReviewSession(
+                    loading = false,
+                    questions = questions,
+                    error = if (unreachable) networkOrServerError(services.connectivity) else null,
+                )
+                break
+            }
+        }
+    }
+
+    /** Records the answer to the question on screen; a second one is ignored. */
+    fun answerReview(correct: Boolean) {
+        val s = _review.value
+        val q = s.current ?: return
+        if (s.correct != null) return
+        _review.value = s.copy(correct = correct, right = s.right + if (correct) 1 else 0)
+        CourseReview.update { answered(it, q.item, correct, _state.value.units[q.item.unit], CourseReview.today()) }
+        ProgressStore.recordAnswer(correct, (q as? ReviewQuestion.Grammar)?.let { skillOf(it.exercise) } ?: "VOCABULARY")
+    }
+
+    fun nextReview() = _review.update { it.copy(index = it.index + 1, correct = null) }
+
+    /** A practice answer: an exercise got wrong comes back in review. */
+    fun practiceAnswered(unit: CourseUnit, exercise: Exercise, correct: Boolean) {
+        if (!correct) CourseReview.update { failedInPractice(it, unit.id, exercise, CourseReview.today()) }
+    }
+
+    /** Loads the units the learner's words come from, so the vocabulary screen can show their meanings. */
+    fun loadVocabulary() {
+        _vocabularyLoading.value = true
+        viewModelScope.launch {
+            val units = unitsFor(CourseReview.items.value.filter { it.kind == WORD }.map { it.unit })
+            units.values.forEach { unit -> CourseReview.update { dropVanished(it, unit) } }
+            _vocabularyLoading.value = false
+        }
+    }
+
+    fun markWordKnown(item: ReviewItem) = CourseReview.update { markKnown(it, item) }
+
+    fun bringWordBack(item: ReviewItem) = CourseReview.update { bringBack(it, item, CourseReview.today()) }
 
     /** Answers [item]; a second tap is ignored. What the test opens is opened at once, so leaving the result screen loses nothing. */
     fun answerJumpTest(item: TestItem, correct: Boolean) {
@@ -290,6 +413,7 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
             is CourseRoute.Reading -> CourseRoute.Unit(r.id)
             is CourseRoute.JumpTest -> CourseRoute.Unit(r.id)
             is CourseRoute.UnitDone -> CourseRoute.Unit(r.id)
+            CourseRoute.Notice -> noticeBack
             else -> CourseRoute.Map
         },
     )
@@ -305,14 +429,24 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
         if (untouched) UsageEvents.unitStarted(unit, level)
         if (fresh) UsageEvents.courseStep(unit, step)
         val after = stepAfter(step)
+        val passedNow = !wasPassed && unitPassed(unit, isDone)
+        if (passedNow) _state.value.units[unit]?.let { content -> CourseReview.update { scheduleWords(it, content, CourseReview.today() + 1) } }
         open(
             when {
                 // The step that completes the unit ends on its closing screen, whatever order the steps were done in.
-                !wasPassed && unitPassed(unit, isDone) -> CourseRoute.UnitDone(unit).also { UsageEvents.unitCompleted(unit, level) }
+                passedNow -> CourseRoute.UnitDone(unit, notice = noticeDue(unit, level)).also { UsageEvents.unitCompleted(unit, level) }
                 after != null -> CourseRoute.Step(unit, after)
                 else -> CourseRoute.Unit(unit)
             },
         )
+    }
+
+    /** The notice on learning outside the app closes the first unit a learner finishes and the last unit of each level. */
+    private fun noticeDue(unit: String, level: String): Boolean {
+        val lastOfLevel = _state.value.outline?.units?.lastOrNull { it.level == level }?.id == unit
+        val first = !CourseReview.noticeSeen
+        if (first) CourseReview.noticeShown()
+        return first || lastOfLevel
     }
 
     /** Plays one course clip; a text without a recorded clip stays silent rather than speaking with another voice. */
