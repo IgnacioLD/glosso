@@ -71,6 +71,10 @@ import com.glosso.server.accent.VoiceAudioFetchers
 import com.glosso.server.accent.VoiceIngestService
 import com.glosso.server.accent.VoiceRegistry
 import com.glosso.server.accent.accentRoutes
+import com.glosso.server.tutor.PLACEMENT_LEVELS
+import com.glosso.server.tutor.PlacementAvailability
+import com.glosso.server.tutor.PlacementRequest
+import com.glosso.server.tutor.PlacementTutor
 import com.glosso.engine.g2p.G2P
 import com.glosso.engine.g2p.LexiconG2P
 import com.glosso.engine.g2p.widenReferenceVariants
@@ -647,6 +651,7 @@ fun Application.module(assetsDir: File) {
         accountStore = database?.let { JdbcAccountStore(it.dataSource) },
         accountSecret = AccountSecret.fromEnv(),
         googleVerifier = GoogleSignInConfig.verifierFromEnv(),
+        tutor = PlacementTutor.fromEnv(CoroutineScope(Dispatchers.IO + SupervisorJob())),
     )
 }
 
@@ -682,6 +687,8 @@ fun Application.module(assetsDir: File) {
  *   developer's environment) disables Sign in with Google with a 503.
  * @param googleVerifier Google ID token verification; production reads
  *   `GLOSSO_GOOGLE_CLIENT_ID`. Null disables Sign in with Google with a 503.
+ * @param tutor the placement conversation on Cartesia; production builds it when
+ *   `GLOSSO_TUTOR_PLACEMENT=1` and `CARTESIA_API_KEY` are set. Null answers 503 on `/v1/tutor/placement`.
  */
 fun Application.module(
     assetsDir: File,
@@ -702,6 +709,7 @@ fun Application.module(
     voiceIngest: VoiceIngestService? = null,
     accountSecret: AccountSecret? = null,
     googleVerifier: GoogleIdTokenVerifier? = null,
+    tutor: PlacementTutor? = null,
 ) {
     val state = AssetState()
     val voices = voiceIngest ?: VoiceIngestService(
@@ -720,6 +728,7 @@ fun Application.module(
     logger.info {
         "Google sign-in: ${if (accountSecret != null && googleVerifier != null) "on" else "off"}"
     }
+    logger.info { "Placement tutor: ${if (tutor != null) "on" else "off"}" }
 
     // Inference is CPU-bound and parallel runs thrash the CPU (measured: two
     // concurrent takes are ~30x slower than two serial ones on a 2-vCPU host), so
@@ -1098,6 +1107,60 @@ fun Application.module(
                     val me = withContext(Dispatchers.IO) { service.me(deviceId) }
                     call.response.header(HttpHeaders.CacheControl, "no-store")
                     call.respond(me.toResponse())
+                }
+            }
+
+            // The optional voice chat after the level test (Cartesia). Each call
+            // costs money, so it needs the client key, an install id and a place in
+            // the daily budgets; without a Cartesia key it is off (503) and the app
+            // hides it.
+            route("/tutor/placement") {
+                rateLimit(RateLimitName("product")) {
+                    get {
+                        if (!call.apiKeyAuthorized(apiKey)) {
+                            return@get call.respond(HttpStatusCode.Unauthorized, ErrorResponse("Unauthorized"))
+                        }
+                        val placement = tutor ?: return@get call.respond(
+                            HttpStatusCode.ServiceUnavailable,
+                            ErrorResponse("The tutor is not configured"),
+                        )
+                        val device = call.deviceIdOrNull()
+                        call.response.header(HttpHeaders.CacheControl, "no-store")
+                        call.respond(
+                            PlacementAvailability(
+                                device != null && placement.limits.refusal(device, call.clientLimitKey()) == null,
+                            ),
+                        )
+                    }
+                }
+                rateLimit(RateLimitName("account")) {
+                    post {
+                        if (!call.apiKeyAuthorized(apiKey)) {
+                            return@post call.respond(HttpStatusCode.Unauthorized, ErrorResponse("Unauthorized"))
+                        }
+                        val placement = tutor ?: return@post call.respond(
+                            HttpStatusCode.ServiceUnavailable,
+                            ErrorResponse("The tutor is not configured"),
+                        )
+                        val device = call.deviceIdOrNull() ?: return@post call.respond(
+                            HttpStatusCode.BadRequest,
+                            ErrorResponse("X-Device-Id is required"),
+                        )
+                        val level = runCatching { call.receive<PlacementRequest>().level }.getOrNull()
+                            ?.takeIf { it in PLACEMENT_LEVELS }
+                            ?: return@post call.respond(HttpStatusCode.BadRequest, ErrorResponse("level must be A1 to C1"))
+                        placement.limits.take(device, call.clientLimitKey())?.let { refusal ->
+                            return@post call.respond(HttpStatusCode.TooManyRequests, ErrorResponse(refusal))
+                        }
+                        val session = try {
+                            withContext(Dispatchers.IO) { placement.start(level) }
+                        } catch (e: Exception) {
+                            logger.warn { "placement session failed: ${sanitizeLogText(e.message.orEmpty())}" }
+                            return@post call.respond(HttpStatusCode.BadGateway, ErrorResponse("The tutor is unavailable"))
+                        }
+                        call.response.header(HttpHeaders.CacheControl, "no-store")
+                        call.respond(session)
+                    }
                 }
             }
 
@@ -2460,6 +2523,10 @@ internal fun sanitizeLogText(value: String, max: Int = 512): String {
     return cleaned
 }
 
+/** The trimmed `X-Device-Id` header, or null when missing or out of bounds. */
+private fun io.ktor.server.application.ApplicationCall.deviceIdOrNull(): String? =
+    request.headers["X-Device-Id"]?.trim()?.takeIf { it.isNotEmpty() && it.length <= MAX_ID }
+
 /**
  * The rate-limit key. Trusts only [EDGE_CLIENT_IP_HEADER], which the Caddy edge
  * writes from `{client_ip}` after `trusted_proxies` + `trusted_proxies_strict`
@@ -2468,10 +2535,6 @@ internal fun sanitizeLogText(value: String, max: Int = 512): String {
  * real one to its right. Falls back to the socket peer, so a request that
  * reaches the app without the edge is still keyed by its real address.
  */
-/** The trimmed `X-Device-Id` header, or null when missing or out of bounds. */
-private fun io.ktor.server.application.ApplicationCall.deviceIdOrNull(): String? =
-    request.headers["X-Device-Id"]?.trim()?.takeIf { it.isNotEmpty() && it.length <= MAX_ID }
-
 private fun io.ktor.server.application.ApplicationCall.clientLimitKey(): String {
     val edge = request.headers[EDGE_CLIENT_IP_HEADER]?.trim()
     if (!edge.isNullOrEmpty() && edge.length <= 64) return edge

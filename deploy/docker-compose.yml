@@ -132,6 +132,12 @@ services:
       CARTESIA_API_KEY: ${CARTESIA_API_KEY:-}
       CARTESIA_VERSION: ${CARTESIA_VERSION:-2026-08-14}
       CARTESIA_DEFAULT_VOICE: ${CARTESIA_DEFAULT_VOICE:-}
+      # La charla con el tutor tras el test de nivel (Cartesia, POST /v1/tutor/placement).
+      # Apagada salvo GLOSSO_TUTOR_PLACEMENT=1; usa CARTESIA_API_KEY y estos topes diarios.
+      GLOSSO_TUTOR_PLACEMENT: ${GLOSSO_TUTOR_PLACEMENT:-}
+      GLOSSO_TUTOR_PER_INSTALL: ${GLOSSO_TUTOR_PER_INSTALL:-2}
+      GLOSSO_TUTOR_PER_IP: ${GLOSSO_TUTOR_PER_IP:-6}
+      GLOSSO_TUTOR_DAILY_CAP: ${GLOSSO_TUTOR_DAILY_CAP:-50}
       # Llevar la cuenta a otro movil entrando con Google (docs/BETA-RUNBOOK.md
       # 6.1, docs/GOOGLE-SIGNIN.md). Sin secreto o sin client id responde 503.
       GLOSSO_ACCOUNT_SECRET: ${GLOSSO_ACCOUNT_SECRET:-}
