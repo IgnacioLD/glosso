@@ -26,7 +26,7 @@
     <string name="course_level_unit">Niveau %1$s · Unité %2$d</string>
     <string name="course_unit_number">Unité %1$d</string>
     <string name="course_unit_step">Unité %1$d · %2$s</string>
-    <string name="course_unit_locked">S’ouvre après la répétition de l’unité précédente</string>
+    <string name="course_unit_locked">S’ouvre quand tu termines l’unité précédente</string>
     <string name="course_unit_finished">Terminée</string>
     <string name="course_step_of">Étape %1$d sur %2$d</string>
     <string name="course_show_units">Afficher les unités</string>

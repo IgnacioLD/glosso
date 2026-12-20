@@ -28,8 +28,8 @@ data class UnitState(
     val finished: Boolean get() = done >= total
 }
 
-/** A unit is passed by its rehearsal: the step where the learner says the unit's language out loud. */
-fun unitPassed(unit: String, done: (unit: String, step: String) -> Boolean): Boolean = done(unit, "rehearsal")
+/** A unit is passed when every core step is done: the rehearsal alone, reached by a tap, does not open the next one. */
+fun unitPassed(unit: String, done: (unit: String, step: String) -> Boolean): Boolean = CORE_STEPS.all { done(unit, it) }
 
 /**
  * Units open in order: the first always, each next one once the one before is passed.

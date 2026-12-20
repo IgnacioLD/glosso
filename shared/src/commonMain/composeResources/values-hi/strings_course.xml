@@ -26,7 +26,7 @@
     <string name="course_level_unit">लेवल %1$s · यूनिट %2$d</string>
     <string name="course_unit_number">यूनिट %1$d</string>
     <string name="course_unit_step">यूनिट %1$d · %2$s</string>
-    <string name="course_unit_locked">पिछली यूनिट का रिहर्सल पूरा होने पर खुलेगी</string>
+    <string name="course_unit_locked">पिछली यूनिट पूरी होने पर खुलेगी</string>
     <string name="course_unit_finished">पूरी हुई</string>
     <string name="course_step_of">%2$d में से चरण %1$d</string>
     <string name="course_show_units">यूनिटें दिखाएँ</string>

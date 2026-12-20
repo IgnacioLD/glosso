@@ -17,14 +17,17 @@ class CoursePathTest {
     private fun doneOf(vararg keys: String): (String, String) -> Boolean = { u, s -> stepKey(u, s) in keys.toSet() }
 
     @Test
-    fun `units open in order, each once the one before is rehearsed`() {
+    fun `units open in order, each once every core step of the one before is done`() {
         val fresh = unitStates(units, doneOf())
         assertEquals(listOf(true, false, false), fresh.map { it.open })
         assertEquals(listOf(1, 2, 1), fresh.map { it.number })
 
         val rehearsed = unitStates(units, doneOf("a1-u01:episode", "a1-u01:rehearsal"))
-        assertEquals(listOf(true, true, false), rehearsed.map { it.open })
+        // The rehearsal alone does not open the next unit: the whole core does, extras or not.
+        assertEquals(listOf(true, false, false), rehearsed.map { it.open })
         assertEquals(2, rehearsed[0].done)
+        val whole = unitStates(units, doneOf(*CORE_STEPS.map { "a1-u01:$it" }.toTypedArray()))
+        assertEquals(listOf(true, true, false), whole.map { it.open })
     }
 
     @Test

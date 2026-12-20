@@ -26,7 +26,7 @@
     <string name="course_level_unit">Nivel %1$s · Unidad %2$d</string>
     <string name="course_unit_number">Unidad %1$d</string>
     <string name="course_unit_step">Unidad %1$d · %2$s</string>
-    <string name="course_unit_locked">Se abre al terminar el ensayo de la unidad anterior</string>
+    <string name="course_unit_locked">Se abre al terminar la unidad anterior</string>
     <string name="course_unit_finished">Terminada</string>
     <string name="course_step_of">Paso %1$d de %2$d</string>
     <string name="course_show_units">Ver las unidades</string>

@@ -143,7 +143,7 @@ class LevelTestTest {
     @Test
     fun `a jump test covers the units it skips, and passing opens the unit`() {
         val units = (1..8).map { UnitOutline("a1-u0$it", "A1", "") }
-        val done = { u: String, s: String -> u == "a1-u01" && s == "rehearsal" }
+        val done = { u: String, _: String -> u == "a1-u01" }
         val states = unitStates(units, done)
         // u01 is passed and u02 is open: a jump to u06 skips u02 to u05; an open unit needs no jump.
         assertEquals(listOf("a1-u02", "a1-u03", "a1-u04", "a1-u05"), unitsToJump(states, "a1-u06", done).map { it.id })
