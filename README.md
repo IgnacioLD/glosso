@@ -1,7 +1,7 @@
 # Glosso
 
-**Free, open-source English pronunciation app with phoneme-level feedback.** Glosso listens to
-you speak and tells you exactly which sounds you pronounce wrong. No ads, no subscription, no account.
+**A free, open-source English course where you speak from day one, with phoneme-level
+pronunciation feedback.** No ads, no subscription, no account.
 
 [![License: AGPL v3+](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue.svg)](LICENSE)
 ![Platforms: Android and web](https://img.shields.io/badge/platforms-Android%20%7C%20web-brightgreen.svg)
@@ -18,11 +18,17 @@ you speak and tells you exactly which sounds you pronounce wrong. No ads, no sub
   <img src="docs/screenshots/today.webp" width="240" alt="The Today screen: today's lesson, the day streak and the sounds to work on">
 </p>
 
-Glosso is a language course that measures your pronunciation for real. It listens to each take,
-recognizes the sounds you actually made, compares them with the expected ones and tells you
-exactly which sound to fix. On Android (Google Play or F-Droid), and in the browser as an installable web app (iPhone, desktop).
-Courses: English (British and American, A1 to B2), Russian (A1 to B2) and Spanish (A1); Russian
-and Spanish are still experimental.
+Glosso is a full English course, A1 to C1: 72 units that follow a year in Bristol. Each unit is
+an episode you listen to, understand, practice and then say out loud, with explanations in
+English, Spanish, French, German, Russian, Hindi or Arabic. A short level test places you, or you
+start from zero. A spoken conversation with a tutor at the end of each unit is coming soon; it is
+not in the app yet.
+
+Pronunciation is measured for real: Glosso listens to each take, recognizes the sounds you
+actually made, compares them with the expected ones and tells you exactly which sound to fix.
+On Android (Google Play or F-Droid), and in the browser as an installable web app (iPhone, desktop).
+Glosso's themed lessons stay in the Library: English (British and American, A1 to B2), Russian
+(A1 to B2) and Spanish (A1); Russian and Spanish are still experimental.
 
 The same phonetic engine runs on the phone (offline, ONNX Runtime) and on the server, so a
 take gets the same score in both places. Offline scoring covers English; Russian and Spanish
