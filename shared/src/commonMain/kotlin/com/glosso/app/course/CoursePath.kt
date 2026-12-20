@@ -3,32 +3,49 @@ package com.glosso.app.course
 /** A unit's steps, in teaching order (Glossaria's PEDAGOGIA.md). */
 val COURSE_STEPS = listOf("episode", "discover", "explanation", "practice", "sound", "rehearsal", "task", "fluency")
 
-/** Where a unit stands for this learner: [number] within its level, [done] of [total] steps, the first step left. */
-data class UnitState(val unit: UnitOutline, val number: Int, val done: Int, val total: Int, val open: Boolean, val next: String?) {
+/**
+ * Where a unit stands for this learner: [number] within its level, [done] of [total] steps, the first step left.
+ * [skipped] is a unit below the level the learner was placed at: open, but not proposed.
+ */
+data class UnitState(
+    val unit: UnitOutline,
+    val number: Int,
+    val done: Int,
+    val total: Int,
+    val open: Boolean,
+    val next: String?,
+    val skipped: Boolean = false,
+) {
     val finished: Boolean get() = done >= total
 }
 
 /** A unit is passed by its rehearsal: the step where the learner says the unit's language out loud. */
 fun unitPassed(unit: String, done: (unit: String, step: String) -> Boolean): Boolean = done(unit, "rehearsal")
 
-/** Units open in order: the first always, each next one once the one before is passed. */
-fun unitStates(units: List<UnitOutline>, done: (unit: String, step: String) -> Boolean): List<UnitState> {
+/**
+ * Units open in order: the first always, each next one once the one before is passed.
+ * Every unit below [start], the level the learner was placed at, counts as passed for that.
+ */
+fun unitStates(units: List<UnitOutline>, done: (unit: String, step: String) -> Boolean, start: String? = null): List<UnitState> {
+    val startIndex = COURSE_LEVELS.indexOf(start).coerceAtLeast(0)
     var previousPassed = true
     val numbers = HashMap<String, Int>()
     return units.map { unit ->
         val number = (numbers[unit.level] ?: 0) + 1
         numbers[unit.level] = number
+        val below = COURSE_LEVELS.indexOf(unit.level) in 0 until startIndex
         UnitState(
-            unit, number, COURSE_STEPS.count { done(unit.id, it) }, COURSE_STEPS.size, open = previousPassed,
+            unit, number, COURSE_STEPS.count { done(unit.id, it) }, COURSE_STEPS.size, open = previousPassed || below,
             next = COURSE_STEPS.firstOrNull { !done(unit.id, it) },
+            skipped = below,
         )
-            .also { previousPassed = unitPassed(unit.id, done) }
+            .also { previousPassed = below || unitPassed(unit.id, done) }
     }
 }
 
-/** What Today proposes: the first open unit with a step left, and that step. Null when the course is done. */
+/** What Today proposes: the first open unit with a step left, and that step; units placed past are left out. Null when the course is done. */
 fun nextStep(states: List<UnitState>): Pair<UnitState, String>? =
-    states.firstNotNullOfOrNull { s -> s.next?.takeIf { s.open }?.let { s to it } }
+    states.firstNotNullOfOrNull { s -> s.next?.takeIf { s.open && !s.skipped }?.let { s to it } }
 
 /** The asset path of a unit's file inside its language folder: "a1-u01" of A1 is "A1/u01.json". */
 fun unitFile(unit: UnitOutline): String = "${unit.level}/${unit.id.substringAfterLast('-')}.json"

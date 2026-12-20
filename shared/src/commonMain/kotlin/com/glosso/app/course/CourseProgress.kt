@@ -16,6 +16,10 @@ object CourseProgress {
     /** The store's file and key: keep them, or existing installs lose their progress. */
     const val FILE = "glosso_course"
     const val KEY = "done_steps"
+    /** The level the learner starts the course at; absent until they are placed. */
+    const val START = "start_level"
+    /** True while the "Glosso is now a course" card waits on Today for a learner from before the course. */
+    const val NEWS = "course_news"
 
     private var prefs: KeyValueStore? = null
 
@@ -24,11 +28,44 @@ object CourseProgress {
     /** "<unit id>:<step>" for every step done. */
     val done: StateFlow<Set<String>> = _done.asStateFlow()
 
+    private val _start = MutableStateFlow<String?>(null)
+
+    /** The level the learner was placed at (A1 to C1), or null before any placement. */
+    val start: StateFlow<String?> = _start.asStateFlow()
+
+    private val _news = MutableStateFlow(false)
+    val news: StateFlow<Boolean> = _news.asStateFlow()
+
     fun init(context: PlatformContext) {
         if (prefs != null) return
         val store = keyValueStore(context, FILE)
         prefs = store
         _done.value = decodeSteps(store.getString(KEY))
+        _start.value = store.getString(START)
+        _news.value = store.getBoolean(NEWS, false)
+    }
+
+    /** Starts the course at [level]: from the level test, "from zero", or a retake. */
+    fun place(level: String) {
+        _start.value = level
+        prefs?.edit { putString(START, level) }
+    }
+
+    /**
+     * A learner who finished onboarding before the course existed has no start level:
+     * place them once at the level of their old lessons and leave the news card for
+     * Today. Their lesson progress is only read. A new learner is placed by onboarding.
+     */
+    fun placeExistingLearner(onboarded: Boolean, lessonLevel: () -> String?) {
+        if (!onboarded || _start.value != null) return
+        place(levelFromLessons(lessonLevel()))
+        _news.value = true
+        prefs?.edit { putBoolean(NEWS, true) }
+    }
+
+    fun dismissNews() {
+        _news.value = false
+        prefs?.edit { putBoolean(NEWS, false) }
     }
 
     fun isDone(unit: String, step: String): Boolean = stepKey(unit, step) in _done.value
