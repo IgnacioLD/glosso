@@ -1,6 +1,11 @@
 package com.glosso.app
 
+import com.glosso.app.course.COURSE_LEVELS
+import com.glosso.app.course.CourseProgress
+import com.glosso.app.course.LevelTestScreen
+import com.glosso.app.course.courseViewModel
 import com.glosso.app.download.DownloadIds
+import com.glosso.app.platform.PlatformBackHandler
 import com.glosso.app.download.LocalDownloader
 import com.glosso.app.platform.APP_LOCALE_TAGS
 import com.glosso.app.platform.currentPlatformContext
@@ -122,6 +127,40 @@ fun OnboardingScreen(onFinish: () -> Unit) {
     val canStart = page >= LAST_PAGE
     val seedDone = seed.finished || seed.error != null
 
+    // English is a course: after the pages, the learner picks where it starts, from
+    // zero or by the level test. Skipping the whole welcome starts it from zero.
+    val course = targetLanguage == "en"
+    val courseVm = courseViewModel()
+    var placing by rememberSaveable { mutableStateOf(Placing.NO) }
+    var seedSkipped by rememberSaveable { mutableStateOf(false) }
+    val afterSeed: (skipped: Boolean) -> Unit = { skipped ->
+        if (course) {
+            seedSkipped = skipped
+            placing = Placing.CHOICE
+        } else {
+            finish(skipped)
+        }
+    }
+    val placed: (String) -> Unit = { level ->
+        CourseProgress.place(level)
+        finish(seedSkipped)
+    }
+    when (placing) {
+        Placing.TEST -> {
+            LevelTestScreen(courseVm, onBack = { placing = Placing.CHOICE }, onPlaced = placed)
+            return
+        }
+        Placing.CHOICE -> {
+            PlacementPage(
+                onTest = { placing = Placing.TEST },
+                onZero = { placed(COURSE_LEVELS.first()) },
+                onBack = { placing = Placing.NO },
+            )
+            return
+        }
+        Placing.NO -> Unit
+    }
+
     // A Scaffold keeps the recorder anchored in the bottom bar: it is measured
     // independently of the (scrollable) page body, so on a short screen or with a
     // large font scale the body shrinks instead of pushing the mic off the
@@ -172,8 +211,8 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                             )
 
                             seedDone -> PrimaryButton(
-                                text = stringResource(Res.string.onboarding_start),
-                                onClick = { finish(false) },
+                                text = stringResource(if (course) Res.string.onboarding_continue else Res.string.onboarding_start),
+                                onClick = { afterSeed(false) },
                             )
 
                             else -> Text(
@@ -186,7 +225,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                             Spacer(Modifier.height(Space.x4))
                             QuietTextButton(
                                 text = stringResource(Res.string.onboarding_seed_skip),
-                                onClick = { finish(true) },
+                                onClick = { afterSeed(true) },
                             )
                         }
                     }
@@ -229,6 +268,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                     )
 
                     1 -> HowPage(
+                        course = course,
                         scorer = scorer,
                         modelItem = downloads.item(DownloadIds.MODEL),
                         online = online,
@@ -245,7 +285,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                         loading = loading,
                         onPlay = { vm.play(false) },
                         onNext = { vm.next() },
-                        onSkip = { finish(true) },
+                        onSkip = { afterSeed(true) },
                         onRetry = { vm.load() },
                         onDebugTake = { vm.debugInjectTake() },
                     )
@@ -257,6 +297,62 @@ fun OnboardingScreen(onFinish: () -> Unit) {
 
 private const val PAGE_COUNT = 3
 private const val LAST_PAGE = PAGE_COUNT - 1
+
+/** Where the English learner is in choosing the course's start: not yet, the choice, or the level test. */
+private enum class Placing { NO, CHOICE, TEST }
+
+/** Starting from zero, or the short level test first. */
+@Composable
+private fun PlacementPage(onTest: () -> Unit, onZero: () -> Unit, onBack: () -> Unit) {
+    PlatformBackHandler(onBack = onBack)
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .statusBarsPadding()
+            .navigationBarsPadding(),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = Sizes.touch)
+                .padding(start = Space.gutter, end = Space.x12, top = Space.x16),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            GlossoWordmark(Modifier.weight(1f))
+        }
+        Column(
+            Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = Space.gutter)
+                .padding(top = Space.x24),
+        ) {
+            SpeakingBars(Modifier.fillMaxWidth().height(56.dp))
+            Spacer(Modifier.height(Space.x16))
+            Text(
+                text = stringResource(Res.string.onboarding_place_title),
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Spacer(Modifier.height(Space.x8))
+            Text(
+                text = stringResource(Res.string.onboarding_place_body),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = Space.gutter).padding(top = Space.x12, bottom = Space.x16),
+            verticalArrangement = Arrangement.spacedBy(Space.x8),
+        ) {
+            PrimaryButton(text = stringResource(Res.string.course_test_take), onClick = onTest)
+            SecondaryButton(onClick = onZero, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(Res.string.onboarding_place_zero), style = MaterialTheme.typography.labelLarge)
+            }
+        }
+    }
+}
 
 @Composable
 private fun PromisePage(
@@ -280,14 +376,15 @@ private fun PromisePage(
         // must still leave both of them above the fold.
         SpeakingBars(Modifier.fillMaxWidth().height(56.dp))
         Spacer(Modifier.height(Space.x16))
+        val course = targetLanguage == "en"
         Text(
-            text = stringResource(Res.string.onboarding_title),
+            text = stringResource(if (course) Res.string.onboarding_course_title else Res.string.onboarding_title),
             style = MaterialTheme.typography.displayMedium,
             color = MaterialTheme.colorScheme.onSurface,
         )
         Spacer(Modifier.height(Space.x16))
         Text(
-            text = stringResource(Res.string.onboarding_body),
+            text = stringResource(if (course) Res.string.onboarding_course_body else Res.string.onboarding_body),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -412,6 +509,7 @@ private fun AccentChoice(targetLanguage: String) {
 
 @Composable
 private fun HowPage(
+    course: Boolean,
     scorer: OnDeviceScorerState,
     modelItem: DownloadItemState?,
     online: Boolean,
@@ -434,25 +532,25 @@ private fun HowPage(
         )
         Spacer(Modifier.height(Space.x8))
         Text(
-            text = stringResource(Res.string.onboarding_how_body),
+            text = stringResource(if (course) Res.string.onboarding_course_how_body else Res.string.onboarding_how_body),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(Space.x32))
         HowStep(
             icon = Icons.AutoMirrored.Outlined.MenuBook,
-            title = stringResource(Res.string.onboarding_how_read_title),
-            detail = stringResource(Res.string.onboarding_how_read_detail),
+            title = stringResource(if (course) Res.string.onboarding_course_how_listen_title else Res.string.onboarding_how_read_title),
+            detail = stringResource(if (course) Res.string.onboarding_course_how_listen_detail else Res.string.onboarding_how_read_detail),
         )
         HowStep(
             icon = Icons.Outlined.Quiz,
-            title = stringResource(Res.string.onboarding_how_practice_title),
-            detail = stringResource(Res.string.onboarding_how_practice_detail),
+            title = stringResource(if (course) Res.string.onboarding_course_how_practice_title else Res.string.onboarding_how_practice_title),
+            detail = stringResource(if (course) Res.string.onboarding_course_how_practice_detail else Res.string.onboarding_how_practice_detail),
         )
         HowStep(
             icon = Icons.Outlined.GraphicEq,
-            title = stringResource(Res.string.onboarding_how_speak_title),
-            detail = stringResource(Res.string.onboarding_how_speak_detail),
+            title = stringResource(if (course) Res.string.onboarding_course_how_speak_title else Res.string.onboarding_how_speak_title),
+            detail = stringResource(if (course) Res.string.onboarding_course_how_speak_detail else Res.string.onboarding_how_speak_detail),
         )
         if (LocalAppServices.current.onDevice.supported) {
             Spacer(Modifier.height(Space.x24))

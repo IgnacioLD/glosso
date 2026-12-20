@@ -22,7 +22,17 @@ import com.glosso.app.audio.SLOW_RATE
 import com.glosso.app.contentReloadSignal
 import com.glosso.app.networkOrServerError
 import com.glosso.app.platform.appFiles
+import com.glosso.app.OnboardingStore
+import com.glosso.app.PROGRESS_FILE
+import com.glosso.app.platform.keyValueStore
+import com.glosso.app.readProgressSnapshot
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.first
+import kotlin.random.Random
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -35,7 +45,11 @@ sealed interface CourseRoute {
     data class Unit(val id: String) : CourseRoute
     data class Step(val id: String, val step: String) : CourseRoute
     data class Reading(val id: String, val reading: String) : CourseRoute
+    data object LevelTest : CourseRoute
 }
+
+/** The level test while it runs: its units loading, or the test itself. */
+data class LevelTestState(val loading: Boolean = true, val error: String? = null, val test: LevelTest? = null)
 
 data class CourseState(
     val loading: Boolean = true,
@@ -82,10 +96,17 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
 
     val done: StateFlow<Set<String>> get() = CourseProgress.done
 
+    private val _levelTest = MutableStateFlow(LevelTestState())
+    val levelTest: StateFlow<LevelTestState> = _levelTest.asStateFlow()
+    private var levelTestJob: Job? = null
+
     private var unitJob: Job? = null
 
     init {
         CourseProgress.init(services.context)
+        CourseProgress.placeExistingLearner(OnboardingStore.done.value) {
+            existingLearnerLevel(readProgressSnapshot(keyValueStore(services.context, PROGRESS_FILE)))
+        }
         engine.onScored = { feedback ->
             ProgressStore.recordDrill(feedback.score, AchievementCatalog.takeSignals(profiles.current, profiles.history.value))
         }
@@ -138,8 +159,47 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
             is CourseRoute.Unit -> loadUnit(route.id)
             is CourseRoute.Step -> loadUnit(route.id)
             is CourseRoute.Reading -> loadUnit(route.id)
-            CourseRoute.Map -> Unit
+            CourseRoute.LevelTest, CourseRoute.Map -> Unit
         }
+    }
+
+    /**
+     * Starts a new level test: fetches the units that lend it their exercises
+     * ([levelTestUnits]) and builds the test over them. Waits for the course outline
+     * when it is still loading, as on the last onboarding page.
+     */
+    fun startLevelTest() {
+        levelTestJob?.cancel()
+        _levelTest.value = LevelTestState()
+        levelTestJob = viewModelScope.launch {
+            runCatching {
+                val ready = state.first { !it.loading || it.outline != null }
+                val outline = ready.outline ?: error(ready.error ?: "No course")
+                val sources = levelTestUnits(outline.units)
+                val units = coroutineScope {
+                    sources.map { u -> async { u to (ready.units[u.id] ?: repository.unit(ready.language, u)) } }.awaitAll()
+                }
+                _state.update { s -> s.copy(units = s.units + units.map { (u, unit) -> u.id to unit }) }
+                LevelTest(units.flatMap { (u, unit) -> testItems(u.level, unit) }, seed = Random.nextInt())
+            }
+                .onSuccess { test -> _levelTest.value = LevelTestState(loading = false, test = test) }
+                .onFailure { e ->
+                    if (e is CancellationException) throw e
+                    _levelTest.value = LevelTestState(loading = false, error = networkOrServerError(services.connectivity))
+                    UsageEvents.appError("content_failed", "level_test", e)
+                }
+        }
+    }
+
+    fun answerLevelTest(correct: Boolean) {
+        _levelTest.update { it.copy(test = it.test?.answered(correct)) }
+        stopAudio()
+    }
+
+    /** Plays the clip of a test item. */
+    fun playTestItem(item: TestItem) {
+        val unit = _state.value.units[item.unitId] ?: return
+        item.exercise.audio?.let { play(unit, "narrator", it) }
     }
 
     /** One level up: a step or reading to its unit, a unit to the map. */

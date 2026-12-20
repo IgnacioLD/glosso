@@ -26,6 +26,7 @@ import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -52,6 +53,7 @@ import com.glosso.app.LoadingState
 import com.glosso.app.PathNode
 import com.glosso.app.PathRow
 import com.glosso.app.PrimaryButton
+import com.glosso.app.QuietTextButton
 import com.glosso.app.ProgressLine
 import com.glosso.app.ProgressStore
 import com.glosso.app.SectionLabel
@@ -71,13 +73,22 @@ import org.jetbrains.compose.resources.stringResource
 fun CourseTab(vm: CourseViewModel) {
     val state by vm.state.collectAsState()
     val done by vm.done.collectAsState()
+    val start by CourseProgress.start.collectAsState()
     val outline = state.outline
     val route = state.route
+    if (route == CourseRoute.LevelTest) {
+        LevelTestScreen(vm, onBack = { vm.back() }, onPlaced = { level ->
+            CourseProgress.place(level)
+            CourseProgress.dismissNews()
+            vm.open(CourseRoute.Map)
+        })
+        return
+    }
     val unitId = when (route) {
         is CourseRoute.Unit -> route.id
         is CourseRoute.Step -> route.id
         is CourseRoute.Reading -> route.id
-        CourseRoute.Map -> null
+        CourseRoute.Map, CourseRoute.LevelTest -> null
     }
     val unitOutline = outline?.units?.firstOrNull { it.id == unitId }
     if (outline == null || unitOutline == null) {
@@ -85,7 +96,7 @@ fun CourseTab(vm: CourseViewModel) {
         return
     }
     val unit = state.units[unitOutline.id]
-    val states = unitStates(outline.units) { u, s -> stepKey(u, s) in done }
+    val states = unitStates(outline.units, { u, s -> stepKey(u, s) in done }, start)
     val unitState = states.first { it.unit.id == unitOutline.id }
     when {
         unit != null && route is CourseRoute.Step -> StepScreen(vm, outline, unitState, unit, route.step)
@@ -99,20 +110,58 @@ fun CourseTab(vm: CourseViewModel) {
 fun CourseTodayCard(vm: CourseViewModel, onOpen: (CourseRoute) -> Unit) {
     val state by vm.state.collectAsState()
     val done by vm.done.collectAsState()
+    val start by CourseProgress.start.collectAsState()
     val outline = state.outline
     when {
         outline == null && state.error != null -> ErrorState(onRetry = { vm.load() }, detail = state.error)
         outline == null -> LessonHeroSurface(kicker = stringResource(Res.string.course_today_kicker)) {
             LoadingState(label = stringResource(Res.string.course_loading))
         }
-        else -> CourseHero(outline, done, onOpen)
+        else -> CourseHero(outline, done, start, onOpen)
+    }
+}
+
+/**
+ * Shown once to a learner from before the course: Glosso is a course now, where it
+ * placed them, where their lessons went, and the level test to place themselves.
+ */
+@Composable
+fun CourseNewsCard(onTest: () -> Unit, modifier: Modifier = Modifier) {
+    val news by CourseProgress.news.collectAsState()
+    val start by CourseProgress.start.collectAsState()
+    if (!news) return
+    Surface(
+        color = MaterialTheme.colorScheme.primaryContainer,
+        shape = RoundedCornerShape(Radius.l),
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(Space.x20)) {
+            Text(
+                stringResource(Res.string.course_news_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+            Spacer(Modifier.height(Space.x8))
+            Text(
+                stringResource(Res.string.course_news_body, start ?: COURSE_LEVELS.first()),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+            Spacer(Modifier.height(Space.x16))
+            PrimaryButton(stringResource(Res.string.course_test_take), onClick = onTest)
+            QuietTextButton(
+                text = stringResource(Res.string.course_got_it),
+                onClick = { CourseProgress.dismissNews() },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 }
 
 @Composable
-private fun CourseHero(outline: CourseOutline, done: Set<String>, onOpen: (CourseRoute) -> Unit) {
+private fun CourseHero(outline: CourseOutline, done: Set<String>, start: String?, onOpen: (CourseRoute) -> Unit) {
     val isDone = { u: String, s: String -> stepKey(u, s) in done }
-    val states = unitStates(outline.units, isDone)
+    val states = unitStates(outline.units, isDone, start)
     val next = nextStep(states)
     LessonHeroSurface(
         kicker = stringResource(Res.string.course_today_kicker),
@@ -154,7 +203,7 @@ private fun CourseHero(outline: CourseOutline, done: Set<String>, onOpen: (Cours
 
 /** What each CEFR level lets the learner do, in one line. */
 @Composable
-private fun levelLine(level: String): String = when (level) {
+internal fun levelLine(level: String): String = when (level) {
     "A1" -> stringResource(Res.string.course_level_a1)
     "A2" -> stringResource(Res.string.course_level_a2)
     "B1" -> stringResource(Res.string.course_level_b1)
@@ -167,6 +216,7 @@ private fun levelLine(level: String): String = when (level) {
 @Composable
 private fun CourseMap(vm: CourseViewModel, state: CourseState, done: Set<String>) {
     val progress by ProgressStore.state.collectAsState()
+    val start by CourseProgress.start.collectAsState()
     val scroll = rememberScrollState()
     val collapse = rememberCollapse(scroll)
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
@@ -196,10 +246,16 @@ private fun CourseMap(vm: CourseViewModel, state: CourseState, done: Set<String>
                     .padding(bottom = Space.x40),
             ) {
                 val isDone = { u: String, s: String -> stepKey(u, s) in done }
-                val states = unitStates(outline.units, isDone)
+                val states = unitStates(outline.units, isDone, start)
                 val current = nextStep(states)?.first
                 Spacer(Modifier.height(Space.x20))
-                CourseHero(outline, done) { vm.open(it) }
+                CourseHero(outline, done, start) { vm.open(it) }
+                Spacer(Modifier.height(Space.x4))
+                QuietTextButton(
+                    text = stringResource(Res.string.course_test_take),
+                    onClick = { vm.open(CourseRoute.LevelTest) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
                 if (outline.story.title.isNotBlank()) {
                     Spacer(Modifier.height(Space.x32))
                     SectionLabel(outline.story.title)

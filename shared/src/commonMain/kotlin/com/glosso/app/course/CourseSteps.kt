@@ -212,7 +212,7 @@ private fun QuestionsStep(eyebrow: String, items: List<Question>, back: () -> Un
 }
 
 @Composable
-private fun kindLabel(type: String): String = stringResource(
+internal fun kindLabel(type: String): String = stringResource(
     when (type) {
         "interpret" -> Res.string.course_kind_interpret
         "discriminate" -> Res.string.course_kind_discriminate
@@ -228,7 +228,7 @@ private fun kindLabel(type: String): String = stringResource(
 )
 
 @Composable
-private fun defaultPrompt(type: String): String? = when (type) {
+internal fun defaultPrompt(type: String): String? = when (type) {
     "dictation" -> Res.string.course_prompt_dictation
     "order" -> Res.string.course_prompt_order
     "gap" -> Res.string.course_prompt_gap
@@ -408,7 +408,7 @@ private fun PracticeStep(vm: CourseViewModel, unit: CourseUnit, eyebrow: String,
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun OrderBoard(words: List<String>, built: List<Int>, enabled: Boolean, correct: Boolean?, onChange: (List<Int>) -> Unit) {
+internal fun OrderBoard(words: List<String>, built: List<Int>, enabled: Boolean, correct: Boolean?, onChange: (List<Int>) -> Unit) {
     val edge = when (correct) {
         true -> GlossoColors.success
         false -> GlossoColors.danger

@@ -1,0 +1,154 @@
+package com.glosso.app.course
+
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import com.glosso.app.ErrorState
+import com.glosso.app.LoadingState
+import com.glosso.app.PrimaryButton
+import com.glosso.app.QuietTextButton
+import com.glosso.app.designsystem.Radius
+import com.glosso.app.designsystem.Space
+import com.glosso.app.glossoTextFieldColors
+import com.glosso.app.resources.*
+import org.jetbrains.compose.resources.stringResource
+
+/**
+ * The level test ([LevelTest]): one item at a time and no verdict in between, so
+ * it stays short; "I don't know" counts as a wrong answer. It ends on the level it
+ * places the learner at, and [onPlaced] starts the course there.
+ */
+@Composable
+fun LevelTestScreen(vm: CourseViewModel, onBack: () -> Unit, onPlaced: (level: String) -> Unit) {
+    var started by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (!started) {
+            started = true
+            vm.startLevelTest()
+        }
+    }
+    val state by vm.levelTest.collectAsState()
+    val test = state.test
+    val eyebrow = stringResource(Res.string.course_test_eyebrow)
+    val item = test?.current
+    when {
+        state.error != null -> CourseScaffold(eyebrow, null, onBack, bottom = {}) {
+            ErrorState(onRetry = { vm.startLevelTest() }, detail = state.error)
+        }
+
+        test == null -> CourseScaffold(eyebrow, null, onBack, bottom = {}) {
+            LoadingState(Modifier.padding(vertical = Space.x32), label = stringResource(Res.string.course_loading))
+        }
+
+        item == null -> {
+            val level = test.result
+            CourseScaffold(eyebrow, 1f, onBack, bottom = {
+                CourseActions { PrimaryButton(stringResource(Res.string.course_test_start, level), onClick = { onPlaced(level) }) }
+            }) {
+                Text(
+                    stringResource(Res.string.course_test_result_title, level),
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(levelLine(level), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                Text(
+                    stringResource(Res.string.course_test_result_body, level),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
+        else -> key(test.answers.size) {
+            TestQuestion(vm, item, test.answers.size, eyebrow, onBack)
+        }
+    }
+}
+
+@Composable
+private fun TestQuestion(vm: CourseViewModel, item: TestItem, asked: Int, eyebrow: String, onBack: () -> Unit) {
+    val e = item.exercise
+    val kind = kindOf(e)
+    var typed by remember { mutableStateOf("") }
+    var built by remember { mutableStateOf(listOf<Int>()) }
+    LaunchedEffect(Unit) { if (e.audio != null) vm.playTestItem(item) }
+    val answer = when (kind) {
+        ExerciseKind.WRITTEN -> typed.takeIf { it.isNotBlank() }
+        ExerciseKind.ORDER -> built.takeIf { it.size == e.words.size }?.joinToString(" ") { e.words[it] }
+        else -> null
+    }
+    val submit = { answer?.let { vm.answerLevelTest(matches(it, e.answers)) } }
+    CourseScaffold(eyebrow, asked / LEVEL_TEST_QUESTIONS.toFloat(), onBack, bottom = {
+        CourseActions {
+            if (kind != ExerciseKind.CHOICE) {
+                PrimaryButton(stringResource(Res.string.course_next), onClick = { submit() }, enabled = answer != null)
+            }
+            QuietTextButton(
+                stringResource(Res.string.course_test_dont_know),
+                onClick = { vm.answerLevelTest(false) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }) {
+        Text(
+            stringResource(Res.string.course_test_progress, asked + 1, LEVEL_TEST_QUESTIONS),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        (e.prompt ?: defaultPrompt(e.type))?.let {
+            Text(it, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+        }
+        if (e.audio != null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                PlayButton(onClick = { vm.playTestItem(item) })
+                Text(
+                    stringResource(Res.string.course_listen_again),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        e.text?.let { Text(it, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface) }
+        when (kind) {
+            ExerciseKind.CHOICE -> Options(e.options, null, e.answer ?: 0) { vm.answerLevelTest(it == e.answer) }
+            ExerciseKind.WRITTEN -> OutlinedTextField(
+                value = typed,
+                onValueChange = { typed = it },
+                placeholder = { Text(stringResource(Res.string.course_type_english)) },
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.None,
+                    autoCorrectEnabled = false,
+                    keyboardType = KeyboardType.Ascii,
+                    imeAction = ImeAction.Done,
+                ),
+                keyboardActions = KeyboardActions(onDone = { submit() }),
+                shape = RoundedCornerShape(Radius.m),
+                colors = glossoTextFieldColors(),
+                textStyle = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            ExerciseKind.ORDER -> OrderBoard(e.words, built, enabled = true, correct = null) { built = it }
+            ExerciseKind.SPOKEN -> Unit
+        }
+    }
+}

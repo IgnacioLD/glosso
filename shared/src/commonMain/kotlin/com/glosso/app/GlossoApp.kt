@@ -2,6 +2,9 @@ package com.glosso.app
 
 import com.glosso.app.course.CourseRoute
 import com.glosso.app.course.CourseTab
+import com.glosso.app.course.COURSE_LEVELS
+import com.glosso.app.course.CourseNewsCard
+import com.glosso.app.course.CourseProgress
 import com.glosso.app.course.CourseTodayCard
 import com.glosso.app.course.courseViewModel
 import com.glosso.app.download.DownloadIds
@@ -455,7 +458,15 @@ fun GlossoApp() {
                                 error = lessonState.error,
                                 onRetry = { lessonVm.refresh() },
                                 courseCard = if (courseMode) {
-                                    { CourseTodayCard(courseVm, onOpen = openCourse) }
+                                    {
+                                        Column {
+                                            CourseNewsCard(
+                                                onTest = { openCourse(CourseRoute.LevelTest) },
+                                                modifier = Modifier.padding(bottom = Space.x24),
+                                            )
+                                            CourseTodayCard(courseVm, onOpen = openCourse)
+                                        }
+                                    }
                                 } else {
                                     null
                                 },
@@ -533,7 +544,11 @@ fun GlossoApp() {
             contentAlignment = Alignment.TopCenter,
         ) {
             Box(Modifier.widthIn(max = Sizes.contentMaxWidth)) {
-                OnboardingScreen(onFinish = { OnboardingStore.complete() })
+                OnboardingScreen(onFinish = {
+                    // A learner who skipped the level test starts from the beginning.
+                    if (CourseProgress.start.value == null) CourseProgress.place(COURSE_LEVELS.first())
+                    OnboardingStore.complete()
+                })
             }
         }
     }
