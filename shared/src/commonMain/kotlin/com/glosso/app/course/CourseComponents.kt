@@ -33,6 +33,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
@@ -77,10 +78,13 @@ internal fun CourseScaffold(
     progress: Float?,
     onBack: () -> Unit,
     bottom: @Composable () -> Unit,
+    /** Set by a screen that grows downwards (a dialogue line by line): each change, and the growth it brings, is scrolled into view. */
+    follow: Any? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     PlatformBackHandler(onBack = onBack)
     val scroll = rememberScrollState()
+    LaunchedEffect(follow, scroll.maxValue) { if (follow != null) scroll.animateScrollTo(scroll.maxValue) }
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding().imePadding()) {
         Row(
             Modifier.fillMaxWidth().padding(start = Space.x8, end = Space.gutter, top = Space.x4, bottom = Space.x4),

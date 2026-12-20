@@ -589,7 +589,7 @@ private fun RehearsalStep(vm: CourseViewModel, unit: CourseUnit, names: Map<Stri
                 onClick = { if (last) finish() else { index++; revealed = false } },
             )
         }
-    }) {
+    }, follow = index) {
         Note(unit.rehearsal.intro)
         lines.take(index + 1).forEachIndexed { i, l ->
             if (l.speaker == "you") {
