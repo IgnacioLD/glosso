@@ -10,4 +10,5 @@
     <string name="course_jump_open">यूनिट पर जाएँ</string>
     <string name="course_jump_retry">फिर से कोशिश करें</string>
     <string name="course_jump_back">यूनिट पर वापस</string>
+    <string name="course_jump_level">छोटा टेस्ट देकर %1$s से शुरू करें</string>
 </resources>

@@ -27,7 +27,7 @@
     <string name="course_level_unit">Level %1$s · Unit %2$d</string>
     <string name="course_unit_number">Unit %1$d</string>
     <string name="course_unit_step">Unit %1$d · %2$s</string>
-    <string name="course_unit_locked">Opens when you finish the unit before</string>
+    <string name="course_unit_locked">Finish the unit before, or tap to skip ahead with a short test</string>
     <string name="course_unit_finished">Finished</string>
     <string name="course_step_of">Step %1$d of %2$d</string>
     <string name="course_show_units">Show units</string>

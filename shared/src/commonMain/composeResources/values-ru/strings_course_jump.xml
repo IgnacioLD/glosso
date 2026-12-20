@@ -10,4 +10,5 @@
     <string name="course_jump_open">Перейти к разделу</string>
     <string name="course_jump_retry">Попробовать ещё раз</string>
     <string name="course_jump_back">Назад к разделу</string>
+    <string name="course_jump_level">Начать с %1$s после короткого теста</string>
 </resources>

@@ -26,7 +26,7 @@
     <string name="course_level_unit">Уровень %1$s · Раздел %2$d</string>
     <string name="course_unit_number">Раздел %1$d</string>
     <string name="course_unit_step">Раздел %1$d · %2$s</string>
-    <string name="course_unit_locked">Откроется, когда вы закончите предыдущий раздел</string>
+    <string name="course_unit_locked">Закончите предыдущий или нажмите, чтобы перейти сюда после короткого теста</string>
     <string name="course_unit_finished">Пройден</string>
     <string name="course_step_of">Шаг %1$d из %2$d</string>
     <string name="course_show_units">Показать разделы</string>

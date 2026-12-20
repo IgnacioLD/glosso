@@ -10,4 +10,5 @@
     <string name="course_jump_open">Ir a la unidad</string>
     <string name="course_jump_retry">Intentarlo otra vez</string>
     <string name="course_jump_back">Volver a la unidad</string>
+    <string name="course_jump_level">Empezar en %1$s con una prueba corta</string>
 </resources>

@@ -249,7 +249,10 @@ private fun CourseMap(vm: CourseViewModel, state: CourseState, done: Set<String>
                     )
                 }
                 (if (showEarlier) earlier + ahead else ahead).forEach { (level, levelStates) ->
-                    LevelSection(level, levelStates, done, startOpen = level == here?.unit?.level, current = current) {
+                    LevelSection(
+                        level, levelStates, done, startOpen = level == here?.unit?.level, current = current,
+                        jump = { vm.open(CourseRoute.JumpTest(it.unit.id)) },
+                    ) {
                         vm.open(CourseRoute.Unit(it.unit.id))
                     }
                 }
@@ -266,6 +269,7 @@ private fun LevelSection(
     done: Set<String>,
     startOpen: Boolean,
     current: UnitState?,
+    jump: (UnitState) -> Unit,
     open: (UnitState) -> Unit,
 ) {
     var expanded by rememberSaveable(level) { mutableStateOf(startOpen) }
@@ -317,6 +321,14 @@ private fun LevelSection(
                 modifier = Modifier.rotate(turn),
             )
         }
+        // A level not reached yet says how to get in without doing everything before it.
+        states.firstOrNull()?.takeIf { !it.open }?.let { first ->
+            QuietTextButton(
+                text = stringResource(Res.string.course_jump_level, level),
+                onClick = { jump(first) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
         AnimatedVisibility(expanded) {
             Column(Modifier.padding(top = Space.x8)) {
                 states.forEachIndexed { i, state ->
@@ -348,7 +360,7 @@ private fun UnitRow(state: UnitState, waiting: Boolean, onClick: () -> Unit) {
             .fillMaxWidth()
             .heightIn(min = Sizes.touch)
             .clip(RoundedCornerShape(Radius.m))
-            .then(if (state.open) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(vertical = Space.x12, horizontal = Space.x4),
         verticalAlignment = Alignment.CenterVertically,
     ) {
