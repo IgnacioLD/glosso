@@ -132,8 +132,13 @@ data class Ladder(val queue: List<Exercise>, val index: Int = 0) {
     }
 }
 
+/** A keyboard without accents is not a mistake: "cafe" is "café". */
+private val UNACCENTED: Map<Char, Char> =
+    "áàâäãåÁÀÂÄÃÅ".associateWith { 'a' } + "éèêëÉÈÊË".associateWith { 'e' } + "íìîïÍÌÎÏ".associateWith { 'i' } +
+        "óòôöõÓÒÔÖÕ".associateWith { 'o' } + "úùûüÚÙÛÜ".associateWith { 'u' } + "ñÑ".associateWith { 'n' } + "çÇ".associateWith { 'c' }
+
 /**
- * Whether a typed answer is one of the accepted ones. Case, spacing, curly apostrophes and
+ * Whether a typed answer is one of the accepted ones. Case, spacing, accents, curly apostrophes and
  * punctuation do not count; apostrophes do, they are spelling ("I'm", "don't").
  */
 fun matches(typed: String, accepted: List<String>): Boolean {
@@ -143,6 +148,7 @@ fun matches(typed: String, accepted: List<String>): Boolean {
 
 fun normalizeAnswer(text: String): String = text
     .replace('’', '\'').replace('‘', '\'')
+    .map { UNACCENTED[it] ?: it }.joinToString("")
     .replace(Regex("[.,;:!?¿¡\"“”]"), " ")
     .lowercase()
     .replace(Regex("\\s+"), " ")

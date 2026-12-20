@@ -259,7 +259,7 @@ private fun TestQuestion(
                 shape = RoundedCornerShape(Radius.m),
                 colors = glossoTextFieldColors(),
                 textStyle = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().onEnter { submit() },
             )
             ExerciseKind.ORDER -> OrderBoard(e.words, e.answers, built, enabled = true, correct = null) { built = it }
             ExerciseKind.SPOKEN -> Unit

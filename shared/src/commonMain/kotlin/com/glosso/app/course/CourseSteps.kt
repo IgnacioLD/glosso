@@ -396,7 +396,7 @@ private fun PracticeStep(vm: CourseViewModel, unit: CourseUnit, eyebrow: String,
                 shape = RoundedCornerShape(Radius.m),
                 colors = glossoTextFieldColors(),
                 textStyle = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().onEnter { if (typed.isNotBlank() && checked == null) check() },
             )
             ExerciseKind.ORDER -> OrderBoard(e.words, e.answers, built, enabled = checked == null, correct = checked) { built = it }
             ExerciseKind.SPOKEN -> if (shadowing) {

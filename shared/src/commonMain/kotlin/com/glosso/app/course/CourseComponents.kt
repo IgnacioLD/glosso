@@ -35,6 +35,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
@@ -109,6 +114,13 @@ internal fun CourseScaffold(
         )
         bottom()
     }
+}
+
+/** Enter on a hardware keyboard sends the answer, as Done does on the on-screen one, instead of breaking the line. */
+internal fun Modifier.onEnter(action: () -> Unit): Modifier = onPreviewKeyEvent { event ->
+    if (event.key != Key.Enter && event.key != Key.NumPadEnter) return@onPreviewKeyEvent false
+    if (event.type == KeyEventType.KeyUp) action()
+    true
 }
 
 /** The pinned footer with the screen's one action, or two side by side. */

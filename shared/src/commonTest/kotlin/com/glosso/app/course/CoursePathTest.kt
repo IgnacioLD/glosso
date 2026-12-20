@@ -90,6 +90,7 @@ class CoursePathTest {
     fun `typed answers ignore case, spacing and punctuation but keep apostrophes`() {
         assertTrue(matches("hi i'm tom  nice to meet you", listOf("Hi, I'm Tom. Nice to meet you.")))
         assertTrue(matches("I’m a cook", listOf("I'm a cook.")))
+        assertTrue(matches("nina works in a cafe", listOf("Nina works in a café.")))
         assertFalse(matches("Im a cook", listOf("I'm a cook.")))
         assertFalse(matches("  ", listOf("")))
     }
