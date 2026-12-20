@@ -382,7 +382,11 @@ private fun PracticeStep(vm: CourseViewModel, unit: CourseUnit, eyebrow: String,
             ExerciseKind.CHOICE -> Options(e.options, picked, e.answer ?: 0) { picked = it; grade(it == e.answer) }
             ExerciseKind.WRITTEN -> OutlinedTextField(
                 value = typed,
-                onValueChange = { typed = it },
+                // Some keyboards give a field of several lines a line break for Enter, never "Done": take it as the answer.
+                onValueChange = {
+                    typed = it.replace("\n", "")
+                    if ('\n' in it && typed.isNotBlank() && checked == null) check()
+                },
                 readOnly = checked != null,
                 isError = checked == false,
                 placeholder = { Text(stringResource(Res.string.course_type_english)) },

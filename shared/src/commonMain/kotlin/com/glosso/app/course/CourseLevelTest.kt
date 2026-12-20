@@ -206,12 +206,14 @@ private fun TestQuestion(
     var typed by remember { mutableStateOf("") }
     var built by remember { mutableStateOf(listOf<Int>()) }
     LaunchedEffect(Unit) { if (e.audio != null) play() }
-    val answer = when (kind) {
+    // Read when called, not when composed: the keyboard's Enter submits in the same event that types it.
+    fun answerNow(): String? = when (kind) {
         ExerciseKind.WRITTEN -> typed.takeIf { it.isNotBlank() }
         ExerciseKind.ORDER -> built.takeIf { it.size == e.words.size }?.joinToString(" ") { e.words[it] }
         else -> null
     }
-    val submit = { answer?.let { onAnswer(matchesLoosely(it, e.answers)) } }
+    val answer = answerNow()
+    val submit = { answerNow()?.let { onAnswer(matchesLoosely(it, e.answers)) } }
     CourseScaffold(eyebrow, asked / total.toFloat(), onBack, bottom = {
         CourseActions {
             if (kind != ExerciseKind.CHOICE) {
@@ -247,7 +249,11 @@ private fun TestQuestion(
             ExerciseKind.CHOICE -> Options(e.options, null, e.answer ?: 0) { onAnswer(it == e.answer) }
             ExerciseKind.WRITTEN -> OutlinedTextField(
                 value = typed,
-                onValueChange = { typed = it },
+                // Some keyboards give a field of several lines a line break for Enter, never "Done": take it as the answer.
+                onValueChange = {
+                    typed = it.replace("\n", "")
+                    if ('\n' in it) submit()
+                },
                 placeholder = { Text(stringResource(Res.string.course_type_english)) },
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.None,
