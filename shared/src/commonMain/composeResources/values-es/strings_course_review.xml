@@ -27,7 +27,7 @@
     <string name="vocab_search">Buscar una palabra</string>
     <string name="vocab_no_match">Ninguna palabra coincide.</string>
     <string name="vocab_empty">Aquí se juntan las palabras de cada unidad que terminas, y vuelven en tus repasos.</string>
-    <string name="vocab_no_meanings">Las palabras de este curso aún no tienen significado en tu idioma, así que no se juntan aquí.</string>
+    <string name="vocab_no_meanings">Las palabras de este curso aún no tienen significado en tu idioma, así que no se repasan.</string>
     <string name="vocab_state_new">Nuevas</string>
     <string name="vocab_state_learning">En repaso</string>
     <string name="vocab_state_known">Aprendidas</string>

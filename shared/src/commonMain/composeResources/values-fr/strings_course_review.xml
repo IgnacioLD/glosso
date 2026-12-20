@@ -28,7 +28,7 @@
     <string name="vocab_search">Chercher un mot</string>
     <string name="vocab_no_match">Aucun mot ne correspond.</string>
     <string name="vocab_empty">Les mots de chaque unité que tu termines se rassemblent ici et reviennent dans tes révisions.</string>
-    <string name="vocab_no_meanings">Les mots de ce cours n’ont pas encore de traduction dans ta langue, ils ne sont donc pas rassemblés ici.</string>
+    <string name="vocab_no_meanings">Les mots de ce cours n’ont pas encore de traduction dans ta langue, ils ne sont donc pas révisés.</string>
     <string name="vocab_state_new">Nouveaux</string>
     <string name="vocab_state_learning">En révision</string>
     <string name="vocab_state_known">Acquis</string>

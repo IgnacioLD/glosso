@@ -27,7 +27,7 @@
     <string name="vocab_search">Wort suchen</string>
     <string name="vocab_no_match">Kein Wort passt.</string>
     <string name="vocab_empty">Hier sammeln sich die Wörter jeder Einheit, die du abschließt, und kommen in deinen Wiederholungen wieder.</string>
-    <string name="vocab_no_meanings">Die Wörter dieses Kurses haben noch keine Übersetzung in deiner Sprache und werden deshalb hier nicht gesammelt.</string>
+    <string name="vocab_no_meanings">Die Wörter dieses Kurses haben noch keine Übersetzung in deiner Sprache und werden deshalb nicht wiederholt.</string>
     <string name="vocab_state_new">Neu</string>
     <string name="vocab_state_learning">In Wiederholung</string>
     <string name="vocab_state_known">Gelernt</string>

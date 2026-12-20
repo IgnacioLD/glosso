@@ -27,7 +27,7 @@
     <string name="vocab_search">शब्द खोजें</string>
     <string name="vocab_no_match">कोई शब्द नहीं मिला।</string>
     <string name="vocab_empty">आप जो यूनिट पूरी करते हैं, उसके शब्द यहाँ जमा होते हैं और आपके दोहराव में लौटते हैं।</string>
-    <string name="vocab_no_meanings">इस कोर्स के शब्दों का मतलब अभी आपकी भाषा में नहीं है, इसलिए वे यहाँ जमा नहीं होते।</string>
+    <string name="vocab_no_meanings">इस कोर्स के शब्दों का मतलब अभी आपकी भाषा में नहीं है, इसलिए उन्हें दोहराया नहीं जाता।</string>
     <string name="vocab_state_new">नए</string>
     <string name="vocab_state_learning">सीख रहे हैं</string>
     <string name="vocab_state_known">सीखे हुए</string>

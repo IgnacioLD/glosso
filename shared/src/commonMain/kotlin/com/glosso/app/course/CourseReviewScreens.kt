@@ -429,7 +429,8 @@ internal fun VocabularyScreen(vm: CourseViewModel, onBack: () -> Unit) {
                         }
                         Spacer(Modifier.height(Space.x8))
                         Text(
-                            stringResource(Res.string.vocab_states_help),
+                            // Words kept from a course in another language stay listed, and say why they no longer come back.
+                            stringResource(if (outline?.asksWords == false) Res.string.vocab_no_meanings else Res.string.vocab_states_help),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

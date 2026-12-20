@@ -29,7 +29,7 @@
     <string name="vocab_search">Найти слово</string>
     <string name="vocab_no_match">Ничего не найдено.</string>
     <string name="vocab_empty">Здесь собираются слова каждого раздела, который вы прошли, и они возвращаются в повторениях.</string>
-    <string name="vocab_no_meanings">У слов этого курса пока нет перевода на ваш язык, поэтому они здесь не собираются.</string>
+    <string name="vocab_no_meanings">У слов этого курса пока нет перевода на ваш язык, поэтому они не повторяются.</string>
     <string name="vocab_state_new">Новые</string>
     <string name="vocab_state_learning">Повторяются</string>
     <string name="vocab_state_known">Выученные</string>

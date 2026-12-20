@@ -27,7 +27,7 @@
     <string name="vocab_search">Search a word</string>
     <string name="vocab_no_match">No word matches.</string>
     <string name="vocab_empty">The words of each unit you finish gather here, and come back in your reviews.</string>
-    <string name="vocab_no_meanings">The words of this course have no meaning in your language yet, so they are not gathered here.</string>
+    <string name="vocab_no_meanings">The words of this course have no meaning in your language yet, so they are not reviewed.</string>
     <string name="vocab_state_new">New</string>
     <string name="vocab_state_learning">Learning</string>
     <string name="vocab_state_known">Known</string>

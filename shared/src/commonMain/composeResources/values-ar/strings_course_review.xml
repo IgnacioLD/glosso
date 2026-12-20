@@ -31,7 +31,7 @@
     <string name="vocab_search">ابحث عن كلمة</string>
     <string name="vocab_no_match">لا توجد كلمة مطابقة.</string>
     <string name="vocab_empty">تتجمّع هنا كلمات كل وحدة تنهيها، وتعود في مراجعاتك.</string>
-    <string name="vocab_no_meanings">كلمات هذه الدورة ليس لها معنى بلغتك بعد، لذلك لا تتجمّع هنا.</string>
+    <string name="vocab_no_meanings">كلمات هذه الدورة ليس لها معنى بلغتك بعد، لذلك لا تُراجَع.</string>
     <string name="vocab_state_new">جديدة</string>
     <string name="vocab_state_learning">قيد المراجعة</string>
     <string name="vocab_state_known">محفوظة</string>
