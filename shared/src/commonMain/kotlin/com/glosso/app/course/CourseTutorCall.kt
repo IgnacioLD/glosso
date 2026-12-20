@@ -38,7 +38,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * The end of the level test: the level the questions found and, when the tutor is
- * available, the optional chat that fine-tunes it (one level up or down at most,
+ * available, the optional chat that fine-tunes it (two levels up or one down at most,
  * [refinedLevel]). The chat is never automatic: the learner taps a button that
  * says it uses an online service, and "Start at" skips it.
  */
