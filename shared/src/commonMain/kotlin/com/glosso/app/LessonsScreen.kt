@@ -663,15 +663,17 @@ private fun LessonRow(
     }
 }
 
+@Composable
+private fun DownloadButton(lessonId: String, offline: OfflineState, onClick: () -> Unit) =
+    DownloadStateButton(offline.downloadingId == lessonId, lessonId in offline.downloadedIds, offline.progress, onClick)
+
 /** The download state at a glance: empty, in progress, or held on device. */
 @Composable
-private fun DownloadButton(lessonId: String, offline: OfflineState, onClick: () -> Unit) {
-    val downloading = offline.downloadingId == lessonId
-    val downloaded = lessonId in offline.downloadedIds
+internal fun DownloadStateButton(downloading: Boolean, downloaded: Boolean, progress: Float, onClick: () -> Unit) {
     IconButton(onClick = onClick) {
         when {
             downloading -> CircularProgressIndicator(
-                progress = { offline.progress },
+                progress = { progress },
                 strokeWidth = 2.dp,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(22.dp),

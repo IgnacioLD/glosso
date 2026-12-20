@@ -77,12 +77,7 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
     private val api = appApi
     private val profiles = ProfileStore.get(services.context)
     private val files = appFiles(services.context)
-    private val repository = CourseRepository(
-        // The course lives under the English content whatever course was picked last.
-        fetch = { api.assetTextOrNull(it, language = "en") },
-        fileSystem = files.fileSystem,
-        dir = files.noBackupDir / "course-cache",
-    )
+    private val repository = courseRepository(api, files)
     private val engine = PracticeEngine(
         api,
         viewModelScope,
@@ -116,6 +111,7 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
 
     init {
         CourseProgress.init(services.context)
+        CourseOffline.init(files)
         CourseProgress.placeExistingLearner(OnboardingStore.done.value) {
             existingLearnerLevel(readProgressSnapshot(keyValueStore(services.context, PROGRESS_FILE)))
         }
@@ -341,6 +337,15 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
             },
         )
     }
+
+    /** Downloads every unit and clip of [level]; [title] names it in the download notification. */
+    fun downloadLevel(level: String, title: String) {
+        val s = _state.value
+        val units = s.outline?.units?.filter { it.level == level }.orEmpty()
+        if (units.isNotEmpty()) CourseOffline.download(s.language, level, title, units)
+    }
+
+    fun removeLevel(level: String) = CourseOffline.remove(_state.value.language, level)
 
     fun togglePiece() = piece.toggle()
 

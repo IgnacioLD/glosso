@@ -2,6 +2,7 @@ package com.glosso.app.download
 
 import com.glosso.app.IosOnDeviceScorer
 import com.glosso.app.OfflineStore
+import com.glosso.app.course.CourseOffline
 import com.glosso.app.platform.Connectivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -32,12 +33,15 @@ internal class ForegroundDownloader(private val connectivity: Connectivity) : Do
             when (item.kind) {
                 DownloadKind.MODEL -> IosOnDeviceScorer.onDownloadFinished()
                 DownloadKind.LESSON -> OfflineStore.commitDownload(DownloadIds.lessonIdOf(item.id))
+                DownloadKind.COURSE -> CourseOffline.commit(item.id)
             }
         },
         onFailed = { item, failure ->
             when (item.kind) {
                 DownloadKind.MODEL -> IosOnDeviceScorer.onDownloadFailed(failure)
                 DownloadKind.LESSON -> OfflineStore.onDownloadFailed(DownloadIds.lessonIdOf(item.id), failure)
+                // The course map reads the failure from the queue item itself.
+                DownloadKind.COURSE -> Unit
             }
         },
         networkAllowed = ::networkAllowed,

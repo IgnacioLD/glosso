@@ -57,7 +57,7 @@ fun OfflineScreen(
     val lessonState by vm.state.collectAsState()
     val downloads by LocalDownloader.current.state.collectAsState()
     val scorer by scoringVm.state.collectAsState()
-    val active = downloads.activeLessons
+    val active = downloads.activeContent
     val labels = lessonState.themeLabels
     val modelItem = downloads.item(DownloadIds.MODEL)
     val modelSize = onDeviceModelSize()

@@ -20,10 +20,11 @@ class DownloadsStateTest {
                 item(DownloadManager.modelItemId(), DownloadKind.MODEL, DownloadStatus.RUNNING),
                 item("lesson:a", DownloadKind.LESSON, DownloadStatus.RUNNING),
                 item("lesson:b", DownloadKind.LESSON, DownloadStatus.DONE),
+                item("course:en-A1", DownloadKind.COURSE, DownloadStatus.PAUSED),
             ),
         )
 
-        assertEquals(listOf("lesson:a"), state.activeLessons.map { it.id })
+        assertEquals(listOf("lesson:a", "course:en-A1"), state.activeContent.map { it.id })
     }
 
     @Test
@@ -32,6 +33,6 @@ class DownloadsStateTest {
             listOf(item(DownloadManager.modelItemId(), DownloadKind.MODEL, DownloadStatus.DONE)),
         )
 
-        assertEquals(emptyList<DownloadItemState>(), state.activeLessons)
+        assertEquals(emptyList<DownloadItemState>(), state.activeContent)
     }
 }

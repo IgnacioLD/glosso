@@ -2,6 +2,7 @@ package com.glosso.app
 
 import com.glosso.app.api.GlossoApi
 import com.glosso.app.audio.AudioSource
+import com.glosso.app.course.CourseOffline
 import okio.Path
 
 /**
@@ -10,11 +11,12 @@ import okio.Path
  * (versioned) URL. Every screen resolves images and audio through here, so
  * cache-busting and offline invalidation behave the same everywhere: when the
  * served content version changes, [OfflineStore.localAsset] stops returning the
- * old file and the remote URL carries the new `?v=`.
+ * old file and the remote URL carries the new `?v=`. A course clip is the one
+ * exception to the version: its path is the hash of its audio ([CourseOffline]).
  */
 object AssetResolver {
 
-    fun local(path: String?): Path? = OfflineStore.localAsset(path)
+    fun local(path: String?): Path? = OfflineStore.localAsset(path) ?: CourseOffline.localClip(path)
 
     /** The bytes of the downloaded file for [path], or null when it is not held. */
     fun localBytes(path: String?): ByteArray? = OfflineStore.readLocalAsset(path)

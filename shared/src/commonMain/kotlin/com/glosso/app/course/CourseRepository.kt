@@ -1,5 +1,7 @@
 package com.glosso.app.course
 
+import com.glosso.app.api.GlossoApi
+import com.glosso.app.platform.AppFiles
 import com.glosso.app.platform.ioDispatcher
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
@@ -71,3 +73,9 @@ class CourseRepository(
         }
     }
 }
+
+/** Where the course is kept on the device: the unit files read so far and the levels downloaded ([CourseDownloads]). */
+fun courseDir(files: AppFiles): Path = files.noBackupDir / "course-cache"
+
+fun courseRepository(api: GlossoApi, files: AppFiles): CourseRepository =
+    CourseRepository({ api.assetTextOrNull(it, language = COURSE_CONTENT) }, files.fileSystem, courseDir(files))

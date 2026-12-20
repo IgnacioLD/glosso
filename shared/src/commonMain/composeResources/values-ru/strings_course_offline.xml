@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="course_offline_sheet">Офлайн-уровень</string>
+    <string name="course_offline_detail">На устройство скачаются все разделы этого уровня вместе с аудио. После этого уровень работает без интернета.</string>
+    <string name="course_offline_note">Все разделы этого уровня работают без интернета.</string>
+    <string name="course_offline_stale">Курс изменился с тех пор, как вы скачали этот уровень. Скачайте его ещё раз: загрузится только новое.</string>
+    <string name="course_offline_update">Скачать ещё раз</string>
+</resources>

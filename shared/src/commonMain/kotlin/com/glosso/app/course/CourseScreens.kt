@@ -264,6 +264,7 @@ private fun CourseMap(vm: CourseViewModel, state: CourseState, done: Set<String>
                 (if (showEarlier) earlier + ahead else ahead).forEach { (level, levelStates) ->
                     LevelSection(
                         level, levelStates, done, startOpen = level == here?.unit?.level, current = current,
+                        download = { LevelDownload(vm, state.language, level) },
                         jump = { vm.open(CourseRoute.JumpTest(it.unit.id)) },
                     ) {
                         vm.open(CourseRoute.Unit(it.unit.id))
@@ -282,6 +283,7 @@ private fun LevelSection(
     done: Set<String>,
     startOpen: Boolean,
     current: UnitState?,
+    download: @Composable () -> Unit,
     jump: (UnitState) -> Unit,
     open: (UnitState) -> Unit,
 ) {
@@ -326,7 +328,7 @@ private fun LevelSection(
                     )
                 }
             }
-            Spacer(Modifier.width(Space.x8))
+            download()
             Icon(
                 Icons.Filled.KeyboardArrowDown,
                 contentDescription = stringResource(if (expanded) Res.string.course_hide_units else Res.string.course_show_units),

@@ -72,7 +72,7 @@ object ClientEvents {
             "episode", "discover", "explanation", "practice", "sound", "rehearsal", "task", "fluency",
         ),
     )
-    private val DOWNLOAD_KIND = OneOf(setOf("lesson", "model"))
+    private val DOWNLOAD_KIND = OneOf(setOf("lesson", "model", "course"))
 
     val ERROR_KINDS = setOf(
         "score_failed", "score_offline", "not_evaluated", "mic_failed", "content_failed", "audio_failed",

@@ -29,6 +29,20 @@ class ClientEventsTest {
     }
 
     @Test
+    fun `a course level is a kind of download`() {
+        fun kind(value: String) = ClientEvents.sanitize(
+            "download_started",
+            buildJsonObject {
+                put("kind", JsonPrimitive(value))
+                put("lesson_id", JsonPrimitive("en-A1"))
+            },
+        )?.keys
+
+        assertEquals(setOf("kind", "lesson_id"), kind("course"))
+        assertEquals(setOf("lesson_id"), kind("podcast"))
+    }
+
+    @Test
     fun `a jump to pronunciation keeps how it got there`() {
         fun via(value: String) = ClientEvents.sanitize(
             "lesson_step",
