@@ -10,14 +10,15 @@ class LevelTestTest {
 
     private fun ex(id: String, type: String) = when (type) {
         "interpret" -> Exercise(id, type, audio = "Hi $id", options = listOf("a", "b"), answer = 0)
-        "gap" -> Exercise(id, type, text = "I ___ here.", answers = listOf("am"))
+        "dictation" -> Exercise(id, type, audio = "Hi $id", answers = listOf("Hi $id"))
+        "gap", "transform", "find_error" -> Exercise(id, type, text = "I ___ here.", answers = listOf("am"))
         "order" -> Exercise(id, type, words = listOf("here", "I'm"), answers = listOf("I'm here."))
         else -> Exercise(id, type)
     }
 
     /** Four items of each kind per level, from one unit per level. */
     private val pool = COURSE_LEVELS.flatMap { level ->
-        listOf("interpret", "gap", "order").flatMap { type -> (1..4).map { TestItem(level, "u-$level", ex("$type$it", type)) } }
+        listOf("transform", "gap", "find_error", "dictation").flatMap { type -> (1..4).map { TestItem(level, "u-$level", ex("$type$it", type)) } }
     }
 
     private fun run(seed: Int, rightUpTo: String): LevelTest {
@@ -39,16 +40,18 @@ class LevelTestTest {
             rehearsal = Rehearsal(),
             fluency = Fluency(),
             exercises = listOf(
-                ex("e1", "interpret"),
-                ex("e2", "interpret").copy(audio = "No clip"),
+                ex("e1", "dictation"),
+                ex("e2", "dictation").copy(audio = "No clip"),
                 ex("e3", "gap"),
                 ex("e4", "order"),
                 ex("e5", "speak"),
                 ex("e6", "transform"),
+                ex("e7", "interpret"),
+                ex("e8", "find_error"),
             ),
             clips = mapOf(clipKey("narrator", "Hi e1") to "course/audio/x.mp3"),
         )
-        assertEquals(listOf("e1", "e3", "e4"), testItems("A1", unit).map { it.exercise.id })
+        assertEquals(listOf("e1", "e3", "e6", "e8"), testItems("A1", unit).map { it.exercise.id })
     }
 
     @Test
@@ -79,7 +82,7 @@ class LevelTestTest {
         assertEquals(LEVEL_TEST_QUESTIONS, a.answers.size)
         assertEquals(a.answers.size, a.answers.map { it.first }.distinct().size)
         // The kinds take turns while the level has each of them left.
-        assertEquals(listOf("interpret", "gap", "order"), a.answers.take(3).map { it.first.exercise.type })
+        assertEquals(listOf("transform", "gap", "find_error", "dictation"), a.answers.take(4).map { it.first.exercise.type })
     }
 
     @Test
@@ -93,11 +96,12 @@ class LevelTestTest {
     }
 
     @Test
-    fun `mastering a level takes two right answers and more right than wrong`() {
+    fun `mastering a level takes three right answers and more right than wrong`() {
         assertEquals("A1", placedLevel(emptyList()))
         assertEquals("A1", placedLevel(listOf("B1" to true)))
-        assertEquals("C1", placedLevel(listOf("B2" to true, "B2" to true, "B2" to false)))
-        assertEquals("B1", placedLevel(listOf("B1" to true, "B1" to true, "B1" to false, "B1" to false, "A2" to true, "A2" to true)))
+        assertEquals("A1", placedLevel(listOf("B2" to true, "B2" to true, "B2" to false)))
+        assertEquals("C1", placedLevel(listOf("B2" to true, "B2" to true, "B2" to true, "B2" to false)))
+        assertEquals("B1", placedLevel(List(3) { "B1" to true } + List(3) { "B1" to false } + List(3) { "A2" to true }))
     }
 
     @Test

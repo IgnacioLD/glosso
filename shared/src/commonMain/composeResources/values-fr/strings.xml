@@ -672,6 +672,6 @@
     <string name="onboarding_course_how_speak_title">Dis-le à voix haute</string>
     <string name="onboarding_course_how_speak_detail">Tu répètes la scène et Glosso t’indique le son à travailler.</string>
     <string name="onboarding_place_title">Par où commencer ?</string>
-    <string name="onboarding_place_body">Un court test d’environ 12 questions (3 minutes) fait commencer le cours à ton niveau. Tu pourras le refaire plus tard depuis Leçons.</string>
+    <string name="onboarding_place_body">Un court test d’environ 12 questions (5 minutes) fait commencer le cours à ton niveau. Tu pourras le refaire plus tard depuis Leçons.</string>
     <string name="onboarding_place_zero">Je pars de zéro</string>
 </resources>

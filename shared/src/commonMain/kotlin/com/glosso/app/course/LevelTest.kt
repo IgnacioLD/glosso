@@ -6,7 +6,9 @@ import kotlin.random.Random
 
 /*
  * The level test: a short adaptive run over the course's own exercises, the ones
- * whose answer the app can check by itself. It starts in the middle (B1), goes a
+ * whose answer the learner has to produce and the app can check by itself. A choice
+ * among two or three options, or words handed over to put in order, can be got right
+ * by elimination, so they place too high and are left out. It starts in the middle (B1), goes a
  * level up after a right answer and a level down after a wrong one, and places the
  * learner at the first level they do not master yet. Everything here is pure and
  * deterministic for a given pool and seed, so the placement can be tested.
@@ -15,14 +17,14 @@ import kotlin.random.Random
 /** The course levels, easiest first. */
 val COURSE_LEVELS = listOf("A1", "A2", "B1", "B2", "C1")
 
-/** The most questions a test asks: about three minutes. */
+/** The most questions a test asks: about five minutes of writing. */
 const val LEVEL_TEST_QUESTIONS = 12
 
 /** How many units of each level lend their exercises to the test. */
 const val LEVEL_TEST_UNITS_PER_LEVEL = 3
 
 /** The exercise kinds the test asks, in the order it rotates through them. */
-private val TEST_TYPES = listOf("interpret", "gap", "order")
+private val TEST_TYPES = listOf("transform", "gap", "find_error", "dictation")
 
 /** An exercise lent to the test by a unit of [level]. */
 data class TestItem(val level: String, val unitId: String, val exercise: Exercise)
@@ -40,15 +42,13 @@ fun levelTestUnits(units: List<UnitOutline>, perLevel: Int = LEVEL_TEST_UNITS_PE
     }
 
 /**
- * The exercises of [unit] the app can check without the learner's judgement: a
- * multiple choice over a recorded clip, a typed gap, or words to put in order.
+ * The exercises of [unit] the learner answers by writing English: a sentence to
+ * say another way, a gap, a mistake to correct, or a recorded sentence to write down.
  */
 fun testItems(level: String, unit: CourseUnit): List<TestItem> = unit.exercises.filter { e ->
     when (e.type) {
-        "interpret" -> e.audio != null && e.options.size >= 2 && e.answer in e.options.indices &&
-            clipKey("narrator", e.audio) in unit.clips
-        "gap" -> e.text != null && e.answers.isNotEmpty()
-        "order" -> e.words.size >= 2 && e.answers.isNotEmpty()
+        "transform", "gap", "find_error" -> e.text != null && e.answers.isNotEmpty()
+        "dictation" -> e.audio != null && e.answers.isNotEmpty() && clipKey("narrator", e.audio) in unit.clips
         else -> false
     }
 }.map { TestItem(level, unit.id, it) }
@@ -98,14 +98,14 @@ fun pickItem(pool: List<TestItem>, level: String, asked: List<TestItem>, n: Int,
 
 /**
  * The level to start at, from (level, right?) answers: the one after the highest
- * level the learner masters (two right answers or more, and more right than wrong),
+ * level the learner masters (three right answers or more, and more right than wrong),
  * C1 at most; A1 when none is mastered.
  */
 fun placedLevel(answers: List<Pair<String, Boolean>>): String {
     val mastered = COURSE_LEVELS.indices.lastOrNull { i ->
         val at = answers.filter { it.first == COURSE_LEVELS[i] }
         val right = at.count { it.second }
-        right >= 2 && right > at.size - right
+        right >= 3 && right > at.size - right
     } ?: return COURSE_LEVELS.first()
     return COURSE_LEVELS[(mastered + 1).coerceAtMost(COURSE_LEVELS.lastIndex)]
 }

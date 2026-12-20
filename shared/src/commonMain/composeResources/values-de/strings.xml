@@ -671,6 +671,6 @@
     <string name="onboarding_course_how_speak_title">Sag es laut</string>
     <string name="onboarding_course_how_speak_detail">Du probst die Szene, und Glosso zeigt dir, welcher Laut zu üben ist.</string>
     <string name="onboarding_place_title">Wo fängst du an?</string>
-    <string name="onboarding_place_body">Ein kurzer Test mit etwa 12 Fragen (3 Minuten) lässt den Kurs auf deinem Niveau beginnen. Du kannst ihn später unter Lektionen wiederholen.</string>
+    <string name="onboarding_place_body">Ein kurzer Test mit etwa 12 Fragen (5 Minuten) lässt den Kurs auf deinem Niveau beginnen. Du kannst ihn später unter Lektionen wiederholen.</string>
     <string name="onboarding_place_zero">Ich fange bei null an</string>
 </resources>

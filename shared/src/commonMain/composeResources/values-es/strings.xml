@@ -672,6 +672,6 @@
     <string name="onboarding_course_how_speak_title">Dilo en voz alta</string>
     <string name="onboarding_course_how_speak_detail">Ensayas la escena y Glosso te indica qué sonido mejorar.</string>
     <string name="onboarding_place_title">¿Por dónde empiezas?</string>
-    <string name="onboarding_place_body">Con una prueba corta, de unas 12 preguntas (3 minutos), el curso empieza en tu nivel. Puedes repetirla más tarde desde Lecciones.</string>
+    <string name="onboarding_place_body">Con una prueba corta, de unas 12 preguntas (5 minutos), el curso empieza en tu nivel. Puedes repetirla más tarde desde Lecciones.</string>
     <string name="onboarding_place_zero">Empiezo desde cero</string>
 </resources>

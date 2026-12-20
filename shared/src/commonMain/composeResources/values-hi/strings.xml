@@ -688,6 +688,6 @@
     <string name="onboarding_course_how_speak_title">ज़ोर से बोलें</string>
     <string name="onboarding_course_how_speak_detail">आप सीन की रिहर्सल करते हैं और Glosso बताता है कि किस साउंड पर काम करना है।</string>
     <string name="onboarding_place_title">आप कहाँ से शुरू करेंगे?</string>
-    <string name="onboarding_place_body">लगभग 12 सवालों (3 मिनट) का एक छोटा टेस्ट कोर्स को आपके लेवल से शुरू करता है। बाद में आप लेसन टैब से इसे फिर से दे सकते हैं।</string>
+    <string name="onboarding_place_body">लगभग 12 सवालों (5 मिनट) का एक छोटा टेस्ट कोर्स को आपके लेवल से शुरू करता है। बाद में आप लेसन टैब से इसे फिर से दे सकते हैं।</string>
     <string name="onboarding_place_zero">बिल्कुल शुरुआत से शुरू करें</string>
 </resources>

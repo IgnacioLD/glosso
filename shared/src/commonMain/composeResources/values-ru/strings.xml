@@ -669,6 +669,6 @@
     <string name="onboarding_course_how_speak_title">Скажите вслух</string>
     <string name="onboarding_course_how_speak_detail">Вы репетируете сцену, а Glosso показывает, над каким звуком поработать.</string>
     <string name="onboarding_place_title">С чего начать?</string>
-    <string name="onboarding_place_body">Короткий тест, около 12 вопросов (3 минуты), подберёт курс под ваш уровень. Пройти его заново можно позже в «Уроках».</string>
+    <string name="onboarding_place_body">Короткий тест, около 12 вопросов (5 минут), подберёт курс под ваш уровень. Пройти его заново можно позже в «Уроках».</string>
     <string name="onboarding_place_zero">Я начинаю с нуля</string>
 </resources>

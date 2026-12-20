@@ -698,6 +698,6 @@
     <string name="onboarding_course_how_speak_title">Say it out loud</string>
     <string name="onboarding_course_how_speak_detail">You rehearse the scene and Glosso shows which sound to work on.</string>
     <string name="onboarding_place_title">Where do you start?</string>
-    <string name="onboarding_place_body">A short test of about 12 questions (3 minutes) starts the course at your level. You can take it again later from Lessons.</string>
+    <string name="onboarding_place_body">A short test of about 12 questions (5 minutes) starts the course at your level. You can take it again later from Lessons.</string>
     <string name="onboarding_place_zero">I'm starting from zero</string>
 </resources>
