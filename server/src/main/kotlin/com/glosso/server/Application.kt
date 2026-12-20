@@ -1146,14 +1146,14 @@ fun Application.module(
                             HttpStatusCode.BadRequest,
                             ErrorResponse("X-Device-Id is required"),
                         )
-                        val level = runCatching { call.receive<PlacementRequest>().level }.getOrNull()
-                            ?.takeIf { it in PLACEMENT_LEVELS }
+                        val request = runCatching { call.receive<PlacementRequest>() }.getOrNull()
+                            ?.takeIf { it.level in PLACEMENT_LEVELS && it.asked in 0..100 && it.skipped in 0..it.asked }
                             ?: return@post call.respond(HttpStatusCode.BadRequest, ErrorResponse("level must be A1 to C1"))
                         placement.limits.take(device, call.clientLimitKey())?.let { refusal ->
                             return@post call.respond(HttpStatusCode.TooManyRequests, ErrorResponse(refusal))
                         }
                         val session = try {
-                            withContext(Dispatchers.IO) { placement.start(level) }
+                            withContext(Dispatchers.IO) { placement.start(request.level, request.skipped, request.asked) }
                         } catch (e: Exception) {
                             logger.warn { "placement session failed: ${sanitizeLogText(e.message.orEmpty())}" }
                             return@post call.respond(HttpStatusCode.BadGateway, ErrorResponse("The tutor is unavailable"))

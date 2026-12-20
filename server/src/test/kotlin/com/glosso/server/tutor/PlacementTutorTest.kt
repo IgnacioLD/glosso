@@ -19,6 +19,8 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.nio.file.Files
 import java.time.LocalDate
+import java.util.Collections
+import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -44,13 +46,16 @@ class PlacementTutorTest {
     }
 
     @Test
-    fun `the prompt names the level and its neighbours`() {
-        val b1 = placementPrompt("B1")
-        assertTrue("placed them at B1" in b1 && "(B2)" in b1 && "(A2)" in b1, b1)
+    fun `the prompt names the start level and how much the test is worth`() {
+        val b1 = placementPrompt("B1", skipped = 1, asked = 12)
+        assertTrue("placed the learner at B1" in b1, b1)
+        assertTrue("to 1 of its 12 questions" in b1)
         assertFalse("{{" in b1)
-        assertTrue("the simplest A1" in placementPrompt("A1"))
-        assertTrue("C1 at its most demanding" in placementPrompt("C1"))
         assertFalse(Char(0x2014) in b1, "no em dash")
+        assertTrue("says little" in placementPrompt("A1", skipped = 6, asked = 12), "half skipped: the test is unreliable")
+        assertFalse("says little" in placementPrompt("A1", skipped = 5, asked = 12))
+        assertTrue("every question" in placementPrompt("C1"))
+        assertTrue("LEVEL: " in b1, "the tutor states its level in a fixed form")
     }
 
     @Test
@@ -75,9 +80,75 @@ class PlacementTutorTest {
         assertEquals("https://api.cartesia.ai/v1/agents/websocket/ag_en/sessions", create.url)
         assertEquals("key", create.headers["X-API-Key"])
         val overrides = Json.parseToJsonElement(create.body!!.decodeToString()).jsonObject.getValue("config_overrides").jsonObject
-        assertTrue("placed them at A2" in overrides.getValue("instructions").jsonPrimitive.content)
+        assertTrue("placed the learner at A2" in overrides.getValue("instructions").jsonPrimitive.content)
         tutor.start("B1")
         assertEquals(3, sent.size, "the agent id is looked up once")
+    }
+
+    /** A Cartesia that answers the call's status from [statuses] in turn, and whose audio is gone once deleted [deletesNeeded] times. */
+    private class FakeCalls(
+        private val statuses: List<String>,
+        private val deletesNeeded: Int = 1,
+        /** Audio checks that answer 404 before the recording is written. */
+        private var recordingLate: Int = 0,
+    ) : HttpTransport {
+        val sent = Collections.synchronizedList(mutableListOf<String>())
+        private var polls = 0
+        private var deletes = 0
+        override fun send(request: HttpTransport.Request): HttpTransport.Response {
+            sent += "${request.method} ${request.url.removePrefix("https://api.cartesia.ai")}"
+            return when {
+                request.method == "GET" && request.url.endsWith("/audio") ->
+                    HttpTransport.Response(if (recordingLate-- > 0 || deletes >= deletesNeeded) 404 else 200)
+                request.method == "GET" -> HttpTransport.Response(
+                    200,
+                    body = """{"status":"${statuses[minOf(polls++, statuses.lastIndex)]}"}""".toByteArray(),
+                )
+                request.method == "DELETE" -> HttpTransport.Response(200).also { deletes++ }
+                else -> HttpTransport.Response(200)
+            }
+        }
+    }
+
+    private fun tutor(calls: FakeCalls, maxSeconds: Int = 240) = PlacementTutor(
+        "key", PlacementLimits(2, 6, 50), CoroutineScope(Dispatchers.Default + SupervisorJob()), calls,
+        maxSeconds = maxSeconds, timing = CleanupTiming(pollMs = 1, settleMs = 1, recordingWaitMs = 200, deleteAttempts = 3, giveUpMs = 5_000),
+    )
+
+    @Test
+    fun `a call is deleted at Cartesia once it has ended`() = runBlocking {
+        val calls = FakeCalls(listOf("started", "started", "completed"))
+        tutor(calls).endAndForget("ac_1")
+        assertEquals(3, calls.sent.count { it == "GET /agents/calls/ac_1" }, "it waits for the end")
+        assertFalse(calls.sent.any { "cancel" in it }, "an ended call is not cancelled")
+        assertEquals(
+            listOf("GET /agents/calls/ac_1/audio", "DELETE /agents/calls/ac_1", "GET /agents/calls/ac_1/audio"),
+            calls.sent.takeLast(3),
+            "the recording is there before the deletion and gone after it",
+        )
+    }
+
+    @Test
+    fun `the deletion waits for the recording to be written`() = runBlocking {
+        val calls = FakeCalls(listOf("completed"), recordingLate = 3)
+        tutor(calls).endAndForget("ac_4")
+        val firstDelete = calls.sent.indexOf("DELETE /agents/calls/ac_4")
+        assertEquals(4, calls.sent.subList(0, firstDelete).count { it.endsWith("/audio") }, "three 404s, then the recording")
+    }
+
+    @Test
+    fun `a recording that shows up after the deletion is deleted again`() = runBlocking {
+        val calls = FakeCalls(listOf("completed"), deletesNeeded = 2)
+        tutor(calls).endAndForget("ac_2")
+        assertEquals(2, calls.sent.count { it == "DELETE /agents/calls/ac_2" })
+    }
+
+    @Test
+    fun `a call past the hard limit is cancelled, then deleted`() = runBlocking {
+        val calls = FakeCalls(listOf("started", "started", "completed"))
+        tutor(calls, maxSeconds = -PlacementTutor.CONNECT_GRACE_SECONDS).endAndForget("ac_3")
+        assertEquals(1, calls.sent.count { it == "POST /agents/calls/ac_3/cancel" })
+        assertTrue(calls.sent.indexOf("POST /agents/calls/ac_3/cancel") < calls.sent.indexOf("DELETE /agents/calls/ac_3"))
     }
 
     @Test
@@ -127,6 +198,13 @@ class PlacementTutorTest {
         assertEquals(HttpStatusCode.Unauthorized, post("B1", key = null).status)
         assertEquals(HttpStatusCode.BadRequest, post("B1", device = null).status)
         assertEquals(HttpStatusCode.BadRequest, post("C2").status)
+        val skippedMore = client.post("/v1/tutor/placement") {
+            header("X-Device-Id", "d1")
+            header("X-Api-Key", "app")
+            contentType(ContentType.Application.Json)
+            setBody("""{"level":"B1","skipped":13,"asked":12}""")
+        }
+        assertEquals(HttpStatusCode.BadRequest, skippedMore.status)
         assertTrue("true" in available())
         val ok = post("B1")
         assertEquals(HttpStatusCode.OK, ok.status)

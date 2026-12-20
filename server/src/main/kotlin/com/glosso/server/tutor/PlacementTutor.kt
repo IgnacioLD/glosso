@@ -1,6 +1,7 @@
 package com.glosso.server.tutor
 
 import com.glosso.server.tts.HttpTransport
+import io.github.oshai.kotlinlogging.KotlinLogging
 import com.glosso.server.tts.JdkHttpTransport
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -32,8 +33,9 @@ data class PlacementSession(
     @SerialName("max_seconds") val maxSeconds: Int,
 )
 
+/** The start level, and how many of the test's [asked] questions the learner [skipped] ("I don't know"). */
 @Serializable
-data class PlacementRequest(val level: String)
+data class PlacementRequest(val level: String, val skipped: Int = 0, val asked: Int = 0)
 
 @Serializable
 data class PlacementAvailability(val available: Boolean)
@@ -92,6 +94,19 @@ class PlacementLimits(
     }
 }
 
+/** How the server follows a call to its end and deletes it; short in tests. */
+data class CleanupTiming(
+    val pollMs: Long = 15_000,
+    val settleMs: Long = 5_000,
+    /** How long to wait for the recording to exist before deleting anyway (a call that never connected has none). */
+    val recordingWaitMs: Long = 90_000,
+    val deleteAttempts: Int = 5,
+    /** Past this a call is given up on as ended (Cartesia's token lets a call connect for four minutes). */
+    val giveUpMs: Long = 15 * 60_000,
+)
+
+private val logger = KotlinLogging.logger("PlacementTutor")
+
 /** Cartesia refused or failed a request; the route answers 502. */
 class TutorUpstreamException(message: String) : Exception(message)
 
@@ -110,16 +125,17 @@ class PlacementTutor(
     val maxSeconds: Int = MAX_SECONDS,
     private val agentName: String = AGENT_NAME,
     private val base: String = "https://api.cartesia.ai",
+    private val timing: CleanupTiming = CleanupTiming(),
 ) {
     @Volatile
     private var agentId: String? = null
 
     /** Opens a session at [level] (one of [PLACEMENT_LEVELS]); blocking, call it off the event loop. */
-    fun start(level: String): PlacementSession {
+    fun start(level: String, skipped: Int = 0, asked: Int = 0): PlacementSession {
         val agent = agentId ?: findAgent().also { agentId = it }
         val body = buildJsonObject {
             putJsonObject("config_overrides") {
-                put("instructions", placementPrompt(level))
+                put("instructions", placementPrompt(level, skipped, asked))
                 put("initial_message", GREETINGS.getValue(level))
             }
         }
@@ -130,14 +146,42 @@ class PlacementTutor(
         val url = session.string("url")
         val token = session.string("token")
         if (url == null || token == null) throw TutorUpstreamException("session without url or token")
-        session.string("call_id")?.let { callId ->
-            scope.launch {
-                delay((maxSeconds + CONNECT_GRACE_SECONDS) * 1000L)
-                // Fails with 400 when the call is already over, the usual case.
+        session.string("call_id")?.let { callId -> scope.launch { endAndForget(callId) } }
+        return PlacementSession(url, token, CARTESIA_VERSION, maxSeconds)
+    }
+
+    /**
+     * Ends the call at Cartesia at the hard limit if the app has not, and once it is
+     * over deletes its recording, transcript and summary there (Cartesia keeps them
+     * by default). The recording appears some seconds after the end, so the deletion
+     * waits for it, then is checked and repeated until the audio is gone.
+     */
+    internal suspend fun endAndForget(callId: String) {
+        val started = System.nanoTime()
+        fun elapsedMs() = (System.nanoTime() - started) / 1_000_000
+        var cancelled = false
+        while (elapsedMs() < timing.giveUpMs) {
+            delay(timing.pollMs)
+            val status = runCatching { send("GET", "/agents/calls/$callId", null) }.getOrNull()
+                ?.takeIf { it.status in 200..299 }
+                ?.let { json.parseToJsonElement(it.bodyText()).jsonObject.string("status") }
+            if (status == "completed" || status == "failed") break
+            if (!cancelled && elapsedMs() >= (maxSeconds + CONNECT_GRACE_SECONDS) * 1000L) {
+                cancelled = true
+                // Fails with 400 when the call is already over.
                 runCatching { send("POST", "/agents/calls/$callId/cancel", null) }
             }
         }
-        return PlacementSession(url, token, CARTESIA_VERSION, maxSeconds)
+        fun audio() = runCatching { send("GET", "/agents/calls/$callId/audio", null).status }.getOrNull()
+        // The recording is written some seconds after the end: deleting before it exists could leave it behind.
+        val waitFrom = System.nanoTime()
+        while (audio() != 200 && (System.nanoTime() - waitFrom) / 1_000_000 < timing.recordingWaitMs) delay(timing.settleMs)
+        repeat(timing.deleteAttempts) {
+            val deleted = runCatching { send("DELETE", "/agents/calls/$callId", null).status in 200..299 }.getOrDefault(false)
+            delay(timing.settleMs)
+            if (deleted && audio() == 404) return
+        }
+        logger.warn { "placement call $callId could not be deleted at Cartesia" }
     }
 
     private fun findAgent(): String {
@@ -199,13 +243,20 @@ class PlacementTutor(
     }
 }
 
-/** The placement prompt (resources/tutor/placement.md) for a call that starts at [level]. */
-fun placementPrompt(level: String): String {
-    val i = PLACEMENT_LEVELS.indexOf(level)
-    require(i >= 0) { "unknown level $level" }
-    val up = if (i == PLACEMENT_LEVELS.lastIndex) "$level at its most demanding" else PLACEMENT_LEVELS[i + 1]
-    val down = if (i == 0) "the simplest $level" else PLACEMENT_LEVELS[i - 1]
-    return PROMPT.replace("{{level}}", level).replace("{{level_up}}", up).replace("{{level_down}}", down)
+/**
+ * The placement prompt (resources/tutor/placement.md) for a call that starts at
+ * [level], after a test where the learner skipped [skipped] of [asked] questions.
+ */
+fun placementPrompt(level: String, skipped: Int = 0, asked: Int = 0): String {
+    require(level in PLACEMENT_LEVELS) { "unknown level $level" }
+    val note = when {
+        asked > 0 && skipped * 2 >= asked ->
+            "But the learner answered \"I don't know\" to $skipped of its $asked questions, so that result " +
+                "says little and may be far too low: treat it only as a place to start, and climb freely."
+        skipped > 0 -> "The learner answered \"I don't know\" to $skipped of its $asked questions."
+        else -> "The learner answered every question."
+    }
+    return PROMPT.replace("{{level}}", level).replace("{{test_note}}", note)
 }
 
 private val PROMPT: String by lazy {
