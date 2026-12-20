@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="course_update_new_body">От A1 до C1, короткими разделами. Каждый раздел это эпизод истории в Бристоле: ты слушаешь его, понимаешь и произносишь вслух. Glosso по-прежнему бесплатный и с открытым кодом.</string>
+    <string name="course_update_keep_title">Ничего не потеряно</string>
+    <string name="course_update_keep_body">Твои уроки по темам теперь в Библиотеке, рядом с историями и упражнениями, со всем твоим прогрессом. Серия и достижения остались прежними.</string>
+    <string name="course_update_place_title">Ты начинаешь с %1$s</string>
+    <string name="course_update_place_body">Это уровень твоих уроков. Чтобы проверить его, пройди тест уровня: он занимает несколько минут, и его можно повторить в любое время в Уроках.</string>
+    <string name="course_update_stay">Остаться на %1$s</string>
+</resources>

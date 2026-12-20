@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="course_update_new_body">من A1 إلى C1 في وحدات قصيرة. كل وحدة حلقة من قصة في بريستول: تستمع إليها وتفهمها وتقولها بصوت عالٍ. ما زال Glosso مجانيًا ومفتوح المصدر.</string>
+    <string name="course_update_keep_title">لم تفقد شيئًا</string>
+    <string name="course_update_keep_body">دروسك حسب الموضوع موجودة الآن في المكتبة، بجانب القصص والتمارين، مع كل تقدمك. سلسلتك وإنجازاتك كما هي.</string>
+    <string name="course_update_place_title">تبدأ من %1$s</string>
+    <string name="course_update_place_body">هذا مستوى دروسك. للتحقق منه، يستغرق اختبار المستوى بضع دقائق، ويمكنك إعادته في أي وقت من الدروس.</string>
+    <string name="course_update_stay">البقاء في %1$s</string>
+</resources>

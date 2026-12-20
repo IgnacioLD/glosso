@@ -53,8 +53,8 @@ object CourseProgress {
 
     /**
      * A learner who finished onboarding before the course existed has no start level:
-     * place them once at the level of their old lessons and leave the news card for
-     * Today. Their lesson progress is only read. A new learner is placed by onboarding.
+     * place them once at the level of their old lessons and leave the news for
+     * the screens that explain the change. Their lesson progress is only read. A new learner is placed by onboarding.
      */
     fun placeExistingLearner(onboarded: Boolean, lessonLevel: () -> String?) {
         if (!onboarded || _start.value != null) return

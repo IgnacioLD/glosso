@@ -3,7 +3,6 @@ package com.glosso.app
 import com.glosso.app.course.CourseRoute
 import com.glosso.app.course.CourseTab
 import com.glosso.app.course.COURSE_LEVELS
-import com.glosso.app.course.CourseNewsCard
 import com.glosso.app.course.CourseProgress
 import com.glosso.app.course.CourseTodayCard
 import com.glosso.app.course.courseViewModel
@@ -459,13 +458,7 @@ fun GlossoApp() {
                                 onRetry = { lessonVm.refresh() },
                                 courseCard = if (courseMode) {
                                     {
-                                        Column {
-                                            CourseNewsCard(
-                                                onTest = { openCourse(CourseRoute.LevelTest) },
-                                                modifier = Modifier.padding(bottom = Space.x24),
-                                            )
-                                            CourseTodayCard(courseVm, onOpen = openCourse)
-                                        }
+                                        CourseTodayCard(courseVm, onOpen = openCourse)
                                     }
                                 } else {
                                     null
@@ -549,6 +542,25 @@ fun GlossoApp() {
                     if (CourseProgress.start.value == null) CourseProgress.place(COURSE_LEVELS.first())
                     OnboardingStore.complete()
                 })
+            }
+        }
+    }
+
+    // A learner from before the course gets the changes explained once, full screen.
+    if (onboardingDone && courseMode && CourseProgress.news.collectAsState().value) {
+        Box(
+            Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            Box(Modifier.widthIn(max = Sizes.contentMaxWidth)) {
+                CourseUpdateScreen(
+                    level = CourseProgress.start.collectAsState().value ?: COURSE_LEVELS.first(),
+                    onTest = {
+                        CourseProgress.dismissNews()
+                        openCourse(CourseRoute.LevelTest)
+                    },
+                    onStay = { CourseProgress.dismissNews() },
+                )
             }
         }
     }

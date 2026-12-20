@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="course_update_new_body">From A1 to C1, in short units. Each unit is an episode of a story in Bristol: you listen to it, understand it and say it out loud. It is still free and open source.</string>
+    <string name="course_update_keep_title">You have not lost anything</string>
+    <string name="course_update_keep_body">Your themed lessons are now in Library, next to the stories and exercises, with all your progress. Your streak and your achievements stay the same.</string>
+    <string name="course_update_place_title">You start at %1$s</string>
+    <string name="course_update_place_body">That is the level of your lessons. To check it, the level test takes a few minutes, and you can take it again any time from Lessons.</string>
+    <string name="course_update_stay">Stay at %1$s</string>
+</resources>

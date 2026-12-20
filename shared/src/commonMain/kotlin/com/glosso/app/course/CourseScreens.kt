@@ -121,43 +121,6 @@ fun CourseTodayCard(vm: CourseViewModel, onOpen: (CourseRoute) -> Unit) {
     }
 }
 
-/**
- * Shown once to a learner from before the course: Glosso is a course now, where it
- * placed them, where their lessons went, and the level test to place themselves.
- */
-@Composable
-fun CourseNewsCard(onTest: () -> Unit, modifier: Modifier = Modifier) {
-    val news by CourseProgress.news.collectAsState()
-    val start by CourseProgress.start.collectAsState()
-    if (!news) return
-    Surface(
-        color = MaterialTheme.colorScheme.primaryContainer,
-        shape = RoundedCornerShape(Radius.l),
-        modifier = modifier.fillMaxWidth(),
-    ) {
-        Column(Modifier.padding(Space.x20)) {
-            Text(
-                stringResource(Res.string.course_news_title),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-            )
-            Spacer(Modifier.height(Space.x8))
-            Text(
-                stringResource(Res.string.course_news_body, start ?: COURSE_LEVELS.first()),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-            )
-            Spacer(Modifier.height(Space.x16))
-            PrimaryButton(stringResource(Res.string.course_test_take), onClick = onTest)
-            QuietTextButton(
-                text = stringResource(Res.string.course_got_it),
-                onClick = { CourseProgress.dismissNews() },
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-    }
-}
-
 @Composable
 private fun CourseHero(outline: CourseOutline, done: Set<String>, start: String?, onOpen: (CourseRoute) -> Unit) {
     val isDone = { u: String, s: String -> stepKey(u, s) in done }

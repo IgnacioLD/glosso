@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="course_update_new_body">De A1 a C1, en unidades cortas. Cada unidad es un episodio de una historia en Bristol: lo escuchas, lo entiendes y lo dices en voz alta. Sigue siendo gratis y de código abierto.</string>
+    <string name="course_update_keep_title">No has perdido nada</string>
+    <string name="course_update_keep_body">Tus lecciones por temas están ahora en Biblioteca, junto a las historias y los ejercicios, con todo tu progreso. Tu racha y tus logros siguen igual.</string>
+    <string name="course_update_place_title">Empiezas en %1$s</string>
+    <string name="course_update_place_body">Es el nivel de tus lecciones. Para comprobarlo, la prueba de nivel dura unos minutos y puedes repetirla cuando quieras desde Lecciones.</string>
+    <string name="course_update_stay">Seguir en %1$s</string>
+</resources>

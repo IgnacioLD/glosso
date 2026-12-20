@@ -70,6 +70,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -309,6 +311,82 @@ private const val LAST_PAGE = PAGE_COUNT - 1
 private enum class Placing { NO, CHOICE, TEST }
 
 /** Starting from zero, or the short level test first. */
+/**
+ * Shown once to a learner from before the course, in place of the onboarding they
+ * already did: what Glosso is now, that their lessons and progress are in Library,
+ * and where the course starts for them, with the level test one tap away.
+ */
+@Composable
+fun CourseUpdateScreen(level: String, onTest: () -> Unit, onStay: () -> Unit) {
+    var page by rememberSaveable { mutableIntStateOf(0) }
+    PlatformBackHandler(enabled = page > 0) { page -= 1 }
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .statusBarsPadding()
+            .navigationBarsPadding(),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = Space.gutter, end = Space.x12, top = Space.x16)
+                .heightIn(min = Sizes.touch),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            GlossoWordmark(Modifier.weight(1f))
+        }
+        Column(
+            Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = Space.gutter)
+                .padding(top = Space.x24),
+        ) {
+            SpeakingBars(Modifier.fillMaxWidth().height(56.dp))
+            Spacer(Modifier.height(Space.x16))
+            Text(
+                text = when (page) {
+                    0 -> stringResource(Res.string.course_news_title)
+                    1 -> stringResource(Res.string.course_update_keep_title)
+                    else -> stringResource(Res.string.course_update_place_title, level)
+                },
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.semantics { heading() },
+            )
+            Spacer(Modifier.height(Space.x8))
+            Text(
+                text = stringResource(
+                    when (page) {
+                        0 -> Res.string.course_update_new_body
+                        1 -> Res.string.course_update_keep_body
+                        else -> Res.string.course_update_place_body
+                    },
+                ),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = Space.gutter).padding(top = Space.x12, bottom = Space.x16),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(Space.x8),
+        ) {
+            PageDots(count = 3, current = page)
+            Spacer(Modifier.height(Space.x12))
+            if (page < 2) {
+                PrimaryButton(text = stringResource(Res.string.onboarding_continue), onClick = { page += 1 })
+            } else {
+                PrimaryButton(text = stringResource(Res.string.course_test_take), onClick = onTest)
+                SecondaryButton(onClick = onStay, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(Res.string.course_update_stay, level), style = MaterialTheme.typography.labelLarge)
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun PlacementPage(onTest: () -> Unit, onZero: () -> Unit, onBack: () -> Unit) {
     PlatformBackHandler(onBack = onBack)

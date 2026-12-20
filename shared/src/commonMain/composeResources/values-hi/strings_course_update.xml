@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="course_update_new_body">A1 से C1 तक, छोटी यूनिटों में। हर यूनिट ब्रिस्टल की एक कहानी का एपिसोड है: आप उसे सुनते हैं, समझते हैं और ज़ोर से बोलते हैं। Glosso अब भी मुफ़्त और ओपन सोर्स है।</string>
+    <string name="course_update_keep_title">आपने कुछ नहीं खोया</string>
+    <string name="course_update_keep_body">आपके थीम वाले लेसन अब लाइब्रेरी में हैं, कहानियों और अभ्यासों के साथ, आपकी पूरी प्रगति समेत। आपकी स्ट्रीक और उपलब्धियाँ वैसी ही हैं।</string>
+    <string name="course_update_place_title">आप %1$s से शुरू करते हैं</string>
+    <string name="course_update_place_body">यह आपके लेसन का स्तर है। इसे जाँचने के लिए लेवल टेस्ट कुछ मिनट लेता है, और आप उसे लेसन से कभी भी दोबारा दे सकते हैं।</string>
+    <string name="course_update_stay">%1$s पर रहें</string>
+</resources>
