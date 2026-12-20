@@ -12,21 +12,21 @@
     <string name="course_help_discover">Sieh dir Beispiele an und finde die Regel</string>
     <string name="course_help_explanation">Warum es so funktioniert, mit Schaubildern</string>
     <string name="course_help_practice">Kurze Übungen, vom Verstehen bis zum Sprechen</string>
-    <string name="course_help_sound">Ein Laut zum Hören und richtig Sagen</string>
+    <string name="course_help_sound">Ein Laut: hören und richtig aussprechen</string>
     <string name="course_help_rehearsal">Sprich deinen Teil eines Gesprächs laut</string>
     <string name="course_help_task">Sprich deinen Teil laut. Tutor bald verfügbar</string>
     <string name="course_help_fluency">Antworte schnell, ohne nachzudenken</string>
 
     <string name="course_level_a1">Die Grundlagen: sich vorstellen, einkaufen und sich zurechtfinden</string>
     <string name="course_level_a2">Dein Alltag: Pläne, Erinnerungen und Erledigungen</string>
-    <string name="course_level_b1">Du kommst zurecht: Meinungen, Erzählen, Probleme lösen</string>
-    <string name="course_level_b2">Mit Leichtigkeit: diskutieren, abwägen und überzeugen</string>
-    <string name="course_level_c1">Mit Feingefühl: Register, Ironie und freies Reden</string>
+    <string name="course_level_b1">Du kommst zurecht: Meinung sagen, erzählen, Probleme lösen</string>
+    <string name="course_level_b2">Mit Leichtigkeit: diskutieren, differenzieren und überzeugen</string>
+    <string name="course_level_c1">Mit Nuancen: Register, Ironie und Reden vor Publikum</string>
     <string name="course_count">%1$d von %2$d</string>
     <string name="course_level_unit">Stufe %1$s · Einheit %2$d</string>
     <string name="course_unit_number">Einheit %1$d</string>
     <string name="course_unit_step">Einheit %1$d · %2$s</string>
-    <string name="course_unit_locked">Beende die vorige, oder tippe und spring mit einem kurzen Test hierher</string>
+    <string name="course_unit_locked">Schließ die vorige ab, oder tippe und spring mit einem kurzen Test hierher</string>
     <string name="course_unit_finished">Abgeschlossen</string>
     <string name="course_step_of">Schritt %1$d von %2$d</string>
     <string name="course_show_units">Einheiten zeigen</string>
@@ -86,9 +86,9 @@
     <string name="course_kind_order">Ordnen</string>
     <string name="course_kind_gap">Ergänzen</string>
     <string name="course_kind_transform">Umformen</string>
-    <string name="course_kind_find_error">Satz verbessern</string>
+    <string name="course_kind_find_error">Satz korrigieren</string>
     <string name="course_kind_trap">Übersetzen</string>
-    <string name="course_kind_shadow">Mit dem Audio sprechen</string>
+    <string name="course_kind_shadow">Mit dem Audio mitsprechen</string>
     <string name="course_kind_speak">Antworten</string>
     <string name="course_prompt_dictation">Schreib, was du hörst</string>
     <string name="course_prompt_order">Bilde den Satz</string>
@@ -97,7 +97,7 @@
     <string name="course_prompt_trap">Wie sagt man das auf Englisch?</string>
     <string name="course_prompt_shadow">Hör zu und sprich gleichzeitig mit</string>
     <string name="course_prompt_transform">Ändere den Satz wie verlangt</string>
-    <string name="course_one_more">Noch eine dieser Art</string>
+    <string name="course_one_more">Noch so eine</string>
     <string name="course_voices_hint">Jedes Mal eine andere Stimme</string>
     <string name="course_listen_again">Noch einmal hören</string>
     <string name="course_type_english">Auf Englisch schreiben</string>

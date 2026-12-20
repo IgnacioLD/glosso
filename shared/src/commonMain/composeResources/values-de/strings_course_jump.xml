@@ -1,26 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="course_jump_offer">Kurzen Test machen und hierher springen</string>
-    <string name="course_jump_locked">Diese Einheit öffnet sich, wenn du die vorherige beendest. Wenn du das Vorherige schon kannst, zeig es in einem kurzen Test und spring hierher.</string>
+    <string name="course_jump_locked">Diese Einheit öffnet sich, wenn du die vorige abschließt. Wenn du das Vorherige schon kannst, zeig es in einem kurzen Test und spring hierher.</string>
     <string name="course_jump_eyebrow">Sprungtest</string>
     <string name="course_jump_pass_title">Einheit geöffnet</string>
-    <string name="course_jump_pass_body">Du hast %1$d % richtig. Die früheren Einheiten bleiben da, falls du sie wiederholen willst.</string>
+    <string name="course_jump_pass_body">Du hast %1$d% richtig. Die früheren Einheiten bleiben da, falls du sie wiederholen willst.</string>
     <string name="course_jump_fail_title">Noch nicht</string>
-    <string name="course_jump_fail_body">Du hast %1$d % richtig, nötig sind %2$d %. Mach mit den früheren Einheiten weiter oder versuch es noch einmal.</string>
+    <string name="course_jump_fail_body">Du hast %1$d% richtig, nötig sind %2$d%. Mach mit den früheren Einheiten weiter oder versuch es noch einmal.</string>
     <string name="course_jump_open">Zur Einheit</string>
-    <string name="course_jump_retry">Noch einmal versuchen</string>
+    <string name="course_jump_retry">Erneut versuchen</string>
     <string name="course_jump_back">Zurück zur Einheit</string>
-    <string name="course_jump_level">Mit einem kurzen Test bei %1$s anfangen</string>
-    <string name="course_done_title">Einheit beendet</string>
+    <string name="course_jump_level">Mit einem kurzen Test bei %1$s starten</string>
+    <string name="course_done_title">Einheit abgeschlossen</string>
     <string name="course_done_can">Jetzt kannst du</string>
     <string name="course_done_next">Weiter: %1$s</string>
     <string name="course_done_extras">Extras dieser Einheit ansehen</string>
-    <string name="course_review_take">Beendete Einheiten wiederholen</string>
+    <string name="course_review_take">Abgeschlossene Einheiten wiederholen</string>
     <string name="course_review_eyebrow">Wiederholung</string>
-    <string name="course_review_done_title">Wiederholung fertig</string>
-    <string name="course_review_done_body">Du hast %1$d % richtig.</string>
+    <string name="course_review_done_title">Wiederholung abgeschlossen</string>
+    <string name="course_review_done_body">Du hast %1$d% richtig.</string>
     <string name="course_review_again">Noch eine Wiederholung</string>
     <string name="course_task_say">Sprich deinen Teil laut (%1$d von %2$d)</string>
-    <string name="course_jump_part_title">Du beginnst bei %1$s</string>
-    <string name="course_jump_part_body">Du hast gezeigt, dass du alles vor %1$s kannst. In %1$s hast du %2$d % richtig, nötig sind %3$d %. Du machst also dort weiter.</string>
+    <string name="course_jump_part_title">Du startest bei %1$s</string>
+    <string name="course_jump_part_body">Du hast gezeigt, dass du alles vor %1$s kannst. In %1$s hast du %2$d% richtig, nötig sind %3$d%. Du machst also dort weiter.</string>
 </resources>
