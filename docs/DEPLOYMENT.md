@@ -76,6 +76,7 @@ sudo systemctl enable --now glosso-server
 | `GLOSSO_DB_PASSWORD` | (vacio) | Password de la base de datos |
 | `GLOSSO_ANALYTICS_RETENTION_DAYS` | `180` | Dias de retencion de eventos (se purga al arrancar) |
 | `GLOSSO_CORS_ORIGINS` | (vacio) | Lista de origenes permitidos (web). Vacio = sin CORS (app nativa no lo necesita) |
+| `GLOSSO_TUTOR_CHAT` + `OPENROUTER_API_KEY` | (vacio) | `1` y la clave activan el tutor de conversacion. Limites, modelos y coste maximo mensual: `docs/TUTOR-CHAT-CONTRACT.md` |
 
 ## 6. Endpoints
 
@@ -85,6 +86,7 @@ sudo systemctl enable --now glosso-server
 | GET | `/ready` | `200` solo cuando el modelo esta cargado (para el proxy/uptime) |
 | GET | `/metrics` | Metricas Prometheus (requiere `GLOSSO_ADMIN_TOKEN`) |
 | POST | `/v1/score` | Scoring: `audioBase64` (reconocimiento en nube) o `actualIpa`, con `language` objetivo. Requiere `X-Api-Key` si `GLOSSO_API_KEY` esta definida |
+| POST | `/v1/tutor/chat` | Un turno del tutor de conversacion (solo texto). Contrato: `docs/TUTOR-CHAT-CONTRACT.md` |
 | POST | `/v1/events` | Analitica first-party de la app (lote de eventos) |
 | GET | `/v1/events/summary` | Resumen JSON de eventos (requiere token) |
 | GET | `/v1/events/product` | Rollup de producto: notas, mastery, top errores (requiere token) |
