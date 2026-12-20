@@ -14,7 +14,7 @@
     <string name="course_help_practice">Ejercicios cortos, de entender a decirlo</string>
     <string name="course_help_sound">Un sonido para oírlo y decirlo bien</string>
     <string name="course_help_rehearsal">Di en voz alta tu parte de una conversación</string>
-    <string name="course_help_task">Habla con un tutor. Próximamente</string>
+    <string name="course_help_task">Di tu parte en voz alta. Tutor, próximamente</string>
     <string name="course_help_fluency">Responde rápido, sin pensar</string>
 
     <string name="course_level_a1">Lo básico: presentarte, comprar y moverte</string>
@@ -116,7 +116,7 @@
     <string name="course_show_example">Ver un ejemplo</string>
 
     <string name="course_task_kicker">Tu misión</string>
-    <string name="course_task_soon">Las conversaciones con un tutor llegarán próximamente. Por ahora, lee la misión y pruébala en voz alta por tu cuenta.</string>
+    <string name="course_task_soon">Las conversaciones con un tutor llegarán próximamente. Por ahora, di tu parte en voz alta y Glosso puntúa tu pronunciación.</string>
     <string name="course_task_goals">Lo que comprobará el tutor</string>
 
     <string name="course_repeat">Repetir</string>

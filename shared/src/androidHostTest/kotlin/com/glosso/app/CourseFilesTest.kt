@@ -100,4 +100,12 @@ class CourseFilesTest {
         assertNotNull(repo.unit("es", outline))
         assertEquals(8, COURSE_STEPS.size)
     }
+
+    @Test
+    fun `the mission asks for the learner's own rehearsal lines, one wording each`() {
+        val lines = com.glosso.app.course.missionLines(parseUnit(fixture("es-A1-u01.json")))
+        assertEquals("Hi, I'm Ana. Nice to meet you.", lines.first())
+        assertEquals(lines.distinct(), lines)
+        assertEquals(true, lines.none { " / " in it || it.isBlank() })
+    }
 }

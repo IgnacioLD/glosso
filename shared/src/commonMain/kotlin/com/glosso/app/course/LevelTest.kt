@@ -140,14 +140,26 @@ fun jumpTestUnits(skipped: List<UnitOutline>, max: Int = JUMP_TEST_UNITS): List<
     if (skipped.size <= max) skipped
     else List(max) { i -> skipped[(skipped.lastIndex * (i + 1)) / max] }.distinct()
 
-/** A jump test in progress towards the unit [target]. */
+/** The questions of a review, and the units it draws them from. */
+const val REVIEW_QUESTIONS = 6
+const val REVIEW_UNITS = 3
+
+/** The [JumpTest.target] of a review: the same quiz over units already passed, with nothing to open. */
+const val REVIEW = ""
+
+/** The units a review asks about: [max] of the passed ones, picked by [seed]. */
+fun reviewUnits(units: List<UnitOutline>, done: (unit: String, step: String) -> Boolean, seed: Int, max: Int = REVIEW_UNITS): List<UnitOutline> =
+    units.filter { unitPassed(it.id, done) }.shuffled(Random(seed)).take(max)
+
+/** A jump test in progress towards the unit [target]; [REVIEW] makes it a review. */
 data class JumpTest(
     val target: String,
     val pool: List<TestItem>,
     val seed: Int,
     val answers: List<Pair<TestItem, Boolean>> = emptyList(),
+    val questions: Int = JUMP_TEST_QUESTIONS,
 ) {
-    val total: Int = minOf(JUMP_TEST_QUESTIONS, pool.size)
+    val total: Int = minOf(questions, pool.size)
     val current: TestItem? = if (answers.size >= total) null else pickJumpItem(pool, answers.map { it.first }, answers.size, seed)
     val finished: Boolean get() = current == null
     val right: Int get() = answers.count { it.second }

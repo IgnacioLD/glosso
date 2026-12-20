@@ -11,4 +11,14 @@
     <string name="course_jump_retry">Intentarlo otra vez</string>
     <string name="course_jump_back">Volver a la unidad</string>
     <string name="course_jump_level">Empezar en %1$s con una prueba corta</string>
+    <string name="course_done_title">Unidad terminada</string>
+    <string name="course_done_can">Ahora sabes</string>
+    <string name="course_done_next">Siguiente: %1$s</string>
+    <string name="course_done_extras">Ver los extras de esta unidad</string>
+    <string name="course_review_take">Repasar unidades terminadas</string>
+    <string name="course_review_eyebrow">Repaso</string>
+    <string name="course_review_done_title">Repaso hecho</string>
+    <string name="course_review_done_body">Has acertado %1$d de %2$d.</string>
+    <string name="course_review_again">Otro repaso</string>
+    <string name="course_task_say">Di tu parte en voz alta (%1$d de %2$d)</string>
 </resources>

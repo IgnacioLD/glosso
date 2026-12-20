@@ -95,7 +95,7 @@ internal fun StepScreen(vm: CourseViewModel, course: CourseOutline, state: UnitS
             "practice" -> PracticeStep(vm, unit, eyebrow, back, finish)
             "sound" -> SoundStep(vm, unit, eyebrow, back, finish)
             "rehearsal" -> RehearsalStep(vm, unit, names, eyebrow, back, finish)
-            "task" -> TaskStep(state.unit, eyebrow, back, finish)
+            "task" -> TaskStep(vm, unit, state.unit, eyebrow, back, finish)
             "fluency" -> FluencyStep(vm, unit, eyebrow, back, finish)
         }
     }
@@ -618,17 +618,56 @@ private fun RehearsalStep(vm: CourseViewModel, unit: CourseUnit, names: Map<Stri
     }
 }
 
-/** The unit's speaking task. The tutor call is not in Glosso yet: the mission is shown and the step moves on. */
+/**
+ * The unit's speaking task. The tutor call is not in Glosso yet, so the learner says
+ * their own lines of the conversation ([missionLines]) and Glosso scores each take.
+ */
 @Composable
-private fun TaskStep(outline: UnitOutline, eyebrow: String, back: () -> Unit, finish: () -> Unit) {
-    CourseScaffold(eyebrow, null, back, bottom = {
-        CourseActions { PrimaryButton(stringResource(Res.string.course_continue), onClick = finish) }
+private fun TaskStep(vm: CourseViewModel, unit: CourseUnit, outline: UnitOutline, eyebrow: String, back: () -> Unit, finish: () -> Unit) {
+    val lines = remember(unit.id) { missionLines(unit) }
+    var index by remember { mutableIntStateOf(0) }
+    val say = lines.getOrNull(index)
+    val last = index >= lines.lastIndex
+    LaunchedEffect(index) { vm.clearTake() }
+    val attempt by vm.attempt.collectAsState()
+    CourseScaffold(eyebrow, if (lines.isEmpty()) null else index / lines.size.toFloat(), back, bottom = {
+        if (say != null) {
+            val level = vm.level.collectAsState()
+            val playing by vm.playing.collectAsState()
+            val loading by vm.loadingAudio.collectAsState()
+            RecordingDeck(
+                state = deckState(attempt, mapOf("normal" to say), playing, loading),
+                level = { level.value },
+                onToggle = { vm.toggleRecord(say) },
+                onPlay = { slow -> vm.play(unit, NARRATOR, say, slow) },
+                onPlayTake = { vm.playTake() },
+                action = {
+                    PrimaryButton(
+                        stringResource(if (last) Res.string.course_finish else Res.string.course_next),
+                        onClick = { if (last) finish() else index++ },
+                    )
+                },
+            )
+        } else {
+            CourseActions { PrimaryButton(stringResource(Res.string.course_continue), onClick = finish) }
+        }
     }) {
         LessonHeroSurface(kicker = stringResource(Res.string.course_task_kicker)) {
             Text(outline.task, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
         }
-        Note(stringResource(Res.string.course_task_soon))
-        if (outline.canDo.isNotEmpty()) {
+        if (index == 0) Note(stringResource(Res.string.course_task_soon))
+        if (say != null) {
+            Text(
+                stringResource(Res.string.course_task_say, index + 1, lines.size),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            // An English sentence reads left to right in every interface language.
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                Text(say, Modifier.fillMaxWidth(), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
+            }
+            TakeResult(vm)
+        } else if (outline.canDo.isNotEmpty()) {
             CourseSection(stringResource(Res.string.course_task_goals)) {
                 outline.canDo.forEach { goal ->
                     Row(horizontalArrangement = Arrangement.spacedBy(Space.x12)) {

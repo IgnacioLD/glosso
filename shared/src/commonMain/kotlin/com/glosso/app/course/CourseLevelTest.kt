@@ -88,6 +88,48 @@ fun LevelTestScreen(vm: CourseViewModel, onBack: () -> Unit, onPlaced: (level: S
     }
 }
 
+/** A review ([REVIEW]): a few questions from units already passed, and how many came out right. */
+@Composable
+internal fun ReviewScreen(vm: CourseViewModel, onBack: () -> Unit) {
+    val state by vm.jumpTest.collectAsState()
+    val test = state.test?.takeIf { it.target == REVIEW }
+    val eyebrow = stringResource(Res.string.course_review_eyebrow)
+    val item = test?.current
+    when {
+        state.error != null -> CourseScaffold(eyebrow, null, onBack, bottom = {}) {
+            ErrorState(onRetry = { vm.startReview() }, detail = state.error)
+        }
+
+        test == null -> CourseScaffold(eyebrow, null, onBack, bottom = {}) {
+            LoadingState(Modifier.padding(vertical = Space.x32), label = stringResource(Res.string.course_loading))
+        }
+
+        item == null -> CourseScaffold(eyebrow, 1f, onBack, bottom = {
+            CourseActions {
+                PrimaryButton(stringResource(Res.string.course_finish), onClick = onBack)
+                QuietTextButton(stringResource(Res.string.course_review_again), onClick = { vm.startReview() }, modifier = Modifier.fillMaxWidth())
+            }
+        }) {
+            Text(
+                stringResource(Res.string.course_review_done_title),
+                style = MaterialTheme.typography.headlineLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                stringResource(Res.string.course_review_done_body, test.right, test.total),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        else -> key(test.answers.size) {
+            TestQuestion(item, test.answers.size, test.total, eyebrow, onBack, play = { vm.playTestItem(item) }) {
+                vm.answerJumpTest(item, it)
+            }
+        }
+    }
+}
+
 /**
  * The jump test ([JumpTest]) towards the shut unit of [target]: the same questions as
  * the level test, drawn from the units it would skip. Passing opens the unit.

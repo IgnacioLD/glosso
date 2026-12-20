@@ -14,7 +14,7 @@
     <string name="course_help_practice">Короткие упражнения: от понимания до речи</string>
     <string name="course_help_sound">Один звук: услышать и произнести правильно</string>
     <string name="course_help_rehearsal">Произнесите вслух свою роль в разговоре</string>
-    <string name="course_help_task">Разговор с репетитором. Скоро</string>
+    <string name="course_help_task">Произнесите свои реплики вслух. Репетитор скоро появится</string>
     <string name="course_help_fluency">Отвечайте быстро, не задумываясь</string>
 
     <string name="course_level_a1">Основы: представиться, сделать покупки, сориентироваться</string>
@@ -116,7 +116,7 @@
     <string name="course_show_example">Показать пример</string>
 
     <string name="course_task_kicker">Ваше задание</string>
-    <string name="course_task_soon">Разговоры с репетитором скоро появятся. А пока прочитайте задание и попробуйте выполнить его вслух самостоятельно.</string>
+    <string name="course_task_soon">Разговоры с репетитором скоро появятся. А пока произносите свои реплики вслух, и Glosso оценит ваше произношение.</string>
     <string name="course_task_goals">Что проверит репетитор</string>
 
     <string name="course_repeat">Повторить</string>

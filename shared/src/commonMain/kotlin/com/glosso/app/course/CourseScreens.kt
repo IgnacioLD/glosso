@@ -85,12 +85,17 @@ fun CourseTab(vm: CourseViewModel) {
         })
         return
     }
+    if (route == CourseRoute.Review) {
+        ReviewScreen(vm, onBack = { vm.back() })
+        return
+    }
     val unitId = when (route) {
         is CourseRoute.JumpTest -> route.id
+        is CourseRoute.UnitDone -> route.id
         is CourseRoute.Unit -> route.id
         is CourseRoute.Step -> route.id
         is CourseRoute.Reading -> route.id
-        CourseRoute.Map, CourseRoute.LevelTest -> null
+        CourseRoute.Map, CourseRoute.LevelTest, CourseRoute.Review -> null
     }
     val unitOutline = outline?.units?.firstOrNull { it.id == unitId }
     if (outline == null || unitOutline == null) {
@@ -101,6 +106,7 @@ fun CourseTab(vm: CourseViewModel) {
     val states = unitStates(outline.units, { u, s -> stepKey(u, s) in done }, start, startUnit)
     val unitState = states.first { it.unit.id == unitOutline.id }
     when {
+        route is CourseRoute.UnitDone -> UnitDoneScreen(vm, unitState, states.getOrNull(states.indexOf(unitState) + 1))
         route is CourseRoute.JumpTest -> JumpTestScreen(vm, unitState, onBack = { vm.back() }) { vm.open(CourseRoute.Unit(unitOutline.id)) }
         unit != null && route is CourseRoute.Step -> StepScreen(vm, outline, unitState, unit, route.step)
         unit != null && route is CourseRoute.Reading -> ReadingScreen(vm, outline, unitState, unit, route.reading)
@@ -224,6 +230,13 @@ private fun CourseMap(vm: CourseViewModel, state: CourseState, done: Set<String>
                     onClick = { vm.open(CourseRoute.LevelTest) },
                     modifier = Modifier.fillMaxWidth(),
                 )
+                if (states.any { unitPassed(it.unit.id, isDone) }) {
+                    QuietTextButton(
+                        text = stringResource(Res.string.course_review_take),
+                        onClick = { vm.open(CourseRoute.Review) },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
                 if (outline.story.title.isNotBlank()) {
                     Spacer(Modifier.height(Space.x32))
                     SectionLabel(outline.story.title)
@@ -390,6 +403,49 @@ private fun UnitRow(state: UnitState, waiting: Boolean, onClick: () -> Unit) {
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(Sizes.iconSmall),
             )
+        }
+    }
+}
+
+/** The end of a unit: what the learner can do now, then on to the next one or back for the extras. */
+@Composable
+private fun UnitDoneScreen(vm: CourseViewModel, unitState: UnitState, next: UnitState?) {
+    val outline = unitState.unit
+    CourseScaffold(
+        eyebrow = stringResource(Res.string.course_level_unit, outline.level, unitState.number),
+        progress = 1f,
+        onBack = { vm.back() },
+        bottom = {
+            CourseActions {
+                if (next != null) {
+                    PrimaryButton(
+                        stringResource(Res.string.course_done_next, next.unit.title),
+                        onClick = { vm.open(CourseRoute.Unit(next.unit.id)) },
+                    )
+                }
+                QuietTextButton(
+                    stringResource(Res.string.course_done_extras),
+                    onClick = { vm.open(CourseRoute.Unit(outline.id)) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        },
+    ) {
+        Text(
+            stringResource(Res.string.course_done_title),
+            style = MaterialTheme.typography.headlineLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Text(outline.title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (outline.canDo.isNotEmpty()) {
+            CourseSection(stringResource(Res.string.course_done_can)) {
+                outline.canDo.forEach { goal ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(Space.x12)) {
+                        Tick()
+                        Text(goal, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+                    }
+                }
+            }
         }
     }
 }

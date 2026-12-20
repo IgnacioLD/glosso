@@ -172,4 +172,17 @@ class LevelTestTest {
         assertEquals(listOf(true, true, true, true, true, true, false, false), jumped.map { it.open })
         assertEquals("a1-u06", nextStep(jumped)?.first?.unit?.id)
     }
+
+    @Test
+    fun `a review draws from passed units only, and opens nothing`() {
+        val units = (1..6).map { UnitOutline("a1-u0$it", "A1", "") }
+        val done = { u: String, _: String -> u in setOf("a1-u01", "a1-u02", "a1-u03", "a1-u04") }
+        val picked = reviewUnits(units, done, seed = 3)
+        assertEquals(REVIEW_UNITS, picked.size)
+        assertTrue(picked.all { it.id <= "a1-u04" })
+        assertTrue(reviewUnits(units, { _, _ -> false }, seed = 3).isEmpty())
+        val pool = (1..8).map { TestItem("A1", "a1-u01", ex("q$it", "gap")) }
+        val review = JumpTest(REVIEW, pool, seed = 1, questions = REVIEW_QUESTIONS)
+        assertEquals(REVIEW_QUESTIONS, review.total)
+    }
 }

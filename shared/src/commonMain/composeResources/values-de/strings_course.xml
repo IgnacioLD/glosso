@@ -14,7 +14,7 @@
     <string name="course_help_practice">Kurze Übungen, vom Verstehen bis zum Sprechen</string>
     <string name="course_help_sound">Ein Laut zum Hören und richtig Sagen</string>
     <string name="course_help_rehearsal">Sprich deinen Teil eines Gesprächs laut</string>
-    <string name="course_help_task">Sprich mit einem Tutor. Bald verfügbar</string>
+    <string name="course_help_task">Sprich deinen Teil laut. Tutor bald verfügbar</string>
     <string name="course_help_fluency">Antworte schnell, ohne nachzudenken</string>
 
     <string name="course_level_a1">Die Grundlagen: sich vorstellen, einkaufen und sich zurechtfinden</string>
@@ -116,7 +116,7 @@
     <string name="course_show_example">Beispiel zeigen</string>
 
     <string name="course_task_kicker">Deine Aufgabe</string>
-    <string name="course_task_soon">Gespräche mit einem Tutor kommen bald. Lies die Aufgabe bis dahin und probiere sie allein laut aus.</string>
+    <string name="course_task_soon">Gespräche mit einem Tutor kommen bald. Sprich bis dahin deinen Teil laut, und Glosso bewertet deine Aussprache.</string>
     <string name="course_task_goals">Was der Tutor prüft</string>
 
     <string name="course_repeat">Wiederholen</string>

@@ -48,6 +48,10 @@ sealed interface CourseRoute {
     data object LevelTest : CourseRoute
     /** The test that opens the shut unit [id] for a learner who knows what comes before it. */
     data class JumpTest(val id: String) : CourseRoute
+    /** The unit [id] just finished: what the learner can do now, and the way on. */
+    data class UnitDone(val id: String) : CourseRoute
+    /** A short quiz over units already passed. */
+    data object Review : CourseRoute
 }
 
 /** A jump test while it runs: its units loading, or the test itself. */
@@ -170,7 +174,8 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
             is CourseRoute.Step -> loadUnit(route.id)
             is CourseRoute.Reading -> loadUnit(route.id)
             is CourseRoute.JumpTest -> startJumpTest(route.id)
-            CourseRoute.LevelTest, CourseRoute.Map -> Unit
+            CourseRoute.Review -> startReview()
+            is CourseRoute.UnitDone, CourseRoute.LevelTest, CourseRoute.Map -> Unit
         }
     }
 
@@ -197,7 +202,7 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
                 .onFailure { e ->
                     if (e is CancellationException) throw e
                     _levelTest.value = LevelTestState(loading = false, error = networkOrServerError(services.connectivity))
-                    UsageEvents.appError("content_failed", "level_test", e)
+                    UsageEvents.appError("content_failed", "lessons", e)
                 }
         }
     }
@@ -233,7 +238,33 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
                 .onFailure { e ->
                     if (e is CancellationException) throw e
                     _jumpTest.value = JumpTestState(loading = false, error = networkOrServerError(services.connectivity))
-                    UsageEvents.appError("content_failed", "jump_test", e)
+                    UsageEvents.appError("content_failed", "lessons", e)
+                }
+        }
+    }
+
+    /** Starts a review: a few questions from units already passed, kept ones first in line when offline. */
+    fun startReview() {
+        levelTestJob?.cancel()
+        _jumpTest.value = JumpTestState()
+        levelTestJob = viewModelScope.launch {
+            runCatching {
+                val ready = state.first { !it.loading || it.outline != null }
+                val outline = ready.outline ?: error(ready.error ?: "No course")
+                val seed = Random.nextInt()
+                val sources = reviewUnits(outline.units, { u, s -> CourseProgress.isDone(u, s) }, seed)
+                val units = coroutineScope {
+                    sources.map { u -> async { u to (ready.units[u.id] ?: repository.unit(ready.language, u)) } }.awaitAll()
+                }
+                _state.update { s -> s.copy(units = s.units + units.map { (u, unit) -> u.id to unit }) }
+                JumpTest(REVIEW, units.flatMap { (u, unit) -> testItems(u.level, unit) }, seed, questions = REVIEW_QUESTIONS)
+                    .also { check(it.total > 0) { "Nothing to review" } }
+            }
+                .onSuccess { test -> _jumpTest.value = JumpTestState(loading = false, test = test) }
+                .onFailure { e ->
+                    if (e is CancellationException) throw e
+                    _jumpTest.value = JumpTestState(loading = false, error = networkOrServerError(services.connectivity))
+                    UsageEvents.appError("content_failed", "lessons", e)
                 }
         }
     }
@@ -241,7 +272,7 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
     /** Answers [item]; a second tap is ignored. A passed test opens its unit at once, so leaving the result screen loses nothing. */
     fun answerJumpTest(item: TestItem, correct: Boolean) {
         _jumpTest.update { s -> if (s.test?.current != item) s else s.copy(test = s.test.answered(correct)) }
-        _jumpTest.value.test?.takeIf { it.passed }?.let { CourseProgress.skipTo(it.target) }
+        _jumpTest.value.test?.takeIf { it.passed && it.target != REVIEW }?.let { CourseProgress.skipTo(it.target) }
         stopAudio()
     }
 
@@ -257,15 +288,30 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
             is CourseRoute.Step -> CourseRoute.Unit(r.id)
             is CourseRoute.Reading -> CourseRoute.Unit(r.id)
             is CourseRoute.JumpTest -> CourseRoute.Unit(r.id)
+            is CourseRoute.UnitDone -> CourseRoute.Unit(r.id)
             else -> CourseRoute.Map
         },
     )
 
     /** Marks [step] done and moves on to the unit's next core step, or back to the unit after the last or after an extra. */
     fun finishStep(unit: String, step: String) {
+        val isDone = { u: String, s: String -> CourseProgress.isDone(u, s) }
+        val wasPassed = unitPassed(unit, isDone)
+        val untouched = COURSE_STEPS.none { isDone(unit, it) }
+        val fresh = !isDone(unit, step)
         CourseProgress.complete(unit, step)
+        val level = _state.value.outline?.units?.firstOrNull { it.id == unit }?.level.orEmpty()
+        if (untouched) UsageEvents.unitStarted(unit, level)
+        if (fresh) UsageEvents.courseStep(unit, step)
         val after = stepAfter(step)
-        open(if (after == null) CourseRoute.Unit(unit) else CourseRoute.Step(unit, after))
+        open(
+            when {
+                // The step that completes the unit ends on its closing screen, whatever order the steps were done in.
+                !wasPassed && unitPassed(unit, isDone) -> CourseRoute.UnitDone(unit).also { UsageEvents.unitCompleted(unit, level) }
+                after != null -> CourseRoute.Step(unit, after)
+                else -> CourseRoute.Unit(unit)
+            },
+        )
     }
 
     /** Plays one course clip; a text without a recorded clip stays silent rather than speaking with another voice. */

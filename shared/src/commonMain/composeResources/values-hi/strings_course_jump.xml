@@ -11,4 +11,14 @@
     <string name="course_jump_retry">फिर से कोशिश करें</string>
     <string name="course_jump_back">यूनिट पर वापस</string>
     <string name="course_jump_level">छोटा टेस्ट देकर %1$s से शुरू करें</string>
+    <string name="course_done_title">यूनिट पूरी हुई</string>
+    <string name="course_done_can">अब आप यह कर सकते हैं</string>
+    <string name="course_done_next">आगे: %1$s</string>
+    <string name="course_done_extras">इस यूनिट के अतिरिक्त अभ्यास देखें</string>
+    <string name="course_review_take">पूरी की गई यूनिट दोहराएँ</string>
+    <string name="course_review_eyebrow">दोहराव</string>
+    <string name="course_review_done_title">दोहराव पूरा हुआ</string>
+    <string name="course_review_done_body">आपके %2$d में से %1$d जवाब सही हैं।</string>
+    <string name="course_review_again">एक और दोहराव</string>
+    <string name="course_task_say">अपना हिस्सा ज़ोर से बोलें (%2$d में से %1$d)</string>
 </resources>

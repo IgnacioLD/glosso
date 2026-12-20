@@ -11,4 +11,14 @@
     <string name="course_jump_retry">Попробовать ещё раз</string>
     <string name="course_jump_back">Назад к разделу</string>
     <string name="course_jump_level">Начать с %1$s после короткого теста</string>
+    <string name="course_done_title">Раздел пройден</string>
+    <string name="course_done_can">Теперь вы умеете</string>
+    <string name="course_done_next">Дальше: %1$s</string>
+    <string name="course_done_extras">Посмотреть дополнения к этому разделу</string>
+    <string name="course_review_take">Повторить пройденные разделы</string>
+    <string name="course_review_eyebrow">Повторение</string>
+    <string name="course_review_done_title">Повторение закончено</string>
+    <string name="course_review_done_body">Правильных ответов: %1$d из %2$d.</string>
+    <string name="course_review_again">Ещё одно повторение</string>
+    <string name="course_task_say">Произнесите свою реплику вслух (%1$d из %2$d)</string>
 </resources>

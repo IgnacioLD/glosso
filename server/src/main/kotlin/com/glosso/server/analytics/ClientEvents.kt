@@ -65,7 +65,13 @@ object ClientEvents {
         "onboarding", "level_picker", "download_sheet",
     )
     private val SCREEN = OneOf(SCREENS)
-    private val LESSON_STEP = OneOf(setOf("review", "context", "base", "exercises", "speak", "drills", "summary"))
+    // The lesson player's steps, then the course's: a course unit reports as a lesson.
+    private val LESSON_STEP = OneOf(
+        setOf(
+            "review", "context", "base", "exercises", "speak", "drills", "summary",
+            "episode", "discover", "explanation", "practice", "sound", "rehearsal", "task", "fluency",
+        ),
+    )
     private val DOWNLOAD_KIND = OneOf(setOf("lesson", "model"))
 
     val ERROR_KINDS = setOf(

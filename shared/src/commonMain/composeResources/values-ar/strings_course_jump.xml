@@ -11,4 +11,14 @@
     <string name="course_jump_retry">حاول مرة أخرى</string>
     <string name="course_jump_back">العودة إلى الوحدة</string>
     <string name="course_jump_level">ابدأ من %1$s باختبار قصير</string>
+    <string name="course_done_title">انتهت الوحدة</string>
+    <string name="course_done_can">الآن تستطيع</string>
+    <string name="course_done_next">التالي: %1$s</string>
+    <string name="course_done_extras">عرض إضافات هذه الوحدة</string>
+    <string name="course_review_take">راجع الوحدات المنتهية</string>
+    <string name="course_review_eyebrow">مراجعة</string>
+    <string name="course_review_done_title">انتهت المراجعة</string>
+    <string name="course_review_done_body">أجبت إجابة صحيحة عن %1$d من %2$d.</string>
+    <string name="course_review_again">مراجعة أخرى</string>
+    <string name="course_task_say">قل دورك بصوت عالٍ (%1$d من %2$d)</string>
 </resources>

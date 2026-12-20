@@ -15,7 +15,7 @@
     <string name="course_help_practice">Short exercises, from understanding to saying it</string>
     <string name="course_help_sound">One sound to hear and say well</string>
     <string name="course_help_rehearsal">Say your part of a conversation out loud</string>
-    <string name="course_help_task">Talk with a tutor. Coming soon</string>
+    <string name="course_help_task">Say your part aloud. Tutor coming soon</string>
     <string name="course_help_fluency">Answer fast, without thinking</string>
 
     <string name="course_level_a1">The basics: introduce yourself, shop and get around</string>
@@ -117,7 +117,7 @@
     <string name="course_show_example">Show an example</string>
 
     <string name="course_task_kicker">Your mission</string>
-    <string name="course_task_soon">Conversations with a tutor are coming soon. For now, read the mission and try it out loud on your own.</string>
+    <string name="course_task_soon">Conversations with a tutor are coming soon. For now, say your part aloud and Glosso scores your pronunciation.</string>
     <string name="course_task_goals">What the tutor will check</string>
 
     <string name="course_repeat">Repeat</string>

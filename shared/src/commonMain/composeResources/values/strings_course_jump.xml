@@ -11,4 +11,14 @@
     <string name="course_jump_retry">Try again</string>
     <string name="course_jump_back">Back to the unit</string>
     <string name="course_jump_level">Start at %1$s with a short test</string>
+    <string name="course_done_title">Unit finished</string>
+    <string name="course_done_can">Now you can</string>
+    <string name="course_done_next">Next: %1$s</string>
+    <string name="course_done_extras">See this unit’s extras</string>
+    <string name="course_review_take">Review finished units</string>
+    <string name="course_review_eyebrow">Review</string>
+    <string name="course_review_done_title">Review done</string>
+    <string name="course_review_done_body">You got %1$d of %2$d right.</string>
+    <string name="course_review_again">Another review</string>
+    <string name="course_task_say">Say your part aloud (%1$d of %2$d)</string>
 </resources>

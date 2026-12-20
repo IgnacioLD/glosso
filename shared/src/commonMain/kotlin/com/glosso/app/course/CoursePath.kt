@@ -9,6 +9,15 @@ val EXTRA_STEPS = listOf("discover", "fluency", "task")
 /** The steps that make the unit: what Today proposes and what its progress counts. */
 val CORE_STEPS = COURSE_STEPS - EXTRA_STEPS.toSet()
 
+/**
+ * What the learner says aloud in the mission while there is no tutor to talk to: their
+ * own lines of the rehearsal, as modelled (the first wording when a line offers two).
+ */
+fun missionLines(unit: CourseUnit): List<String> = unit.rehearsal.lines
+    .filter { it.speaker == "you" }
+    .mapNotNull { it.model?.substringBefore(" / ")?.trim()?.takeIf(String::isNotEmpty) }
+    .distinct()
+
 /** The step [step] leads on to: the next core one; an extra, or the last core step, leads back to the unit. */
 fun stepAfter(step: String): String? = CORE_STEPS.getOrNull(CORE_STEPS.indexOf(step) + 1).takeIf { step in CORE_STEPS }
 
