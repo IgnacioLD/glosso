@@ -3,8 +3,9 @@
 ## 1. Authority
 
 The backend is the authority for feature flags and the client version policy. The client never decides or
-writes any of it. Glosso is free for everyone: there are no plans, prices, entitlements or phases (see
-`docs/BILLING.md`).
+writes any of it. The course is free for everyone: there are no plans, prices, entitlements or phases in
+this contract. The one thing support changes, the tutor's patron allowance, lives in
+`docs/TUTOR-CHAT-CONTRACT.md` (see `docs/BILLING.md`).
 
 ## 2. User identity
 
