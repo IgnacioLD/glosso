@@ -131,9 +131,10 @@
     <string name="course_test_progress">Frage %1$d von %2$d</string>
     <string name="course_test_dont_know">Weiß ich nicht</string>
     <string name="course_test_result_title">Du startest bei %1$s</string>
-    <string name="course_test_result_body">Der Kurs beginnt bei %1$s, Einheit 1. Die Einheiten davor bleiben offen, und du kannst den Test unter Lektionen wiederholen.</string>
+    <string name="course_test_result_body">Der Kurs beginnt bei %1$s, Einheit 1. Du kannst den Test unter Lektionen wiederholen.</string>
+    <string name="course_test_result_below">Die Einheiten der Stufen davor bleiben ebenfalls offen.</string>
     <string name="course_test_start">Bei %1$s starten</string>
     <string name="course_test_take">Einstufungstest machen</string>
     <string name="course_news_title">Glosso ist jetzt ein vollständiger Englischkurs</string>
-    <string name="course_news_body">Von A1 bis C1: ein Jahr in Bristol in kurzen Einheiten, in denen du vom ersten Tag an sprichst. Du startest bei %1$s, dem Niveau deiner Lektionen. Deine Lektionen nach Thema und dein Fortschritt sind in der Bibliothek.</string>
+    <string name="course_news_body">Von A1 bis C1: ein Jahr in Bristol in kurzen Einheiten, in denen du vom ersten Tag an sprichst. Du startest bei %1$s, dem Niveau deiner Lektionen. Deine Lektionen nach Thema sind in der Bibliothek, dein Fortschritt bleibt erhalten.</string>
 </resources>

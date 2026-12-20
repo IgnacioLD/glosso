@@ -131,9 +131,10 @@
     <string name="course_test_progress">Question %1$d sur %2$d</string>
     <string name="course_test_dont_know">Je ne sais pas</string>
     <string name="course_test_result_title">Tu commences au niveau %1$s</string>
-    <string name="course_test_result_body">Le cours s’ouvre au niveau %1$s, unité 1. Les unités précédentes restent ouvertes, et tu peux refaire le test depuis Leçons.</string>
+    <string name="course_test_result_body">Le cours s’ouvre au niveau %1$s, unité 1. Tu peux refaire le test depuis Leçons.</string>
+    <string name="course_test_result_below">Les unités des niveaux précédents restent ouvertes, elles aussi.</string>
     <string name="course_test_start">Commencer au niveau %1$s</string>
     <string name="course_test_take">Passer le test de niveau</string>
     <string name="course_news_title">Glosso est maintenant un cours d’anglais complet</string>
-    <string name="course_news_body">De A1 à C1 : une année à Bristol en unités courtes où tu parles dès le premier jour. Tu commences au niveau %1$s, celui de tes leçons. Tes leçons par thème et ta progression sont dans Bibliothèque.</string>
+    <string name="course_news_body">De A1 à C1 : une année à Bristol en unités courtes où tu parles dès le premier jour. Tu commences au niveau %1$s, celui de tes leçons. Tes leçons par thème sont dans Bibliothèque, avec ta progression intacte.</string>
 </resources>

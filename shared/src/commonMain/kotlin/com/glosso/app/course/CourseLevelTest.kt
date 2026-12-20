@@ -71,8 +71,9 @@ fun LevelTestScreen(vm: CourseViewModel, onBack: () -> Unit, onPlaced: (level: S
                     color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(levelLine(level), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                val below = if (level == COURSE_LEVELS.first()) "" else " " + stringResource(Res.string.course_test_result_below)
                 Text(
-                    stringResource(Res.string.course_test_result_body, level),
+                    stringResource(Res.string.course_test_result_body, level) + below,
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

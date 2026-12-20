@@ -315,8 +315,9 @@ private fun PlacementPage(onTest: () -> Unit, onZero: () -> Unit, onBack: () -> 
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = Sizes.touch)
-                .padding(start = Space.gutter, end = Space.x12, top = Space.x16),
+                .padding(start = Space.gutter, end = Space.x12, top = Space.x16)
+                // As tall as the other pages' header with its skip button, so the logo stays put.
+                .heightIn(min = Sizes.touch),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             GlossoWordmark(Modifier.weight(1f))
