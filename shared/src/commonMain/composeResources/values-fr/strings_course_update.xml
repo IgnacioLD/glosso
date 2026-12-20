@@ -2,10 +2,10 @@
 <resources>
     <string name="course_update_new_body">De A1 à C1, en unités courtes. Chaque unité est un épisode d’une histoire à Bristol : tu l’écoutes, tu le comprends et tu le dis à voix haute. Glosso reste gratuit et open source.</string>
     <string name="course_update_keep_title">Tu n’as rien perdu</string>
-    <string name="course_update_keep_body">Tes leçons par thèmes sont maintenant dans Bibliothèque, avec les histoires et les exercices, et toute ta progression. Ta série et tes succès ne changent pas.</string>
-    <string name="course_update_place_title">Tu commences en %1$s</string>
+    <string name="course_update_keep_body">Tes leçons par thème sont maintenant dans Bibliothèque, à côté des histoires et des exercices, avec toute ta progression. Ta série et tes réalisations ne changent pas.</string>
+    <string name="course_update_place_title">Tu commences au niveau %1$s</string>
     <string name="course_update_place_body">C’est le niveau de tes leçons. Pour le vérifier, le test de niveau prend quelques minutes, et tu peux le refaire quand tu veux depuis Leçons.</string>
-    <string name="course_update_stay">Rester en %1$s</string>
+    <string name="course_update_stay">Rester au niveau %1$s</string>
     <string name="course_episode_heard">Je l’ai déjà écouté : passer aux questions</string>
     <string name="course_play_again">Réécouter</string>
 </resources>
