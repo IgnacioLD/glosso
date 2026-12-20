@@ -219,16 +219,16 @@ class DownloadEngineTest {
             // downloading, yet not every file has started. The bar used to sit at
             // 0% here until the last file reported its Content-Length.
             val gate = CompletableDeferred<Unit>()
-            fun quick(name: String): DownloadFile = file(name) { report ->
-                report(50, 100)
-                report(100, 100)
+            // Which file gets the single permit first is up to the dispatcher, so the
+            // roles go by arrival: the first to run finishes, the rest block mid-flight.
+            val arrivals = AtomicInteger(0)
+            val files = listOf("f0", "f1", "f2").map { name ->
+                file(name) { report ->
+                    report(50, 100)
+                    if (arrivals.getAndIncrement() > 0) gate.await()
+                    report(100, 100)
+                }
             }
-            fun blocked(name: String): DownloadFile = file(name) { report ->
-                report(50, 100)
-                gate.await()
-                report(100, 100)
-            }
-            val files = listOf(quick("f0"), blocked("f1"), quick("f2"))
             val item = DownloadItem("lesson:x", DownloadKind.LESSON, "Lesson", DownloadPriority.NORMAL, files)
             val engine = engine(scope, maxParallel = 1)
             val handle = engine.enqueue(item)
