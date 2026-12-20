@@ -141,11 +141,15 @@ android {
             dimension = "distribution"
             buildConfigField("boolean", "USAGE_STATISTICS_DEFAULT", "false")
             buildConfigField("boolean", "USAGE_STATISTICS_ASK", "true")
+            // The tutor's voice chat (Cartesia, not free software) is offered unless turned off in Settings.
+            buildConfigField("boolean", "ONLINE_TUTOR_DEFAULT", "true")
         }
         create("fdroid") {
             dimension = "distribution"
             buildConfigField("boolean", "USAGE_STATISTICS_DEFAULT", "false")
             buildConfigField("boolean", "USAGE_STATISTICS_ASK", "false")
+            // F-Droid: the online tutor (Cartesia, NonFreeNet) stays hidden until turned on in Settings.
+            buildConfigField("boolean", "ONLINE_TUTOR_DEFAULT", "false")
         }
     }
 

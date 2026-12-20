@@ -40,4 +40,9 @@ class FdroidFlavorTest {
     fun `usage statistics are off until the learner turns them on`() {
         assertEquals(false, BuildConfig.USAGE_STATISTICS_DEFAULT)
     }
+
+    @Test
+    fun `the online tutor is off until the learner turns it on`() {
+        assertEquals(false, BuildConfig.ONLINE_TUTOR_DEFAULT)
+    }
 }

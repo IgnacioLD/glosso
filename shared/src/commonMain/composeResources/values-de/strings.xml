@@ -521,6 +521,9 @@
     <string name="settings_sounds_toggle">Töne abspielen</string>
     <string name="settings_pronunciation_only">Nur Aussprache</string>
     <string name="settings_pronunciation_only_desc">Lektionen starten direkt bei der Aussprache, ohne Geschichte, Übungen und „Du bist dran“.</string>
+    <string name="settings_online_tutor">Online-Tutor</string>
+    <string name="settings_online_tutor_desc">Das Sprachgespräch nach dem Einstufungstest nutzt Cartesia, einen Online-Dienst, der keine freie Software ist. Der Ton des Gesprächs geht dorthin, und die Aufnahme wird am Ende gelöscht.</string>
+    <string name="settings_online_tutor_switch">Sprachgespräch anbieten</string>
     <string name="translation_show">Übersetzung anzeigen</string>
     <string name="translation_hide">Übersetzung ausblenden</string>
     <string name="practice_work_on_plain">Ein Laut braucht Übung</string>

@@ -60,6 +60,8 @@ data class LevelTest(
     val answers: List<Pair<TestItem, Boolean>> = emptyList(),
     /** Where the staircase stands, an index of [COURSE_LEVELS]; it starts in the middle. */
     val step: Int = COURSE_LEVELS.size / 2,
+    /** How many questions the learner answered "I don't know". */
+    val skipped: Int = 0,
 ) {
     val current: TestItem? =
         if (answers.size >= LEVEL_TEST_QUESTIONS) null
@@ -70,10 +72,11 @@ data class LevelTest(
     /** The level the answers so far place the learner at. */
     val result: String get() = placedLevel(answers.map { it.first.level to it.second })
 
-    fun answered(correct: Boolean): LevelTest {
+    /** Answers the current item; [skipped] is "I don't know", a wrong answer that also counts as skipped. */
+    fun answered(correct: Boolean, skipped: Boolean = false): LevelTest {
         val item = current ?: return this
         val next = (step + if (correct) 1 else -1).coerceIn(0, COURSE_LEVELS.lastIndex)
-        return copy(answers = answers + (item to correct), step = next)
+        return copy(answers = answers + (item to correct), step = next, skipped = this.skipped + if (skipped) 1 else 0)
     }
 }
 

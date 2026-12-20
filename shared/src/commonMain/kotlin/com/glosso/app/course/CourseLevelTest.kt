@@ -60,7 +60,7 @@ fun LevelTestScreen(vm: CourseViewModel, onBack: () -> Unit, onPlaced: (level: S
             LoadingState(Modifier.padding(vertical = Space.x32), label = stringResource(Res.string.course_loading))
         }
 
-        item == null -> LevelTestResult(vm, test.result, eyebrow, onBack, onPlaced)
+        item == null -> LevelTestResult(vm, test, eyebrow, onBack, onPlaced)
 
         else -> key(test.answers.size) {
             TestQuestion(vm, item, test.answers.size, eyebrow, onBack)
@@ -88,7 +88,7 @@ private fun TestQuestion(vm: CourseViewModel, item: TestItem, asked: Int, eyebro
             }
             QuietTextButton(
                 stringResource(Res.string.course_test_dont_know),
-                onClick = { vm.answerLevelTest(item, false) },
+                onClick = { vm.answerLevelTest(item, false, skipped = true) },
                 modifier = Modifier.fillMaxWidth(),
             )
         }

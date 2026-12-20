@@ -548,6 +548,9 @@
     <string name="settings_sounds_toggle">Play sounds</string>
     <string name="settings_pronunciation_only">Pronunciation only</string>
     <string name="settings_pronunciation_only_desc">Lessons open directly at pronunciation, skipping the story, exercises and your turn.</string>
+    <string name="settings_online_tutor">Online tutor</string>
+    <string name="settings_online_tutor_desc">The voice chat after the level test uses Cartesia, an online service that is not free software. The audio of the chat goes to it, and the recording is deleted when the chat ends.</string>
+    <string name="settings_online_tutor_switch">Offer the voice chat</string>
     <string name="translation_show">Show translation</string>
     <string name="translation_hide">Hide translation</string>
     <string name="practice_work_on_plain">A sound needs work</string>

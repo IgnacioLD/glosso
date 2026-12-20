@@ -26,9 +26,9 @@ import com.glosso.app.OnboardingStore
 import com.glosso.app.PROGRESS_FILE
 import com.glosso.app.platform.keyValueStore
 import com.glosso.app.readProgressSnapshot
-import com.glosso.app.tutor.CloudTutor
 import com.glosso.app.tutor.PlacementCall
 import com.glosso.app.tutor.TutorEngine
+import com.glosso.app.tutor.placementEngine
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -104,9 +104,10 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
     val levelTest: StateFlow<LevelTestState> = _levelTest.asStateFlow()
     private var levelTestJob: Job? = null
 
-    /** The tutor of the optional placement chat; the cloud one is the only engine so far. */
-    private val tutor: TutorEngine = CloudTutor(api, services.context)
     private val _tutorAvailable = MutableStateFlow(false)
+
+    /** The tutor of the optional placement chat after this test; null when none may be offered. */
+    private var placementTutor: TutorEngine? = null
 
     /** Whether the chat with the tutor can be offered after this test. */
     val tutorAvailable: StateFlow<Boolean> = _tutorAvailable.asStateFlow()
@@ -191,7 +192,10 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
         _placementCall.value?.hangUp()
         _placementCall.value = null
         _tutorAvailable.value = false
-        viewModelScope.launch { _tutorAvailable.value = tutor.placementAvailable() }
+        // The engine is picked per test, so a change in Settings counts from the next one.
+        val tutor = placementEngine(api, services.context)
+        placementTutor = tutor
+        if (tutor != null) viewModelScope.launch { _tutorAvailable.value = tutor.placementAvailable() }
         levelTestJob = viewModelScope.launch {
             runCatching {
                 val ready = state.first { !it.loading || it.outline != null }
@@ -213,14 +217,15 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
     }
 
     /** Starts the placement chat at [level], the test's result; at most one per test. */
-    fun startPlacementCall(level: String) {
+    fun startPlacementCall(test: LevelTest) {
         if (_placementCall.value != null) return
-        _placementCall.value = tutor.startPlacement(level, viewModelScope)
+        val tutor = placementTutor ?: return
+        _placementCall.value = tutor.startPlacement(test.result, test.skipped, test.answers.size, viewModelScope)
     }
 
     /** Answers [item]; a second tap on an item already answered is ignored. */
-    fun answerLevelTest(item: TestItem, correct: Boolean) {
-        _levelTest.update { s -> if (s.test?.current != item) s else s.copy(test = s.test.answered(correct)) }
+    fun answerLevelTest(item: TestItem, correct: Boolean, skipped: Boolean = false) {
+        _levelTest.update { s -> if (s.test?.current != item) s else s.copy(test = s.test.answered(correct, skipped)) }
         stopAudio()
     }
 

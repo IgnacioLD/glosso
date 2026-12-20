@@ -521,6 +521,9 @@
     <string name="settings_sounds_toggle">Reproducir sonidos</string>
     <string name="settings_pronunciation_only">Solo pronunciación</string>
     <string name="settings_pronunciation_only_desc">Las lecciones se abren directamente en pronunciación, sin la historia, los ejercicios ni tu turno.</string>
+    <string name="settings_online_tutor">Tutor en línea</string>
+    <string name="settings_online_tutor_desc">La charla de voz tras la prueba de nivel usa Cartesia, un servicio en línea que no es software libre. El audio de la charla le llega y la grabación se borra cuando termina.</string>
+    <string name="settings_online_tutor_switch">Ofrecer la charla de voz</string>
     <string name="translation_show">Ver traducción</string>
     <string name="translation_hide">Ocultar traducción</string>
     <string name="practice_work_on_plain">Un sonido necesita trabajo</string>

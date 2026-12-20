@@ -141,7 +141,7 @@
     <!-- The optional chat with the tutor after the level test -->
     <string name="course_tutor_offer_title">Per Gespräch feinjustieren</string>
     <string name="course_tutor_offer_body">Ein freiwilliges Gespräch auf Englisch mit dem Tutor, etwa 3 Minuten. Es kann deinen Start um eine Stufe nach oben oder unten verschieben.</string>
-    <string name="course_tutor_online">Nutzt einen Online-Sprachdienst (Cartesia): Deine Stimme geht nur während des Anrufs dorthin.</string>
+    <string name="course_tutor_online">Nutzt Cartesia, einen Online-Sprachdienst: Deine Stimme geht während des Gesprächs dorthin, und die Aufnahme wird am Ende gelöscht.</string>
     <string name="course_tutor_talk">3 Minuten mit dem Tutor sprechen</string>
     <string name="course_tutor_eyebrow">Gespräch mit dem Tutor</string>
     <string name="course_tutor_connecting">Verbindung zum Tutor</string>
@@ -157,5 +157,4 @@
     <string name="course_tutor_failed">Der Tutor war nicht erreichbar, also bleibt das Niveau des Tests.</string>
     <string name="course_tutor_mic">Das Gespräch braucht das Mikrofon. Erlaube es in den Systemeinstellungen oder starte ohne Gespräch.</string>
     <string name="course_news_title">Glosso ist jetzt ein vollständiger Englischkurs</string>
-    <string name="course_news_body">Von A1 bis C1: ein Jahr in Bristol in kurzen Einheiten, in denen du vom ersten Tag an sprichst. Du startest bei %1$s, dem Niveau deiner Lektionen. Deine Lektionen nach Thema sind in der Bibliothek, dein Fortschritt bleibt erhalten.</string>
 </resources>

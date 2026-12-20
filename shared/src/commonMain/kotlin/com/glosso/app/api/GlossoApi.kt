@@ -102,7 +102,7 @@ data class TutorSession(
 private data class TutorAvailability(val available: Boolean = false)
 
 @Serializable
-private data class TutorPlacementRequest(val level: String)
+private data class TutorPlacementRequest(val level: String, val skipped: Int, val asked: Int)
 
 /** A non-2xx answer from an account call; [status] tells the UI what to say. */
 class ApiStatusException(val status: Int) : Exception("HTTP $status")
@@ -441,13 +441,16 @@ class GlossoApi(
         return response.status.isSuccess() && response.body<TutorAvailability>().available
     }
 
-    /** Opens a placement call that starts at [level]; [ApiStatusException] when refused (429 over the day's budget). */
-    suspend fun tutorPlacement(level: String): TutorSession =
+    /**
+     * Opens a placement call that starts at [level], after a test where the learner skipped
+     * [skipped] of [asked] questions; [ApiStatusException] when refused (429 over the day's budget).
+     */
+    suspend fun tutorPlacement(level: String, skipped: Int, asked: Int): TutorSession =
         client.post("$baseUrl/v1/tutor/placement") {
             noCache()
             contentType(ContentType.Application.Json)
             if (apiKey.isNotBlank()) headers { append(API_KEY_HEADER, apiKey) }
-            setBody(TutorPlacementRequest(level))
+            setBody(TutorPlacementRequest(level, skipped, asked))
         }.successBody()
 
     /** A practice plan for this learner: weakest sound first, on-theme and on-target. */

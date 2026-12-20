@@ -33,7 +33,7 @@ import com.glosso.app.tutor.CallState
 import com.glosso.app.tutor.KeepScreenOn
 import com.glosso.app.tutor.PlacementCall
 import com.glosso.app.tutor.refinedLevel
-import com.glosso.app.tutor.tutorLevel
+import com.glosso.app.tutor.testUnreliable
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -43,7 +43,8 @@ import org.jetbrains.compose.resources.stringResource
  * says it uses an online service, and "Start at" skips it.
  */
 @Composable
-internal fun LevelTestResult(vm: CourseViewModel, testLevel: String, eyebrow: String, onBack: () -> Unit, onPlaced: (String) -> Unit) {
+internal fun LevelTestResult(vm: CourseViewModel, test: LevelTest, eyebrow: String, onBack: () -> Unit, onPlaced: (String) -> Unit) {
+    val testLevel = test.result
     val available by vm.tutorAvailable.collectAsState()
     val call by vm.placementCall.collectAsState()
     val placement = call
@@ -52,18 +53,18 @@ internal fun LevelTestResult(vm: CourseViewModel, testLevel: String, eyebrow: St
         TutorCallScreen(placement, callState)
         return
     }
-    val level = if (callState == null) testLevel else refinedLevel(testLevel, tutorLevel(testLevel, callState.levelFit))
+    val level = if (callState == null) testLevel else refinedLevel(testLevel, callState.tutorLevel, testUnreliable(test.skipped, test.answers.size))
     var micDenied by rememberSaveable { mutableStateOf(false) }
     val mic = rememberPermissionRequest(AppPermission.MICROPHONE) { granted ->
         micDenied = !granted
-        if (granted) vm.startPlacementCall(testLevel)
+        if (granted) vm.startPlacementCall(test)
     }
     val offer = available && placement == null
     CourseScaffold(eyebrow, 1f, onBack, bottom = {
         CourseActions {
             if (offer) {
                 SecondaryButton(
-                    onClick = { if (mic.isGranted()) vm.startPlacementCall(testLevel) else mic.request() },
+                    onClick = { if (mic.isGranted()) vm.startPlacementCall(test) else mic.request() },
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text(stringResource(Res.string.course_tutor_talk), style = MaterialTheme.typography.labelLarge) }
             }
@@ -107,8 +108,8 @@ private fun tutorVerdict(testLevel: String, level: String, state: CallState): St
     val from = COURSE_LEVELS.indexOf(testLevel)
     val to = COURSE_LEVELS.indexOf(level)
     return when {
-        state.levelFit == null && state.failed -> stringResource(Res.string.course_tutor_failed)
-        state.levelFit == null -> stringResource(Res.string.course_tutor_done_none)
+        state.tutorLevel == null && state.failed -> stringResource(Res.string.course_tutor_failed)
+        state.tutorLevel == null -> stringResource(Res.string.course_tutor_done_none)
         to > from -> stringResource(Res.string.course_tutor_done_up, level)
         to < from -> stringResource(Res.string.course_tutor_done_down, level)
         else -> stringResource(Res.string.course_tutor_done_same, level)

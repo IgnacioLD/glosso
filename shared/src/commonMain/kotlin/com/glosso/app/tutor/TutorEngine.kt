@@ -21,8 +21,8 @@ data class CallState(
     val tutorSpeaking: Boolean = false,
     /** Seconds until the call's hard limit, once it is live. */
     val secondsLeft: Int? = null,
-    /** The tutor's verdict on the start level: `too_easy`, `right` or `too_hard`; null without one. */
-    val levelFit: String? = null,
+    /** The level the tutor found (A1 to C1); null until its report arrives, or when it had none. */
+    val tutorLevel: String? = null,
     /** The call could not start or broke off. */
     val failed: Boolean = false,
 )
@@ -37,8 +37,11 @@ interface TutorEngine {
     /** Whether a placement call can be offered now (the engine is there and, for the cloud, the server allows one). */
     suspend fun placementAvailable(): Boolean
 
-    /** Starts a placement conversation that begins at [level], the question test's result. */
-    fun startPlacement(level: String, scope: CoroutineScope): PlacementCall
+    /**
+     * Starts a placement conversation that begins at [level], the question test's result,
+     * after a test where the learner skipped [skipped] of [asked] questions.
+     */
+    fun startPlacement(level: String, skipped: Int, asked: Int, scope: CoroutineScope): PlacementCall
 }
 
 /** The cloud tutor: Cartesia Managed Agents through the Glosso server (`/v1/tutor/placement`). */
@@ -54,20 +57,35 @@ class CloudTutor(private val api: GlossoApi, private val context: PlatformContex
         }
     }
 
-    override fun startPlacement(level: String, scope: CoroutineScope): PlacementCall =
-        CloudPlacementCall(level, { api.tutorPlacement(level) }, { callAudio(context) }, callSocketClient(), scope)
+    override fun startPlacement(level: String, skipped: Int, asked: Int, scope: CoroutineScope): PlacementCall =
+        CloudPlacementCall(level, { api.tutorPlacement(level, skipped, asked) }, { callAudio(context) }, callSocketClient(), scope)
 }
 
+/** Whether a test where the learner skipped [skipped] of [asked] questions says too little to hold the tutor back. */
+fun testUnreliable(skipped: Int, asked: Int): Boolean = asked == 0 || skipped * 2 >= asked
+
 /**
- * The level the course starts at after the conversation: the tutor's, but never
- * more than one level away from [testLevel], which stays when the tutor gave none.
+ * The level the course starts at after the conversation: the tutor's, at most two
+ * levels above [testLevel] and one below; the tutor's as it is when the test
+ * [unreliable]; [testLevel] when the tutor gave none.
  */
-fun refinedLevel(testLevel: String, tutorLevel: String?): String {
+fun refinedLevel(testLevel: String, tutorLevel: String?, unreliable: Boolean = false): String {
     val test = COURSE_LEVELS.indexOf(testLevel)
     val tutor = COURSE_LEVELS.indexOf(tutorLevel)
-    if (test < 0 || tutor < 0) return testLevel
-    return COURSE_LEVELS[tutor.coerceIn(test - 1, test + 1)]
+    if (tutor < 0) return testLevel
+    if (unreliable || test < 0) return COURSE_LEVELS[tutor]
+    return COURSE_LEVELS[tutor.coerceIn(test - 1, test + 2)]
 }
+
+private val STATED_LEVEL = Regex("""^\s*LEVEL\s*:\s*(A1|A2|B1|B2|C1|C2)\b""", RegexOption.IGNORE_CASE)
+
+/**
+ * The level in a `tutor_report`: the one its summary states ("LEVEL: B2. ..."), C2
+ * read as C1, the course's top; else the one its [levelFit] points to from [level].
+ */
+fun reportedLevel(level: String, summary: String, levelFit: String?): String? =
+    STATED_LEVEL.find(summary)?.groupValues?.get(1)?.uppercase()?.let { if (it == "C2") "C1" else it }
+        ?: tutorLevel(level, levelFit)
 
 /** The level the tutor's [levelFit] for a call that started at [level] points to, or null for none. */
 fun tutorLevel(level: String, levelFit: String?): String? {

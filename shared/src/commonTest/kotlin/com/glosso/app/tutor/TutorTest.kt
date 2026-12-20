@@ -10,13 +10,34 @@ import kotlin.test.assertTrue
 
 class TutorTest {
     @Test
-    fun theTutorMovesTheStartAtMostOneLevel() {
+    fun theTutorRaisesTheStartUpToTwoLevelsAndLowersItByOne() {
         assertEquals("B2", refinedLevel("B1", "B2"))
-        assertEquals("B2", refinedLevel("B1", "C1"), "two up is one up")
+        assertEquals("C1", refinedLevel("B1", "C1"), "two up")
+        assertEquals("B2", refinedLevel("A2", "C1"), "three up is two up")
         assertEquals("A2", refinedLevel("B1", "A1"), "two down is one down")
         assertEquals("B1", refinedLevel("B1", "B1"))
         assertEquals("B1", refinedLevel("B1", null), "no verdict keeps the test's level")
         assertEquals("B1", refinedLevel("B1", "C2"), "an unknown level is no verdict")
+    }
+
+    @Test
+    fun aTestMostlySkippedTakesTheTutorsLevelAsItIs() {
+        assertTrue(testUnreliable(skipped = 6, asked = 12))
+        assertTrue(testUnreliable(skipped = 12, asked = 12))
+        assertTrue(!testUnreliable(skipped = 5, asked = 12))
+        assertEquals("C1", refinedLevel("A1", "C1", unreliable = true))
+        assertEquals("A1", refinedLevel("B2", "A1", unreliable = true))
+        assertEquals("B2", refinedLevel("B2", null, unreliable = true), "still the test's level without a verdict")
+    }
+
+    @Test
+    fun theReportStatesItsLevelElseItsFitCounts() {
+        assertEquals("B2", reportedLevel("A1", "LEVEL: B2. You argued clearly.", "too_easy"))
+        assertEquals("C1", reportedLevel("A1", "  level: c1. Fluent and precise.", null))
+        assertEquals("C1", reportedLevel("B1", "LEVEL: C2. Native-like.", "too_easy"), "C2 is the course's top, C1")
+        assertEquals("A2", reportedLevel("A1", "You did well.", "too_easy"), "no stated level: the fit counts")
+        assertEquals("B1", reportedLevel("B1", "The level is B2.", "right"), "only the fixed form at the start counts")
+        assertNull(reportedLevel("B1", "", ""))
     }
 
     @Test
@@ -28,6 +49,17 @@ class TutorTest {
         assertEquals("C1", tutorLevel("C1", "too_easy"))
         assertNull(tutorLevel("B1", ""))
         assertNull(tutorLevel("B1", "maybe"))
+    }
+
+    @Test
+    fun theOnlineTutorSwitchDecidesWhetherTheChatIsOffered() {
+        val cloud = object : TutorEngine {
+            override suspend fun placementAvailable() = true
+            override fun startPlacement(level: String, skipped: Int, asked: Int, scope: kotlinx.coroutines.CoroutineScope) = error("not here")
+        }
+        assertEquals(cloud, placementEngine(onlineTutor = true, callsSupported = true) { cloud })
+        assertNull(placementEngine(onlineTutor = false, callsSupported = true) { cloud }, "off hides the offer")
+        assertNull(placementEngine(onlineTutor = true, callsSupported = false) { cloud }, "no calls on this platform")
     }
 
     @Test

@@ -521,6 +521,9 @@
     <string name="settings_sounds_toggle">Activer les sons</string>
     <string name="settings_pronunciation_only">Prononciation seulement</string>
     <string name="settings_pronunciation_only_desc">Les leçons s'ouvrent directement sur la prononciation, sans l'histoire, les exercices ni « À toi ».</string>
+    <string name="settings_online_tutor">Tuteur en ligne</string>
+    <string name="settings_online_tutor_desc">La conversation vocale après le test de niveau utilise Cartesia, un service en ligne qui n'est pas un logiciel libre. L'audio de la conversation lui parvient, et l'enregistrement est supprimé à la fin.</string>
+    <string name="settings_online_tutor_switch">Proposer la conversation vocale</string>
     <string name="translation_show">Voir la traduction</string>
     <string name="translation_hide">Masquer la traduction</string>
     <string name="practice_work_on_plain">Un son à travailler</string>

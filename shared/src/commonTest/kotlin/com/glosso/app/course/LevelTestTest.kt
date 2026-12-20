@@ -105,6 +105,14 @@ class LevelTestTest {
     }
 
     @Test
+    fun `don't know counts as wrong and as skipped`() {
+        val test = LevelTest(pool, seed = 5).answered(correct = false, skipped = true).answered(correct = false).answered(correct = true)
+        assertEquals(1, test.skipped)
+        assertEquals(3, test.answers.size)
+        assertEquals(listOf(false, false, true), test.answers.map { it.second })
+    }
+
+    @Test
     fun `an empty or used up pool ends the test`() {
         assertTrue(LevelTest(emptyList(), seed = 3).finished)
         val one = LevelTest(pool.take(1), seed = 3)

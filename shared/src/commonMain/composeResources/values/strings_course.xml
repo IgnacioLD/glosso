@@ -142,7 +142,7 @@
     <!-- The optional chat with the tutor after the level test -->
     <string name="course_tutor_offer_title">Fine-tune it by talking</string>
     <string name="course_tutor_offer_body">An optional chat in English with the tutor, about 3 minutes. It may move your start one level up or down.</string>
-    <string name="course_tutor_online">Uses an online voice service (Cartesia): your voice goes to it only during the call.</string>
+    <string name="course_tutor_online">Uses Cartesia, an online voice service: your voice goes to it during the chat, and the recording is deleted when the chat ends.</string>
     <string name="course_tutor_talk">Talk with the tutor for 3 minutes</string>
     <string name="course_tutor_eyebrow">Chat with the tutor</string>
     <string name="course_tutor_connecting">Connecting to the tutor</string>
@@ -158,5 +158,4 @@
     <string name="course_tutor_failed">The tutor could not be reached, so you keep the test's level.</string>
     <string name="course_tutor_mic">The chat needs the microphone. Allow it in the system settings, or start without the chat.</string>
     <string name="course_news_title">Glosso is now a full English course</string>
-    <string name="course_news_body">From A1 to C1: a year in Bristol in short units where you speak from day one. You start at %1$s, the level of your lessons. Your themed lessons are in Library, with your progress intact.</string>
 </resources>

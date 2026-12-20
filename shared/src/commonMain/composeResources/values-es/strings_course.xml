@@ -141,7 +141,7 @@
     <!-- The optional chat with the tutor after the level test -->
     <string name="course_tutor_offer_title">Afínalo hablando</string>
     <string name="course_tutor_offer_body">Una charla opcional en inglés con el tutor, de unos 3 minutos. Puede subir o bajar tu inicio un nivel.</string>
-    <string name="course_tutor_online">Usa un servicio de voz en línea (Cartesia): tu voz le llega solo durante la llamada.</string>
+    <string name="course_tutor_online">Usa Cartesia, un servicio de voz en línea: tu voz le llega durante la charla y la grabación se borra cuando termina.</string>
     <string name="course_tutor_talk">Hablar con el tutor 3 minutos</string>
     <string name="course_tutor_eyebrow">Charla con el tutor</string>
     <string name="course_tutor_connecting">Conectando con el tutor</string>
@@ -157,5 +157,4 @@
     <string name="course_tutor_failed">No se pudo conectar con el tutor, así que mantienes el nivel de la prueba.</string>
     <string name="course_tutor_mic">La charla necesita el micrófono. Permítelo en los ajustes del sistema o empieza sin la charla.</string>
     <string name="course_news_title">Glosso ahora es un curso de inglés completo</string>
-    <string name="course_news_body">De A1 a C1: un año en Bristol en unidades cortas en las que hablas desde el primer día. Empiezas en %1$s, el nivel de tus lecciones. Tus lecciones por temas están en Biblioteca, con tu progreso intacto.</string>
 </resources>

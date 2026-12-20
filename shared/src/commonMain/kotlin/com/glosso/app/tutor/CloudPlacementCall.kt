@@ -72,7 +72,7 @@ internal class CloudPlacementCall(
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                finish(failed = _state.value.levelFit == null)
+                finish(failed = _state.value.tutorLevel == null)
             }
         }
         // Also when the screen's scope ends mid-call: the microphone never stays open.
@@ -111,13 +111,13 @@ internal class CloudPlacementCall(
             is ServerEvent.TurnEnded -> {
                 _state.update { it.copy(tutorSpeaking = false) }
                 // The goodbye after the report: the agent does not always end the call itself.
-                if (event.tutor && event.text.isNotEmpty() && _state.value.levelFit != null) endAfterPlayback()
+                if (event.tutor && event.text.isNotEmpty() && _state.value.tutorLevel != null) endAfterPlayback()
             }
             is ServerEvent.ToolCall -> {
                 if (event.name == "tutor_report") {
-                    val fit = event.parameters.text("level_fit")
-                    if (tutorLevel(level, fit) != null) {
-                        _state.update { it.copy(levelFit = fit) }
+                    val found = reportedLevel(level, event.parameters.text("summary"), event.parameters.text("level_fit"))
+                    if (found != null) {
+                        _state.update { it.copy(tutorLevel = found) }
                         // In case no goodbye follows.
                         scope.launch {
                             delay(REPORT_GRACE_MS)
@@ -128,7 +128,7 @@ internal class CloudPlacementCall(
                 // The tutor waits for this answer before its goodbye.
                 if (event.expectsResponse) toServer.trySend(toolResult(event.id))
             }
-            is ServerEvent.Error -> if (event.fatal) scope.launch { finish(failed = _state.value.levelFit == null) }
+            is ServerEvent.Error -> if (event.fatal) scope.launch { finish(failed = _state.value.tutorLevel == null) }
             ServerEvent.Other -> Unit
         }
     }
