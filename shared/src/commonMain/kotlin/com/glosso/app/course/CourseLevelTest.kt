@@ -135,7 +135,7 @@ internal fun ReviewScreen(vm: CourseViewModel, onBack: () -> Unit) {
  * the level test, drawn from the units it would skip. Passing opens the unit.
  */
 @Composable
-internal fun JumpTestScreen(vm: CourseViewModel, target: UnitState, onBack: () -> Unit, onOpen: () -> Unit) {
+internal fun JumpTestScreen(vm: CourseViewModel, target: UnitState, onBack: () -> Unit, onOpen: (unit: String) -> Unit) {
     val state by vm.jumpTest.collectAsState()
     val test = state.test?.takeIf { it.target == target.unit.id }
     val eyebrow = stringResource(Res.string.course_jump_eyebrow)
@@ -149,27 +149,38 @@ internal fun JumpTestScreen(vm: CourseViewModel, target: UnitState, onBack: () -
             LoadingState(Modifier.padding(vertical = Space.x32), label = stringResource(Res.string.course_loading))
         }
 
-        item == null -> CourseScaffold(eyebrow, 1f, onBack, bottom = {
-            CourseActions {
-                if (test.passed) {
-                    PrimaryButton(stringResource(Res.string.course_jump_open), onClick = onOpen)
-                } else {
-                    PrimaryButton(stringResource(Res.string.course_jump_retry), onClick = { vm.startJumpTest(target.unit.id) })
-                    QuietTextButton(stringResource(Res.string.course_jump_back), onClick = onBack, modifier = Modifier.fillMaxWidth())
+        item == null -> {
+            val reached = test.reached
+            val stopped = test.stoppedAt.orEmpty()
+            CourseScaffold(eyebrow, 1f, onBack, bottom = {
+                CourseActions {
+                    if (reached != null) {
+                        PrimaryButton(stringResource(Res.string.course_jump_open), onClick = { onOpen(reached) })
+                    } else {
+                        PrimaryButton(stringResource(Res.string.course_jump_retry), onClick = { vm.startJumpTest(target.unit.id) })
+                        QuietTextButton(stringResource(Res.string.course_jump_back), onClick = onBack, modifier = Modifier.fillMaxWidth())
+                    }
                 }
+            }) {
+                Text(
+                    when {
+                        test.passed -> stringResource(Res.string.course_jump_pass_title)
+                        reached != null -> stringResource(Res.string.course_jump_part_title, stopped)
+                        else -> stringResource(Res.string.course_jump_fail_title)
+                    },
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    when {
+                        test.passed -> stringResource(Res.string.course_jump_pass_body, test.percent)
+                        reached != null -> stringResource(Res.string.course_jump_part_body, stopped, test.percent, JUMP_PASS_PERCENT)
+                        else -> stringResource(Res.string.course_jump_fail_body, test.percent, JUMP_PASS_PERCENT)
+                    },
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
-        }) {
-            Text(
-                stringResource(if (test.passed) Res.string.course_jump_pass_title else Res.string.course_jump_fail_title),
-                style = MaterialTheme.typography.headlineLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
-                if (test.passed) stringResource(Res.string.course_jump_pass_body, test.percent)
-                else stringResource(Res.string.course_jump_fail_body, test.percent, JUMP_PASS_PERCENT),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
 
         else -> key(test.answers.size) {

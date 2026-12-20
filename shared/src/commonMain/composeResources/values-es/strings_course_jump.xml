@@ -21,4 +21,6 @@
     <string name="course_review_done_body">Has acertado el %1$d%.</string>
     <string name="course_review_again">Otro repaso</string>
     <string name="course_task_say">Di tu parte en voz alta (%1$d de %2$d)</string>
+    <string name="course_jump_part_title">Empiezas en %1$s</string>
+    <string name="course_jump_part_body">Has demostrado que sabes lo anterior a %1$s. En %1$s has acertado el %2$d% y hace falta el %3$d%, así que sigues desde ahí.</string>
 </resources>

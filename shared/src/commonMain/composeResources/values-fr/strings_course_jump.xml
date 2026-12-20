@@ -21,4 +21,6 @@
     <string name="course_review_done_body">Tu as %1$d % de bonnes réponses.</string>
     <string name="course_review_again">Une autre révision</string>
     <string name="course_task_say">Dis ta partie à voix haute (%1$d sur %2$d)</string>
+    <string name="course_jump_part_title">Tu commences en %1$s</string>
+    <string name="course_jump_part_body">Tu as montré que tu connais ce qui précède %1$s. En %1$s, tu as %2$d % de bonnes réponses et il en faut %3$d %, donc tu continues à partir de là.</string>
 </resources>

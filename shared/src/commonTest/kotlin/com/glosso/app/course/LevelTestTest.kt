@@ -140,49 +140,73 @@ class LevelTestTest {
         assertEquals(listOf(true, false, false, false), unitStates(units, { _, _ -> false }).map { it.open })
     }
 
-    @Test
-    fun `a jump test covers the units it skips, and passing opens the unit`() {
-        val units = (1..8).map { UnitOutline("a1-u0$it", "A1", "") }
-        val done = { u: String, _: String -> u == "a1-u01" }
-        val states = unitStates(units, done)
-        // u01 is passed and u02 is open: a jump to u06 skips u02 to u05; an open unit needs no jump.
-        assertEquals(listOf("a1-u02", "a1-u03", "a1-u04", "a1-u05"), unitsToJump(states, "a1-u06", done).map { it.id })
-        assertTrue(unitsToJump(states, "a1-u02", done).isEmpty())
-        // A long stretch is sampled, the unit just before the target always in.
-        val sample = jumpTestUnits(units, max = 3)
-        assertEquals(3, sample.size)
-        assertEquals("a1-u08", sample.last().id)
+    private fun stretch(level: String, start: String) = JumpStretch(
+        level, start,
+        (1..8).map { TestItem(level, start, ex("$start-$it", listOf("transform", "gap", "find_error", "dictation")[it % 4])) },
+    )
 
-        val pool = listOf("a1-u02", "a1-u03").flatMap { u ->
-            (1..8).map { TestItem("A1", u, ex("$u-$it", listOf("transform", "gap", "find_error", "dictation")[it % 4])) }
-        }
-        var test = JumpTest("a1-u06", pool, seed = 7)
-        assertEquals(JUMP_TEST_QUESTIONS, test.total)
-        assertEquals(8, jumpPassMark(10))
-        while (!test.finished) test = test.answered(correct = test.answers.size != 0)
-        assertEquals(10, test.answers.map { it.first.unitId to it.first.exercise.id }.distinct().size)
-        assertEquals(5, test.answers.count { it.first.unitId == "a1-u02" })
-        assertTrue(test.passed)
-        var failed = JumpTest("a1-u06", pool, seed = 7)
-        while (!failed.finished) failed = failed.answered(correct = failed.answers.size < 7)
-        assertTrue(!failed.passed)
-
-        // Passing opens the target and leaves the skipped units open but not proposed.
-        val jumped = unitStates(units, done, startUnit = "a1-u06")
-        assertEquals(listOf(true, true, true, true, true, true, false, false), jumped.map { it.open })
-        assertEquals("a1-u06", nextStep(jumped)?.first?.unit?.id)
+    /** Runs a jump test answering right in the stretches of [know] and wrong elsewhere. */
+    private fun jump(test: JumpTest, know: Set<String>): JumpTest {
+        var t = test
+        while (!t.finished) t = t.answered(correct = t.stretches[t.at].level in know)
+        return t
     }
 
     @Test
-    fun `a review draws from passed units only, and opens nothing`() {
+    fun `a jump test goes level by level and keeps what was proved`() {
+        val units = (1..3).map { UnitOutline("a1-u0$it", "A1", "") } + (1..3).map { UnitOutline("a2-u0$it", "A2", "") } +
+            (1..3).map { UnitOutline("b1-u0$it", "B1", "") }
+        val done = { u: String, _: String -> u == "a1-u01" }
+        val states = unitStates(units, done)
+        // u01 is passed and u02 open: a jump to b1-u02 skips the rest of A1, A2 and the first unit of B1.
+        val skipped = unitsToJump(states, "b1-u02", done)
+        assertEquals(listOf("a1-u02", "a1-u03", "a2-u01", "a2-u02", "a2-u03", "b1-u01"), skipped.map { it.id })
+        assertTrue(unitsToJump(states, "a1-u02", done).isEmpty())
+        assertEquals(listOf("A1", "A2", "B1"), jumpStretches(skipped).map { it.first().level })
+        assertEquals(listOf("a2-u02", "a2-u03"), jumpTestUnits(jumpStretches(skipped)[1]).map { it.id })
+        assertEquals(4, jumpPassMark(5))
+
+        val test = JumpTest("b1-u02", listOf(stretch("A1", "a1-u02"), stretch("A2", "a2-u01"), stretch("B1", "b1-u01")), seed = 7)
+        assertEquals(15, test.total)
+
+        // Everything known: the target opens, and a stretch held early asks no more (4 right of 5 is enough).
+        val all = jump(test, setOf("A1", "A2", "B1"))
+        assertTrue(all.passed)
+        assertEquals("b1-u02", all.reached)
+        assertEquals(12, all.answers.size)
+        assertEquals(12, all.answers.map { it.second.unitId to it.second.exercise.id }.distinct().size)
+
+        // A1 and A2 known, B1 not: the test stops at B1 after two misses and opens its first unit.
+        val part = jump(test, setOf("A1", "A2"))
+        assertTrue(!part.passed)
+        assertEquals("b1-u01", part.reached)
+        assertEquals("B1", part.stoppedAt)
+        assertEquals(10, part.answers.size)
+        assertEquals(0, part.percent)
+
+        // Nothing known: it stops in the first stretch and opens nothing; later levels are never asked.
+        val none = jump(test, emptySet())
+        assertEquals(null, none.reached)
+        assertEquals(2, none.answers.size)
+
+        // What was reached leaves the skipped units open but not proposed.
+        val jumped = unitStates(units, done, startUnit = "b1-u01")
+        assertEquals(listOf(true, true, true, true, true, true, true, false, false), jumped.map { it.open })
+        assertEquals("b1-u01", nextStep(jumped)?.first?.unit?.id)
+    }
+
+    @Test
+    fun `a review draws from passed units only, asks all its questions and opens nothing`() {
         val units = (1..6).map { UnitOutline("a1-u0$it", "A1", "") }
         val done = { u: String, _: String -> u in setOf("a1-u01", "a1-u02", "a1-u03", "a1-u04") }
         val picked = reviewUnits(units, done, seed = 3)
         assertEquals(REVIEW_UNITS, picked.size)
         assertTrue(picked.all { it.id <= "a1-u04" })
         assertTrue(reviewUnits(units, { _, _ -> false }, seed = 3).isEmpty())
-        val pool = (1..8).map { TestItem("A1", "a1-u01", ex("q$it", "gap")) }
-        val review = JumpTest(REVIEW, pool, seed = 1, questions = REVIEW_QUESTIONS)
-        assertEquals(REVIEW_QUESTIONS, review.total)
+        var review = JumpTest(REVIEW, listOf(stretch("", "").copy(questions = REVIEW_QUESTIONS)), seed = 1)
+        while (!review.finished) review = review.answered(correct = review.answers.size == 0)
+        assertEquals(REVIEW_QUESTIONS, review.answers.size)
+        assertEquals(null, review.reached)
+        assertEquals(16, review.percent)
     }
 }

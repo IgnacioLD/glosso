@@ -21,4 +21,6 @@
     <string name="course_review_done_body">Du hast %1$d % richtig.</string>
     <string name="course_review_again">Noch eine Wiederholung</string>
     <string name="course_task_say">Sprich deinen Teil laut (%1$d von %2$d)</string>
+    <string name="course_jump_part_title">Du beginnst bei %1$s</string>
+    <string name="course_jump_part_body">Du hast gezeigt, dass du alles vor %1$s kannst. In %1$s hast du %2$d % richtig, nötig sind %3$d %. Du machst also dort weiter.</string>
 </resources>

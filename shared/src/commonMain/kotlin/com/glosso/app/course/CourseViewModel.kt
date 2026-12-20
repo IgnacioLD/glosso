@@ -226,13 +226,17 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
                 val outline = ready.outline ?: error(ready.error ?: "No course")
                 val isDone = { u: String, s: String -> CourseProgress.isDone(u, s) }
                 val states = unitStates(outline.units, isDone, CourseProgress.start.value, CourseProgress.startUnit.value)
-                val sources = jumpTestUnits(unitsToJump(states, target, isDone))
+                val stretches = jumpStretches(unitsToJump(states, target, isDone))
                 val units = coroutineScope {
-                    sources.map { u -> async { u to (ready.units[u.id] ?: repository.unit(ready.language, u)) } }.awaitAll()
-                }
+                    stretches.flatMap(::jumpTestUnits).map { u -> async { u to (ready.units[u.id] ?: repository.unit(ready.language, u)) } }.awaitAll()
+                }.toMap()
                 _state.update { s -> s.copy(units = s.units + units.map { (u, unit) -> u.id to unit }) }
-                JumpTest(target, units.flatMap { (u, unit) -> testItems(u.level, unit) }, seed = Random.nextInt())
-                    .also { check(it.total > 0) { "No questions for a jump to $target" } }
+                // A stretch with nothing to ask is left out: it cannot be failed.
+                val asked = stretches.map { stretch ->
+                    JumpStretch(stretch.first().level, stretch.first().id, jumpTestUnits(stretch).flatMap { u -> testItems(u.level, units.getValue(u)) })
+                }.filter { it.total > 0 }
+                check(asked.isNotEmpty()) { "No questions for a jump to $target" }
+                JumpTest(target, asked, seed = Random.nextInt())
             }
                 .onSuccess { test -> _jumpTest.value = JumpTestState(loading = false, test = test) }
                 .onFailure { e ->
@@ -257,8 +261,9 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
                     sources.map { u -> async { u to (ready.units[u.id] ?: repository.unit(ready.language, u)) } }.awaitAll()
                 }
                 _state.update { s -> s.copy(units = s.units + units.map { (u, unit) -> u.id to unit }) }
-                JumpTest(REVIEW, units.flatMap { (u, unit) -> testItems(u.level, unit) }, seed, questions = REVIEW_QUESTIONS)
-                    .also { check(it.total > 0) { "Nothing to review" } }
+                val pool = units.flatMap { (u, unit) -> testItems(u.level, unit) }
+                check(pool.isNotEmpty()) { "Nothing to review" }
+                JumpTest(REVIEW, listOf(JumpStretch("", "", pool, REVIEW_QUESTIONS)), seed)
             }
                 .onSuccess { test -> _jumpTest.value = JumpTestState(loading = false, test = test) }
                 .onFailure { e ->
@@ -269,10 +274,10 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
         }
     }
 
-    /** Answers [item]; a second tap is ignored. A passed test opens its unit at once, so leaving the result screen loses nothing. */
+    /** Answers [item]; a second tap is ignored. What the test opens is opened at once, so leaving the result screen loses nothing. */
     fun answerJumpTest(item: TestItem, correct: Boolean) {
         _jumpTest.update { s -> if (s.test?.current != item) s else s.copy(test = s.test.answered(correct)) }
-        _jumpTest.value.test?.takeIf { it.passed && it.target != REVIEW }?.let { CourseProgress.skipTo(it.target) }
+        _jumpTest.value.test?.reached?.let { CourseProgress.skipTo(it) }
         stopAudio()
     }
 

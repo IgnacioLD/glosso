@@ -112,20 +112,22 @@ fun placedLevel(answers: List<Pair<String, Boolean>>): String {
 
 /*
  * The jump test: a learner who already knows what comes before a shut unit proves it
- * on the exercises of the units they would skip, and the unit opens. Same written
- * kinds as the level test, a fixed length, and a pass mark instead of a staircase.
+ * on the exercises of the units they would skip. It goes level by level, easiest
+ * first, and stops at the first level they do not hold: a jump from A1 to C1 that
+ * fails at B2 still opens B2, so nothing proved is lost and nothing more is asked.
+ * Same written kinds as the level test.
  */
 
-/** The most questions a jump test asks. */
-const val JUMP_TEST_QUESTIONS = 10
+/** The questions one stretch of a jump test asks at most. */
+const val JUMP_STRETCH_QUESTIONS = 5
 
-/** How many units lend their exercises to a jump test: a whole level is sampled, not read through. */
-const val JUMP_TEST_UNITS = 5
+/** How many units of a stretch lend their exercises: a level is sampled, not read through. */
+const val JUMP_STRETCH_UNITS = 2
 
-/** The share of right answers a jump test asks for. */
+/** The share of right answers a stretch asks for. */
 const val JUMP_PASS_PERCENT = 80
 
-/** The right answers a jump test of [total] questions asks for: [JUMP_PASS_PERCENT], rounded up. */
+/** The right answers a stretch of [total] questions asks for: [JUMP_PASS_PERCENT], rounded up. */
 fun jumpPassMark(total: Int): Int = (total * JUMP_PASS_PERCENT + 99) / 100
 
 /**
@@ -138,10 +140,14 @@ fun unitsToJump(states: List<UnitState>, target: String, done: (unit: String, st
     return states.take(at).filter { !it.skipped && !unitPassed(it.unit.id, done) }.map { it.unit }
 }
 
-/** Of the units to skip, the ones the test draws from: [max] spread evenly, the last one always in. */
-fun jumpTestUnits(skipped: List<UnitOutline>, max: Int = JUMP_TEST_UNITS): List<UnitOutline> =
-    if (skipped.size <= max) skipped
-    else List(max) { i -> skipped[(skipped.lastIndex * (i + 1)) / max] }.distinct()
+/** The units to skip as stretches, one per level, in course order. */
+fun jumpStretches(skipped: List<UnitOutline>): List<List<UnitOutline>> =
+    skipped.groupBy { it.level }.values.toList()
+
+/** Of a stretch, the units the test draws from: [max] spread evenly, the last one always in. */
+fun jumpTestUnits(stretch: List<UnitOutline>, max: Int = JUMP_STRETCH_UNITS): List<UnitOutline> =
+    if (stretch.size <= max) stretch
+    else List(max) { i -> stretch[(stretch.lastIndex * (i + 1)) / max] }.distinct()
 
 /** The questions of a review, and the units it draws them from. */
 const val REVIEW_QUESTIONS = 6
@@ -154,32 +160,80 @@ const val REVIEW = ""
 fun reviewUnits(units: List<UnitOutline>, done: (unit: String, step: String) -> Boolean, seed: Int, max: Int = REVIEW_UNITS): List<UnitOutline> =
     units.filter { unitPassed(it.id, done) }.shuffled(Random(seed)).take(max)
 
-/** A jump test in progress towards the unit [target]; [REVIEW] makes it a review. */
+/** One stretch of a jump: the level it covers, its first unit (where a learner who fails it starts) and its questions. */
+data class JumpStretch(val level: String, val start: String, val pool: List<TestItem>, val questions: Int = JUMP_STRETCH_QUESTIONS) {
+    val total: Int = minOf(questions, pool.size)
+}
+
+/**
+ * A jump test in progress towards the unit [target], over [stretches] in course order.
+ * [answers] carry the stretch each was asked in. A review ([REVIEW]) is one stretch
+ * asked whole: there is nothing to open, so nothing ends it early.
+ */
 data class JumpTest(
     val target: String,
-    val pool: List<TestItem>,
+    val stretches: List<JumpStretch>,
     val seed: Int,
-    val answers: List<Pair<TestItem, Boolean>> = emptyList(),
-    val questions: Int = JUMP_TEST_QUESTIONS,
+    val answers: List<Triple<Int, TestItem, Boolean>> = emptyList(),
 ) {
-    val total: Int = minOf(questions, pool.size)
-    val current: TestItem? = if (answers.size >= total) null else pickJumpItem(pool, answers.map { it.first }, answers.size, seed)
+    private val whole: Boolean get() = target == REVIEW
+
+    private fun right(stretch: Int) = answers.count { it.first == stretch && it.third }
+    private fun asked(stretch: Int) = answers.count { it.first == stretch }
+    private fun held(stretch: Int) = right(stretch) >= jumpPassMark(stretches[stretch].total)
+
+    /** A stretch is over once it is held, can no longer be, or has no question left. */
+    private fun over(stretch: Int): Boolean {
+        val total = stretches[stretch].total
+        if (whole) return asked(stretch) >= total
+        val wrong = asked(stretch) - right(stretch)
+        return held(stretch) || wrong > total - jumpPassMark(total) || asked(stretch) >= total
+    }
+
+    /** The stretch being asked, or the one the test stopped at; `stretches.size` when all are held. */
+    val at: Int = stretches.indices.firstOrNull { !over(it) || !held(it) } ?: stretches.size
+
+    val current: TestItem? =
+        if (at >= stretches.size || over(at)) null
+        else pickJumpItem(stretches[at].pool, answers.filter { it.first == at }.map { it.second }, asked(at), seed + at)
+
     val finished: Boolean get() = current == null
-    val right: Int get() = answers.count { it.second }
-    /** The right answers as the learner reads them: a whole percentage. */
-    val percent: Int get() = if (total == 0) 0 else right * 100 / total
-    val passed: Boolean get() = finished && total > 0 && right >= jumpPassMark(total)
+
+    /** The most questions the test can still come to, for the progress line. */
+    val total: Int get() = answers.size + if (finished) 0 else stretches.drop(at).sumOf { it.total } - asked(at)
+
+    /**
+     * The unit the test opens: [target] when every stretch is held, the first unit of
+     * the stretch it stopped at when an earlier one was held, null when none was.
+     */
+    val reached: String? get() = when {
+        !finished || whole -> null
+        at >= stretches.size -> target
+        at > 0 -> stretches[at].start
+        else -> null
+    }
+
+    val passed: Boolean get() = finished && reached == target && !whole
+
+    /** The level the learner did not hold, when the test stopped short. */
+    val stoppedAt: String? get() = stretches.getOrNull(at)?.level?.takeIf { finished }
+
+    /** Right answers as the learner reads them, a whole percentage: of the stretch the test stopped at, or of all of it. */
+    val percent: Int get() {
+        val mine = if (finished && at < stretches.size && !whole) answers.filter { it.first == at } else answers
+        return if (mine.isEmpty()) 0 else mine.count { it.third } * 100 / mine.size
+    }
 
     fun answered(correct: Boolean): JumpTest {
         val item = current ?: return this
-        return copy(answers = answers + (item to correct))
+        return copy(answers = answers + Triple(at, item, correct))
     }
 }
 
 /**
- * The item to ask as question [n]: one not asked yet, from the unit whose turn it is
- * (they take turns, so every sampled unit is asked about), of the kind whose turn it
- * is if possible. Ties are broken by [seed].
+ * The item to ask as question [n] of a stretch: one not asked yet, from the unit whose
+ * turn it is (they take turns, so every sampled unit is asked about), of the kind whose
+ * turn it is if possible. Ties are broken by [seed].
  */
 fun pickJumpItem(pool: List<TestItem>, asked: List<TestItem>, n: Int, seed: Int): TestItem? {
     val units = pool.map { it.unitId }.distinct()

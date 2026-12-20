@@ -107,7 +107,7 @@ fun CourseTab(vm: CourseViewModel) {
     val unitState = states.first { it.unit.id == unitOutline.id }
     when {
         route is CourseRoute.UnitDone -> UnitDoneScreen(vm, unitState, states.getOrNull(states.indexOf(unitState) + 1))
-        route is CourseRoute.JumpTest -> JumpTestScreen(vm, unitState, onBack = { vm.back() }) { vm.open(CourseRoute.Unit(unitOutline.id)) }
+        route is CourseRoute.JumpTest -> JumpTestScreen(vm, unitState, onBack = { vm.back() }) { vm.open(CourseRoute.Unit(it)) }
         unit != null && route is CourseRoute.Step -> StepScreen(vm, outline, unitState, unit, route.step)
         unit != null && route is CourseRoute.Reading -> ReadingScreen(vm, outline, unitState, unit, route.reading)
         else -> UnitScreen(vm, state, unitState, unit, done)
