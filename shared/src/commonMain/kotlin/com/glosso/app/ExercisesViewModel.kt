@@ -36,7 +36,7 @@ class ExercisesViewModel(
         // emission is the first load. The UI language matters because the theme
         // labels come from the server manifest per UI language.
         viewModelScope.launch {
-            contentReloadSignal(LanguagePreferences.code, UiLanguage.current).collect { load() }
+            onContentReload(drop = { _state.value = _state.value.copy(exercises = emptyList()) }) { load() }
         }
     }
 

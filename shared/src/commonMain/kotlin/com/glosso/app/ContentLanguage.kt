@@ -44,3 +44,21 @@ fun contentReloadSignal(
     accent: Flow<String> = VoicePreferences.accentFlow,
     server: Flow<String> = ServerPreferences.base,
 ): Flow<Unit> = combine(targetLanguage, uiLanguage, accent, server) { _, _, _, _ -> }
+
+/**
+ * Runs [reload] on every [contentReloadSignal], after [drop] when the target
+ * language is another one: the old language's content must not stay on screen as
+ * if it were the new one's, and an empty list is what makes the screens show
+ * their loader.
+ */
+suspend fun onContentReload(drop: () -> Unit, reload: () -> Unit) {
+    var held = LanguagePreferences.code.value
+    contentReloadSignal(LanguagePreferences.code, UiLanguage.current).collect {
+        val now = LanguagePreferences.code.value
+        if (now != held) {
+            held = now
+            drop()
+        }
+        reload()
+    }
+}

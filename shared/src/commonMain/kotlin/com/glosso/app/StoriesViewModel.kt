@@ -67,7 +67,7 @@ class StoriesViewModel(
         // theme labels come from the server manifest per UI language.
         viewModelScope.launch {
             api.ensureAssetVersion()
-            contentReloadSignal(LanguagePreferences.code, UiLanguage.current).collect { load() }
+            onContentReload(drop = { _state.value = _state.value.copy(stories = emptyList()) }) { load() }
         }
     }
 
