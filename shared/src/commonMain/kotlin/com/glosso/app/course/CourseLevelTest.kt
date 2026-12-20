@@ -98,7 +98,7 @@ private fun TestQuestion(vm: CourseViewModel, item: TestItem, asked: Int, eyebro
         ExerciseKind.ORDER -> built.takeIf { it.size == e.words.size }?.joinToString(" ") { e.words[it] }
         else -> null
     }
-    val submit = { answer?.let { vm.answerLevelTest(matches(it, e.answers)) } }
+    val submit = { answer?.let { vm.answerLevelTest(item, matches(it, e.answers)) } }
     CourseScaffold(eyebrow, asked / LEVEL_TEST_QUESTIONS.toFloat(), onBack, bottom = {
         CourseActions {
             if (kind != ExerciseKind.CHOICE) {
@@ -106,7 +106,7 @@ private fun TestQuestion(vm: CourseViewModel, item: TestItem, asked: Int, eyebro
             }
             QuietTextButton(
                 stringResource(Res.string.course_test_dont_know),
-                onClick = { vm.answerLevelTest(false) },
+                onClick = { vm.answerLevelTest(item, false) },
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -131,7 +131,7 @@ private fun TestQuestion(vm: CourseViewModel, item: TestItem, asked: Int, eyebro
         }
         e.text?.let { Text(it, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface) }
         when (kind) {
-            ExerciseKind.CHOICE -> Options(e.options, null, e.answer ?: 0) { vm.answerLevelTest(it == e.answer) }
+            ExerciseKind.CHOICE -> Options(e.options, null, e.answer ?: 0) { vm.answerLevelTest(item, it == e.answer) }
             ExerciseKind.WRITTEN -> OutlinedTextField(
                 value = typed,
                 onValueChange = { typed = it },

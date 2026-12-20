@@ -191,8 +191,9 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
         }
     }
 
-    fun answerLevelTest(correct: Boolean) {
-        _levelTest.update { it.copy(test = it.test?.answered(correct)) }
+    /** Answers [item]; a second tap on an item already answered is ignored. */
+    fun answerLevelTest(item: TestItem, correct: Boolean) {
+        _levelTest.update { s -> if (s.test?.current != item) s else s.copy(test = s.test.answered(correct)) }
         stopAudio()
     }
 
