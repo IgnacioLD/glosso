@@ -320,7 +320,7 @@ internal fun C1Note(onMore: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Space.x8)) {
         Text(stringResource(Res.string.learn_c1), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(stringResource(Res.string.learn_c1_do), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        LinkCard(stringResource(Res.string.learn_title), null, onClick = onMore)
+        QuietTextButton(stringResource(Res.string.learn_title), onClick = onMore, modifier = Modifier.fillMaxWidth())
     }
 }
 
