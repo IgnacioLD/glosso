@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="course_jump_offer">Kurzen Test machen und hierher springen</string>
+    <string name="course_jump_locked">Diese Einheit öffnet sich, wenn du die vorherige beendest. Wenn du das Vorherige schon kannst, zeig es in einem kurzen Test und spring hierher.</string>
+    <string name="course_jump_eyebrow">Sprungtest</string>
+    <string name="course_jump_pass_title">Einheit geöffnet</string>
+    <string name="course_jump_pass_body">Du hast %1$d von %2$d richtig. Die früheren Einheiten bleiben da, falls du sie wiederholen willst.</string>
+    <string name="course_jump_fail_title">Noch nicht</string>
+    <string name="course_jump_fail_body">Du hast %1$d von %2$d richtig, nötig sind %3$d. Mach mit den früheren Einheiten weiter oder versuch es noch einmal.</string>
+    <string name="course_jump_open">Zur Einheit</string>
+    <string name="course_jump_retry">Noch einmal versuchen</string>
+    <string name="course_jump_back">Zurück zur Einheit</string>
+</resources>

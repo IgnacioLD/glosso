@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="course_jump_offer">Take a short test to jump here</string>
+    <string name="course_jump_locked">This unit opens when you finish the one before it. If you already know what comes before, show it in a short test and skip ahead.</string>
+    <string name="course_jump_eyebrow">Jump test</string>
+    <string name="course_jump_pass_title">Unit open</string>
+    <string name="course_jump_pass_body">You got %1$d of %2$d right. The earlier units are still there if you want to go over them.</string>
+    <string name="course_jump_fail_title">Not yet</string>
+    <string name="course_jump_fail_body">You got %1$d of %2$d right, and it takes %3$d. Carry on with the earlier units, or try again.</string>
+    <string name="course_jump_open">Go to the unit</string>
+    <string name="course_jump_retry">Try again</string>
+    <string name="course_jump_back">Back to the unit</string>
+</resources>

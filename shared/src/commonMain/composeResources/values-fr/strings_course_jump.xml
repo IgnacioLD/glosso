@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="course_jump_offer">Faire un court test pour passer directement ici</string>
+    <string name="course_jump_locked">Cette unité s’ouvre quand tu termines la précédente. Si tu connais déjà ce qui vient avant, montre-le dans un court test et passe directement ici.</string>
+    <string name="course_jump_eyebrow">Test pour avancer</string>
+    <string name="course_jump_pass_title">Unité ouverte</string>
+    <string name="course_jump_pass_body">Tu as %1$d bonnes réponses sur %2$d. Les unités précédentes restent là si tu veux les revoir.</string>
+    <string name="course_jump_fail_title">Pas encore</string>
+    <string name="course_jump_fail_body">Tu as %1$d bonnes réponses sur %2$d, et il en faut %3$d. Continue avec les unités précédentes ou réessaie.</string>
+    <string name="course_jump_open">Aller à l’unité</string>
+    <string name="course_jump_retry">Réessayer</string>
+    <string name="course_jump_back">Retour à l’unité</string>
+</resources>

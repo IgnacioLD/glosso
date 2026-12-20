@@ -81,38 +81,98 @@ fun LevelTestScreen(vm: CourseViewModel, onBack: () -> Unit, onPlaced: (level: S
         }
 
         else -> key(test.answers.size) {
-            TestQuestion(vm, item, test.answers.size, eyebrow, onBack)
+            TestQuestion(item, test.answers.size, LEVEL_TEST_QUESTIONS, eyebrow, onBack, play = { vm.playTestItem(item) }) {
+                vm.answerLevelTest(item, it)
+            }
+        }
+    }
+}
+
+/**
+ * The jump test ([JumpTest]) towards the shut unit of [target]: the same questions as
+ * the level test, drawn from the units it would skip. Passing opens the unit.
+ */
+@Composable
+internal fun JumpTestScreen(vm: CourseViewModel, target: UnitState, onBack: () -> Unit, onOpen: () -> Unit) {
+    val state by vm.jumpTest.collectAsState()
+    val test = state.test?.takeIf { it.target == target.unit.id }
+    val eyebrow = stringResource(Res.string.course_jump_eyebrow)
+    val item = test?.current
+    when {
+        state.error != null -> CourseScaffold(eyebrow, null, onBack, bottom = {}) {
+            ErrorState(onRetry = { vm.startJumpTest(target.unit.id) }, detail = state.error)
+        }
+
+        test == null -> CourseScaffold(eyebrow, null, onBack, bottom = {}) {
+            LoadingState(Modifier.padding(vertical = Space.x32), label = stringResource(Res.string.course_loading))
+        }
+
+        item == null -> CourseScaffold(eyebrow, 1f, onBack, bottom = {
+            CourseActions {
+                if (test.passed) {
+                    PrimaryButton(stringResource(Res.string.course_jump_open), onClick = onOpen)
+                } else {
+                    PrimaryButton(stringResource(Res.string.course_jump_retry), onClick = { vm.startJumpTest(target.unit.id) })
+                    QuietTextButton(stringResource(Res.string.course_jump_back), onClick = onBack, modifier = Modifier.fillMaxWidth())
+                }
+            }
+        }) {
+            Text(
+                stringResource(if (test.passed) Res.string.course_jump_pass_title else Res.string.course_jump_fail_title),
+                style = MaterialTheme.typography.headlineLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                if (test.passed) stringResource(Res.string.course_jump_pass_body, test.right, test.total)
+                else stringResource(Res.string.course_jump_fail_body, test.right, test.total, jumpPassMark(test.total)),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        else -> key(test.answers.size) {
+            TestQuestion(item, test.answers.size, test.total, eyebrow, onBack, play = { vm.playTestItem(item) }) {
+                vm.answerJumpTest(item, it)
+            }
         }
     }
 }
 
 @Composable
-private fun TestQuestion(vm: CourseViewModel, item: TestItem, asked: Int, eyebrow: String, onBack: () -> Unit) {
+private fun TestQuestion(
+    item: TestItem,
+    asked: Int,
+    total: Int,
+    eyebrow: String,
+    onBack: () -> Unit,
+    play: () -> Unit,
+    onAnswer: (correct: Boolean) -> Unit,
+) {
     val e = item.exercise
     val kind = kindOf(e)
     var typed by remember { mutableStateOf("") }
     var built by remember { mutableStateOf(listOf<Int>()) }
-    LaunchedEffect(Unit) { if (e.audio != null) vm.playTestItem(item) }
+    LaunchedEffect(Unit) { if (e.audio != null) play() }
     val answer = when (kind) {
         ExerciseKind.WRITTEN -> typed.takeIf { it.isNotBlank() }
         ExerciseKind.ORDER -> built.takeIf { it.size == e.words.size }?.joinToString(" ") { e.words[it] }
         else -> null
     }
-    val submit = { answer?.let { vm.answerLevelTest(item, matches(it, e.answers)) } }
-    CourseScaffold(eyebrow, asked / LEVEL_TEST_QUESTIONS.toFloat(), onBack, bottom = {
+    val submit = { answer?.let { onAnswer(matches(it, e.answers)) } }
+    CourseScaffold(eyebrow, asked / total.toFloat(), onBack, bottom = {
         CourseActions {
             if (kind != ExerciseKind.CHOICE) {
                 PrimaryButton(stringResource(Res.string.course_next), onClick = { submit() }, enabled = answer != null)
             }
             QuietTextButton(
                 stringResource(Res.string.course_test_dont_know),
-                onClick = { vm.answerLevelTest(item, false) },
+                onClick = { onAnswer(false) },
                 modifier = Modifier.fillMaxWidth(),
             )
         }
     }) {
         Text(
-            stringResource(Res.string.course_test_progress, asked + 1, LEVEL_TEST_QUESTIONS),
+            stringResource(Res.string.course_test_progress, asked + 1, total),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -121,7 +181,7 @@ private fun TestQuestion(vm: CourseViewModel, item: TestItem, asked: Int, eyebro
         }
         if (e.audio != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                PlayButton(onClick = { vm.playTestItem(item) })
+                PlayButton(onClick = play)
                 Text(
                     stringResource(Res.string.course_listen_again),
                     style = MaterialTheme.typography.bodyMedium,
@@ -131,7 +191,7 @@ private fun TestQuestion(vm: CourseViewModel, item: TestItem, asked: Int, eyebro
         }
         e.text?.let { Text(it, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface) }
         when (kind) {
-            ExerciseKind.CHOICE -> Options(e.options, null, e.answer ?: 0) { vm.answerLevelTest(item, it == e.answer) }
+            ExerciseKind.CHOICE -> Options(e.options, null, e.answer ?: 0) { onAnswer(it == e.answer) }
             ExerciseKind.WRITTEN -> OutlinedTextField(
                 value = typed,
                 onValueChange = { typed = it },

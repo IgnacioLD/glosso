@@ -74,6 +74,7 @@ fun CourseTab(vm: CourseViewModel) {
     val state by vm.state.collectAsState()
     val done by vm.done.collectAsState()
     val start by CourseProgress.start.collectAsState()
+    val startUnit by CourseProgress.startUnit.collectAsState()
     val outline = state.outline
     val route = state.route
     if (route == CourseRoute.LevelTest) {
@@ -85,6 +86,7 @@ fun CourseTab(vm: CourseViewModel) {
         return
     }
     val unitId = when (route) {
+        is CourseRoute.JumpTest -> route.id
         is CourseRoute.Unit -> route.id
         is CourseRoute.Step -> route.id
         is CourseRoute.Reading -> route.id
@@ -96,9 +98,10 @@ fun CourseTab(vm: CourseViewModel) {
         return
     }
     val unit = state.units[unitOutline.id]
-    val states = unitStates(outline.units, { u, s -> stepKey(u, s) in done }, start)
+    val states = unitStates(outline.units, { u, s -> stepKey(u, s) in done }, start, startUnit)
     val unitState = states.first { it.unit.id == unitOutline.id }
     when {
+        route is CourseRoute.JumpTest -> JumpTestScreen(vm, unitState, onBack = { vm.back() }) { vm.open(CourseRoute.Unit(unitOutline.id)) }
         unit != null && route is CourseRoute.Step -> StepScreen(vm, outline, unitState, unit, route.step)
         unit != null && route is CourseRoute.Reading -> ReadingScreen(vm, outline, unitState, unit, route.reading)
         else -> UnitScreen(vm, state, unitState, unit, done)
@@ -111,20 +114,21 @@ fun CourseTodayCard(vm: CourseViewModel, onOpen: (CourseRoute) -> Unit) {
     val state by vm.state.collectAsState()
     val done by vm.done.collectAsState()
     val start by CourseProgress.start.collectAsState()
+    val startUnit by CourseProgress.startUnit.collectAsState()
     val outline = state.outline
     when {
         outline == null && state.error != null -> ErrorState(onRetry = { vm.load() }, detail = state.error)
         outline == null -> LessonHeroSurface(kicker = stringResource(Res.string.course_today_kicker)) {
             LoadingState(label = stringResource(Res.string.course_loading))
         }
-        else -> CourseHero(outline, done, start, onOpen)
+        else -> CourseHero(outline, done, start, startUnit, onOpen)
     }
 }
 
 @Composable
-private fun CourseHero(outline: CourseOutline, done: Set<String>, start: String?, onOpen: (CourseRoute) -> Unit) {
+private fun CourseHero(outline: CourseOutline, done: Set<String>, start: String?, startUnit: String?, onOpen: (CourseRoute) -> Unit) {
     val isDone = { u: String, s: String -> stepKey(u, s) in done }
-    val states = unitStates(outline.units, isDone, start)
+    val states = unitStates(outline.units, isDone, start, startUnit)
     val next = nextStep(states)
     LessonHeroSurface(
         kicker = stringResource(Res.string.course_today_kicker),
@@ -180,6 +184,7 @@ internal fun levelLine(level: String): String = when (level) {
 private fun CourseMap(vm: CourseViewModel, state: CourseState, done: Set<String>) {
     val progress by ProgressStore.state.collectAsState()
     val start by CourseProgress.start.collectAsState()
+    val startUnit by CourseProgress.startUnit.collectAsState()
     val scroll = rememberScrollState()
     val collapse = rememberCollapse(scroll)
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
@@ -209,10 +214,10 @@ private fun CourseMap(vm: CourseViewModel, state: CourseState, done: Set<String>
                     .padding(bottom = Space.x40),
             ) {
                 val isDone = { u: String, s: String -> stepKey(u, s) in done }
-                val states = unitStates(outline.units, isDone, start)
+                val states = unitStates(outline.units, isDone, start, startUnit)
                 val current = nextStep(states)?.first
                 Spacer(Modifier.height(Space.x20))
-                CourseHero(outline, done, start) { vm.open(it) }
+                CourseHero(outline, done, start, startUnit) { vm.open(it) }
                 Spacer(Modifier.height(Space.x4))
                 QuietTextButton(
                     text = stringResource(Res.string.course_test_take),
@@ -395,10 +400,15 @@ private fun UnitScreen(vm: CourseViewModel, state: CourseState, unitState: UnitS
                         onClick = { vm.open(CourseRoute.Step(outline.id, next ?: "episode")) },
                     )
                 }
+            } else if (!unitState.open) {
+                CourseActions {
+                    PrimaryButton(stringResource(Res.string.course_jump_offer), onClick = { vm.open(CourseRoute.JumpTest(outline.id)) })
+                }
             }
         },
     ) {
         Text(outline.title, style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onSurface)
+        if (!unitState.open) Note(stringResource(Res.string.course_jump_locked))
         if (outline.canDo.isNotEmpty()) {
             CourseSection(stringResource(Res.string.course_goals)) {
                 outline.canDo.forEach { goal ->

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="course_jump_offer">Пройти короткий тест и перейти сюда</string>
+    <string name="course_jump_locked">Этот урок открывается, когда вы закончите предыдущий. Если вы уже знаете предыдущий материал, покажите это в коротком тесте и переходите сразу сюда.</string>
+    <string name="course_jump_eyebrow">Тест для перехода</string>
+    <string name="course_jump_pass_title">Урок открыт</string>
+    <string name="course_jump_pass_body">Правильных ответов: %1$d из %2$d. Предыдущие уроки остаются на месте, если захотите их повторить.</string>
+    <string name="course_jump_fail_title">Пока нет</string>
+    <string name="course_jump_fail_body">Правильных ответов: %1$d из %2$d, а нужно %3$d. Продолжайте с предыдущими уроками или попробуйте ещё раз.</string>
+    <string name="course_jump_open">Перейти к уроку</string>
+    <string name="course_jump_retry">Попробовать ещё раз</string>
+    <string name="course_jump_back">Назад к уроку</string>
+</resources>

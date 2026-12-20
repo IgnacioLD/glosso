@@ -46,7 +46,12 @@ sealed interface CourseRoute {
     data class Step(val id: String, val step: String) : CourseRoute
     data class Reading(val id: String, val reading: String) : CourseRoute
     data object LevelTest : CourseRoute
+    /** The test that opens the shut unit [id] for a learner who knows what comes before it. */
+    data class JumpTest(val id: String) : CourseRoute
 }
+
+/** A jump test while it runs: its units loading, or the test itself. */
+data class JumpTestState(val loading: Boolean = true, val error: String? = null, val test: JumpTest? = null)
 
 /** The level test while it runs: its units loading, or the test itself. */
 data class LevelTestState(val loading: Boolean = true, val error: String? = null, val test: LevelTest? = null)
@@ -100,6 +105,8 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
     private val _levelTest = MutableStateFlow(LevelTestState())
     val levelTest: StateFlow<LevelTestState> = _levelTest.asStateFlow()
     private var levelTestJob: Job? = null
+    private val _jumpTest = MutableStateFlow(JumpTestState())
+    val jumpTest: StateFlow<JumpTestState> = _jumpTest.asStateFlow()
 
     private var unitJob: Job? = null
 
@@ -162,6 +169,7 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
             is CourseRoute.Unit -> loadUnit(route.id)
             is CourseRoute.Step -> loadUnit(route.id)
             is CourseRoute.Reading -> loadUnit(route.id)
+            is CourseRoute.JumpTest -> startJumpTest(route.id)
             CourseRoute.LevelTest, CourseRoute.Map -> Unit
         }
     }
@@ -200,6 +208,43 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
         stopAudio()
     }
 
+    /**
+     * Starts the jump test towards the shut unit [target]: fetches a sample of the units
+     * it would skip ([jumpTestUnits]) and builds the test over their exercises.
+     */
+    fun startJumpTest(target: String) {
+        levelTestJob?.cancel()
+        _jumpTest.value = JumpTestState()
+        levelTestJob = viewModelScope.launch {
+            runCatching {
+                val ready = state.first { !it.loading || it.outline != null }
+                val outline = ready.outline ?: error(ready.error ?: "No course")
+                val isDone = { u: String, s: String -> CourseProgress.isDone(u, s) }
+                val states = unitStates(outline.units, isDone, CourseProgress.start.value, CourseProgress.startUnit.value)
+                val sources = jumpTestUnits(unitsToJump(states, target, isDone))
+                val units = coroutineScope {
+                    sources.map { u -> async { u to (ready.units[u.id] ?: repository.unit(ready.language, u)) } }.awaitAll()
+                }
+                _state.update { s -> s.copy(units = s.units + units.map { (u, unit) -> u.id to unit }) }
+                JumpTest(target, units.flatMap { (u, unit) -> testItems(u.level, unit) }, seed = Random.nextInt())
+                    .also { check(it.total > 0) { "No questions for a jump to $target" } }
+            }
+                .onSuccess { test -> _jumpTest.value = JumpTestState(loading = false, test = test) }
+                .onFailure { e ->
+                    if (e is CancellationException) throw e
+                    _jumpTest.value = JumpTestState(loading = false, error = networkOrServerError(services.connectivity))
+                    UsageEvents.appError("content_failed", "jump_test", e)
+                }
+        }
+    }
+
+    /** Answers [item]; a second tap is ignored. A passed test opens its unit at once, so leaving the result screen loses nothing. */
+    fun answerJumpTest(item: TestItem, correct: Boolean) {
+        _jumpTest.update { s -> if (s.test?.current != item) s else s.copy(test = s.test.answered(correct)) }
+        _jumpTest.value.test?.takeIf { it.passed }?.let { CourseProgress.skipTo(it.target) }
+        stopAudio()
+    }
+
     /** Plays the clip of a test item. */
     fun playTestItem(item: TestItem) {
         val unit = _state.value.units[item.unitId] ?: return
@@ -211,6 +256,7 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
         when (val r = _state.value.route) {
             is CourseRoute.Step -> CourseRoute.Unit(r.id)
             is CourseRoute.Reading -> CourseRoute.Unit(r.id)
+            is CourseRoute.JumpTest -> CourseRoute.Unit(r.id)
             else -> CourseRoute.Map
         },
     )

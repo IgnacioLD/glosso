@@ -33,16 +33,23 @@ fun unitPassed(unit: String, done: (unit: String, step: String) -> Boolean): Boo
 
 /**
  * Units open in order: the first always, each next one once the one before is passed.
- * Every unit below [start], the level the learner was placed at, counts as passed for that.
+ * Every unit below [start], the level the learner was placed at, counts as passed for that,
+ * and so does every unit before [startUnit], the one a jump test opened.
  */
-fun unitStates(units: List<UnitOutline>, done: (unit: String, step: String) -> Boolean, start: String? = null): List<UnitState> {
+fun unitStates(
+    units: List<UnitOutline>,
+    done: (unit: String, step: String) -> Boolean,
+    start: String? = null,
+    startUnit: String? = null,
+): List<UnitState> {
     val startIndex = COURSE_LEVELS.indexOf(start).coerceAtLeast(0)
+    val jumped = units.indexOfFirst { it.id == startUnit }
     var previousPassed = true
     val numbers = HashMap<String, Int>()
-    return units.map { unit ->
+    return units.mapIndexed { i, unit ->
         val number = (numbers[unit.level] ?: 0) + 1
         numbers[unit.level] = number
-        val below = COURSE_LEVELS.indexOf(unit.level) in 0 until startIndex
+        val below = COURSE_LEVELS.indexOf(unit.level) in 0 until startIndex || i < jumped
         UnitState(
             unit, number, CORE_STEPS.count { done(unit.id, it) }, CORE_STEPS.size, open = previousPassed || below,
             next = CORE_STEPS.firstOrNull { !done(unit.id, it) },

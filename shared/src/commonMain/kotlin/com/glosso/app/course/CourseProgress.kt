@@ -18,6 +18,8 @@ object CourseProgress {
     const val KEY = "done_steps"
     /** The level the learner starts the course at; absent until they are placed. */
     const val START = "start_level"
+    /** The unit a jump test opened: every unit before it counts as known. */
+    const val START_UNIT = "start_unit"
     /** True while the "Glosso is now a course" card waits on Today for a learner from before the course. */
     const val NEWS = "course_news"
 
@@ -33,6 +35,11 @@ object CourseProgress {
     /** The level the learner was placed at (A1 to C1), or null before any placement. */
     val start: StateFlow<String?> = _start.asStateFlow()
 
+    private val _startUnit = MutableStateFlow<String?>(null)
+
+    /** The unit a passed jump test opened, or null. */
+    val startUnit: StateFlow<String?> = _startUnit.asStateFlow()
+
     private val _news = MutableStateFlow(false)
     val news: StateFlow<Boolean> = _news.asStateFlow()
 
@@ -42,13 +49,24 @@ object CourseProgress {
         prefs = store
         _done.value = decodeSteps(store.getString(KEY))
         _start.value = store.getString(START)
+        _startUnit.value = store.getString(START_UNIT)
         _news.value = store.getBoolean(NEWS, false)
     }
 
     /** Starts the course at [level]: from the level test, "from zero", or a retake. */
     fun place(level: String) {
         _start.value = level
-        prefs?.edit { putString(START, level) }
+        _startUnit.value = null
+        prefs?.edit {
+            putString(START, level)
+            remove(START_UNIT)
+        }
+    }
+
+    /** Opens [unit] after a passed jump test: the units before it stay there, as known. */
+    fun skipTo(unit: String) {
+        _startUnit.value = unit
+        prefs?.edit { putString(START_UNIT, unit) }
     }
 
     /**

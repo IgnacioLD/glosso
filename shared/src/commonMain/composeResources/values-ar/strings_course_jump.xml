@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="course_jump_offer">أجرِ اختبارًا قصيرًا للانتقال إلى هنا</string>
+    <string name="course_jump_locked">تُفتح هذه الوحدة عند إنهاء الوحدة السابقة. إذا كنت تعرف ما قبلها، أثبت ذلك في اختبار قصير وانتقل إلى هنا مباشرة.</string>
+    <string name="course_jump_eyebrow">اختبار الانتقال</string>
+    <string name="course_jump_pass_title">الوحدة مفتوحة</string>
+    <string name="course_jump_pass_body">أجبت إجابة صحيحة عن %1$d من %2$d. الوحدات السابقة باقية إذا أردت مراجعتها.</string>
+    <string name="course_jump_fail_title">ليس بعد</string>
+    <string name="course_jump_fail_body">أجبت إجابة صحيحة عن %1$d من %2$d، والمطلوب %3$d. تابع الوحدات السابقة أو حاول مرة أخرى.</string>
+    <string name="course_jump_open">اذهب إلى الوحدة</string>
+    <string name="course_jump_retry">حاول مرة أخرى</string>
+    <string name="course_jump_back">العودة إلى الوحدة</string>
+</resources>

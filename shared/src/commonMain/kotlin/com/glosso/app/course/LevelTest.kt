@@ -110,6 +110,72 @@ fun placedLevel(answers: List<Pair<String, Boolean>>): String {
     return COURSE_LEVELS[(mastered + 1).coerceAtMost(COURSE_LEVELS.lastIndex)]
 }
 
+/*
+ * The jump test: a learner who already knows what comes before a shut unit proves it
+ * on the exercises of the units they would skip, and the unit opens. Same written
+ * kinds as the level test, a fixed length, and a pass mark instead of a staircase.
+ */
+
+/** The most questions a jump test asks. */
+const val JUMP_TEST_QUESTIONS = 10
+
+/** How many units lend their exercises to a jump test: a whole level is sampled, not read through. */
+const val JUMP_TEST_UNITS = 5
+
+/** The right answers a jump test of [total] questions asks for: four in five. */
+fun jumpPassMark(total: Int): Int = (total * 4 + 4) / 5
+
+/**
+ * The units a jump to [target] would skip: every one before it the learner has
+ * neither passed nor been placed past. Empty when [target] is already open.
+ */
+fun unitsToJump(states: List<UnitState>, target: String, done: (unit: String, step: String) -> Boolean): List<UnitOutline> {
+    val at = states.indexOfFirst { it.unit.id == target }
+    if (at < 0 || states[at].open) return emptyList()
+    return states.take(at).filter { !it.skipped && !unitPassed(it.unit.id, done) }.map { it.unit }
+}
+
+/** Of the units to skip, the ones the test draws from: [max] spread evenly, the last one always in. */
+fun jumpTestUnits(skipped: List<UnitOutline>, max: Int = JUMP_TEST_UNITS): List<UnitOutline> =
+    if (skipped.size <= max) skipped
+    else List(max) { i -> skipped[(skipped.lastIndex * (i + 1)) / max] }.distinct()
+
+/** A jump test in progress towards the unit [target]. */
+data class JumpTest(
+    val target: String,
+    val pool: List<TestItem>,
+    val seed: Int,
+    val answers: List<Pair<TestItem, Boolean>> = emptyList(),
+) {
+    val total: Int = minOf(JUMP_TEST_QUESTIONS, pool.size)
+    val current: TestItem? = if (answers.size >= total) null else pickJumpItem(pool, answers.map { it.first }, answers.size, seed)
+    val finished: Boolean get() = current == null
+    val right: Int get() = answers.count { it.second }
+    val passed: Boolean get() = finished && total > 0 && right >= jumpPassMark(total)
+
+    fun answered(correct: Boolean): JumpTest {
+        val item = current ?: return this
+        return copy(answers = answers + (item to correct))
+    }
+}
+
+/**
+ * The item to ask as question [n]: one not asked yet, from the unit whose turn it is
+ * (they take turns, so every sampled unit is asked about), of the kind whose turn it
+ * is if possible. Ties are broken by [seed].
+ */
+fun pickJumpItem(pool: List<TestItem>, asked: List<TestItem>, n: Int, seed: Int): TestItem? {
+    val units = pool.map { it.unitId }.distinct()
+    val left = pool.filter { item -> asked.none { it.unitId == item.unitId && it.exercise.id == item.exercise.id } }
+    if (left.isEmpty()) return null
+    val unit = units[n % units.size]
+    val type = TEST_TYPES[n % TEST_TYPES.size]
+    val rank = { item: TestItem -> (if (item.unitId == unit) 0 else 2) + if (item.exercise.type == type) 0 else 1 }
+    val best = left.minOf(rank)
+    val choices = left.filter { rank(it) == best }
+    return choices[Random(seed * 31 + n).nextInt(choices.size)]
+}
+
 /**
  * Where a learner who used Glosso before the course starts: the level their old
  * lessons were at ([resolveStartupLevel]'s answer), read as a course level. "ALL",
