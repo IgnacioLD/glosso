@@ -208,11 +208,11 @@ class CourseReviewTest {
     @Test
     fun `the stored form reads back, keeps odd words whole and skips a line it cannot read`() {
         val items = listOf(
-            ReviewItem("a1-u01", WORD, "I work as a...\tor not", step = 2, due = today, lapses = 1),
+            ReviewItem("a1-u01", WORD, "I work as a...|or not", step = 2, due = today, lapses = 1),
             ReviewItem("a1-u01", GRAMMAR, "e01", due = NEVER),
         )
         assertEquals(items, decodeReview(encodeReview(items)))
-        assertEquals(listOf(items[1]), decodeReview("rubbish\na1-u01\tw\tx\t1\t0\tbad step\n" + encodeReview(listOf(items[1]))))
+        assertEquals(listOf(items[1]), decodeReview("rubbish\na1-u01|w|x|1|0|bad step\n" + encodeReview(listOf(items[1]))))
         assertTrue(decodeReview(null).isEmpty())
         assertTrue(decodeReview("").isEmpty())
     }

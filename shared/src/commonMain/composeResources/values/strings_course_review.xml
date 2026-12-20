@@ -18,6 +18,7 @@
     <string name="review_more">Still due today: %1$d</string>
     <string name="review_another">Another round</string>
     <string name="review_caught_up">That is all for today.</string>
+    <string name="review_unit_words">The words of this unit will come back in your reviews, a few each day.</string>
 
     <string name="vocab_title">Vocabulary</string>
     <string name="vocab_met">Words met: %1$d</string>
@@ -44,4 +45,6 @@
     <string name="learn_readers">Graded readers: short books written for your level</string>
     <string name="learn_music">Songs, with the lyrics in front of you</string>
     <string name="learn_close">Fifteen minutes a day do more than two hours on a Sunday. Glosso gives you the structure, the practice and the push to say it out loud; the hours of English are yours to add.</string>
+    <string name="learn_c1">You have come a long way. From B2 on, a language is learned mostly by using it. At C1 this course gives you structure, precision and the finer points (register, nuance, set phrases, pronunciation), but it is a small part of what gets you there: the rest is hours with real English.</string>
+    <string name="learn_c1_do">Books and long articles, films and series without learner subtitles, podcasts and talks made for native speakers, conversations, and writing regularly, about things you care about.</string>
 </resources>

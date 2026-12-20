@@ -18,6 +18,7 @@
     <string name="review_more">Quedan para hoy: %1$d</string>
     <string name="review_another">Otra ronda</string>
     <string name="review_caught_up">Eso es todo por hoy.</string>
+    <string name="review_unit_words">Las palabras de esta unidad irán volviendo en tus repasos, unas pocas cada día.</string>
 
     <string name="vocab_title">Vocabulario</string>
     <string name="vocab_met">Palabras vistas: %1$d</string>
@@ -44,4 +45,6 @@
     <string name="learn_readers">Lecturas graduadas: libros cortos escritos para tu nivel</string>
     <string name="learn_music">Canciones, con la letra delante</string>
     <string name="learn_close">Quince minutos al día hacen más que dos horas un domingo. Glosso te da la estructura, la práctica y el empujón para decirlo en voz alta; las horas de inglés las pones tú.</string>
+    <string name="learn_c1">Has llegado lejos. Desde B2, un idioma se aprende sobre todo usándolo. En C1 este curso te da estructura, precisión y los matices (registro, frases hechas, pronunciación), pero es una parte pequeña del camino: el resto son horas con el inglés de verdad.</string>
+    <string name="learn_c1_do">Libros y artículos largos, series y películas sin subtítulos para estudiantes, pódcast y charlas hechos para nativos, conversaciones, y escribir a menudo, sobre cosas que te importan.</string>
 </resources>

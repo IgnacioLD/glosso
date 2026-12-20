@@ -217,12 +217,12 @@ fun wordMatches(word: String, meaning: String?, query: String): Boolean {
     return q.isEmpty() || q in normalizeAnswer(word) || q in normalizeAnswer(meaning.orEmpty())
 }
 
-/** One item a line, the word last because it may hold anything but a line break. A line that does not read is left out. */
+/** One item a line, the word last because it may hold anything but a line break; no tabs, the store writes each as five characters. A line that does not read is left out. */
 internal fun encodeReview(items: List<ReviewItem>): String =
-    items.joinToString("\n") { "${it.unit}\t${it.kind}\t${it.step}\t${it.due}\t${it.lapses}\t${it.id}" }
+    items.joinToString("\n") { "${it.unit}|${it.kind}|${it.step}|${it.due}|${it.lapses}|${it.id}" }
 
 internal fun decodeReview(saved: String?): List<ReviewItem> = saved.orEmpty().lineSequence().mapNotNull { line ->
-    val p = line.split('\t', limit = 6)
+    val p = line.split('|', limit = 6)
     if (p.size < 6 || p[1].length != 1) return@mapNotNull null
     ReviewItem(p[0], p[1][0], p[5], p[2].toIntOrNull() ?: return@mapNotNull null, p[3].toLongOrNull() ?: return@mapNotNull null, p[4].toIntOrNull() ?: 0)
 }.toList()

@@ -19,6 +19,7 @@
     <string name="review_more">Encore à réviser aujourd’hui : %1$d</string>
     <string name="review_another">Encore une série</string>
     <string name="review_caught_up">C’est tout pour aujourd’hui.</string>
+    <string name="review_unit_words">Les mots de cette unité reviendront dans tes révisions, quelques-uns chaque jour.</string>
 
     <string name="vocab_title">Vocabulaire</string>
     <string name="vocab_met">Mots vus : %1$d</string>
@@ -45,4 +46,6 @@
     <string name="learn_readers">Des lectures graduées : de petits livres écrits pour ton niveau</string>
     <string name="learn_music">Des chansons, avec les paroles sous les yeux</string>
     <string name="learn_close">Quinze minutes par jour font plus que deux heures le dimanche. Glosso t’apporte la structure, l’entraînement et l’élan pour le dire à voix haute ; les heures d’anglais, c’est toi qui les ajoutes.</string>
+    <string name="learn_c1">Tu as fait beaucoup de chemin. À partir du B2, une langue s’apprend surtout en l’utilisant. Au niveau C1, ce cours t’apporte la structure, la précision et les finesses (registre, nuances, expressions figées, prononciation), mais ce n’est qu’une petite partie du chemin : le reste, ce sont des heures avec l’anglais réel.</string>
+    <string name="learn_c1_do">Des livres et de longs articles, des films et des séries sans sous-titres pour apprenants, des podcasts et des conférences faits pour les natifs, des conversations, et écrire régulièrement, sur des sujets qui comptent pour toi.</string>
 </resources>

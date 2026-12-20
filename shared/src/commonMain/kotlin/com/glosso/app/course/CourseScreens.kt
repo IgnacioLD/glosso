@@ -179,6 +179,9 @@ private fun CourseHero(outline: CourseOutline, done: Set<String>, start: String?
     }
 }
 
+/** The level where the course is a small part of the way, and says so. */
+private const val LAST_LEVEL = "C1"
+
 /** What each CEFR level lets the learner do, in one line. */
 @Composable
 internal fun levelLine(level: String): String = when (level) {
@@ -269,6 +272,7 @@ private fun CourseMap(vm: CourseViewModel, state: CourseState, done: Set<String>
                     LevelSection(
                         level, levelStates, done, startOpen = level == here?.unit?.level, current = current,
                         download = { LevelDownload(vm, state.language, level) },
+                        note = if (level == LAST_LEVEL) { { C1Note { vm.open(CourseRoute.Notice) } } } else null,
                         jump = { vm.open(CourseRoute.JumpTest(it.unit.id)) },
                     ) {
                         vm.open(CourseRoute.Unit(it.unit.id))
@@ -288,6 +292,8 @@ private fun LevelSection(
     startOpen: Boolean,
     current: UnitState?,
     download: @Composable () -> Unit,
+    /** A quiet word under the heading of the open level. */
+    note: (@Composable () -> Unit)?,
     jump: (UnitState) -> Unit,
     open: (UnitState) -> Unit,
 ) {
@@ -350,6 +356,10 @@ private fun LevelSection(
         }
         AnimatedVisibility(expanded) {
             Column(Modifier.padding(top = Space.x8)) {
+                if (note != null) {
+                    note()
+                    Spacer(Modifier.height(Space.x16))
+                }
                 states.forEachIndexed { i, state ->
                     PathRow(
                         first = i == 0,
@@ -453,7 +463,14 @@ private fun UnitDoneScreen(vm: CourseViewModel, unitState: UnitState, next: Unit
                 }
             }
         }
-        if (notice) CourseSection(stringResource(Res.string.learn_title)) { LearnNotice() }
+        val words by CourseReview.items.collectAsState()
+        if (words.any { it.unit == outline.id && it.kind == WORD }) Note(stringResource(Res.string.review_unit_words))
+        when {
+            // The first C1 unit says what the course is at this level; the general notice is a tap away.
+            outline.level == LAST_LEVEL && unitState.number == 1 ->
+                CourseSection(stringResource(Res.string.learn_title)) { C1Note { vm.open(CourseRoute.Notice) } }
+            notice -> CourseSection(stringResource(Res.string.learn_title)) { LearnNotice() }
+        }
     }
 }
 

@@ -197,7 +197,8 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
     fun open(route: CourseRoute) {
         stopAudio()
         engine.clearResult()
-        if (route == CourseRoute.Notice) noticeBack = _state.value.route.takeIf { it == CourseRoute.Vocabulary } ?: CourseRoute.Map
+        // The notice closes back onto the screen that offered it.
+        if (route == CourseRoute.Notice) noticeBack = _state.value.route.takeIf { it != CourseRoute.Notice } ?: CourseRoute.Map
         _state.update { it.copy(route = route) }
         when (route) {
             is CourseRoute.Unit -> loadUnit(route.id)

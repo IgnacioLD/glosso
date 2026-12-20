@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -175,16 +176,24 @@ private fun ReviewDone(vm: CourseViewModel, session: ReviewSession, eyebrow: Str
             style = MaterialTheme.typography.headlineLarge,
             color = MaterialTheme.colorScheme.onSurface,
         )
-        val lines = buildList {
-            if (asked > 0) add(stringResource(Res.string.review_done_score, session.right, asked))
-            if (session.right < asked) add(stringResource(Res.string.review_done_missed))
+        if (asked > 0) {
+            Text(
+                stringResource(Res.string.review_done_score, session.right, asked),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+        val missed = session.right < asked
+        val rest = buildList {
+            if (missed) add(stringResource(Res.string.review_done_missed))
             when {
                 left > 0 -> add(stringResource(Res.string.review_more, left))
                 asked > 0 -> add(stringResource(Res.string.review_caught_up))
             }
-            if (left == 0 && next != null) add(stringResource(Res.string.review_next, whenText(next, today)))
+            // What was missed already says tomorrow.
+            if (left == 0 && next != null && !missed) add(stringResource(Res.string.review_next, whenText(next, today)))
         }
-        lines.forEach { Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        Text(rest.joinToString(" "), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -296,11 +305,22 @@ internal fun LearnNotice() {
         Text(stringResource(Res.string.learn_how), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
         listOf(Res.string.learn_series, Res.string.learn_podcasts, Res.string.learn_readers, Res.string.learn_music).forEach {
             Row(horizontalArrangement = Arrangement.spacedBy(Space.x12)) {
-                Tick()
+                // A dot, not a tick: these are things to do, not things done.
+                Box(Modifier.padding(top = Space.x8).size(Space.x8).clip(CircleShape).background(GlossoColors.accentText))
                 Text(stringResource(it), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
             }
         }
         Text(stringResource(Res.string.learn_close), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+    }
+}
+
+/** What the course can and cannot do at C1, with the way to the whole notice. Shown on the map's C1 level and after its first unit only. */
+@Composable
+internal fun C1Note(onMore: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.x8)) {
+        Text(stringResource(Res.string.learn_c1), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(Res.string.learn_c1_do), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        LinkCard(stringResource(Res.string.learn_title), null, onClick = onMore)
     }
 }
 
@@ -442,7 +462,7 @@ internal fun VocabularyScreen(vm: CourseViewModel, onBack: () -> Unit) {
                         )
                         Spacer(Modifier.height(Space.x12))
                         if (!searching) {
-                            FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.x8)) {
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.x8), verticalArrangement = Arrangement.spacedBy(Space.x8)) {
                                 WordState.entries.forEach { s ->
                                     Toggle("${stateName(s)} · ${byState[s]?.size ?: 0}", on = s == tab) { shown = s }
                                 }
@@ -514,7 +534,7 @@ private fun WordRow(entry: VocabEntry, unit: String?, onClick: () -> Unit) {
             .heightIn(min = Sizes.touch)
             .clip(RoundedCornerShape(Radius.m))
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(vertical = Space.x12, horizontal = Space.x4),
+            .padding(vertical = Space.x12),
         verticalArrangement = Arrangement.spacedBy(Space.x2),
     ) {
         Text(entry.item.id, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)

@@ -18,6 +18,7 @@
     <string name="review_more">Heute noch offen: %1$d</string>
     <string name="review_another">Noch eine Runde</string>
     <string name="review_caught_up">Das ist alles für heute.</string>
+    <string name="review_unit_words">Die Wörter dieser Einheit kommen in deinen Wiederholungen wieder, jeden Tag ein paar.</string>
 
     <string name="vocab_title">Wortschatz</string>
     <string name="vocab_met">Gesehene Wörter: %1$d</string>
@@ -44,4 +45,6 @@
     <string name="learn_readers">Lektüren in einfacher Sprache: kurze Bücher für dein Niveau</string>
     <string name="learn_music">Lieder, mit dem Text vor Augen</string>
     <string name="learn_close">Fünfzehn Minuten am Tag bringen mehr als zwei Stunden am Sonntag. Glosso gibt dir die Struktur, die Übung und den Anstoß, es laut zu sagen; die Stunden mit Englisch kommen von dir.</string>
+    <string name="learn_c1">Du bist weit gekommen. Ab B2 lernt man eine Sprache vor allem, indem man sie benutzt. Auf C1 gibt dir dieser Kurs Struktur, Genauigkeit und die Feinheiten (Register, Nuancen, feste Wendungen, Aussprache), aber er ist nur ein kleiner Teil des Weges: Der Rest sind Stunden mit echtem Englisch.</string>
+    <string name="learn_c1_do">Bücher und lange Artikel, Filme und Serien ohne Untertitel für Lernende, Podcasts und Vorträge für Muttersprachler, Gespräche und regelmäßiges Schreiben, über Dinge, die dir wichtig sind.</string>
 </resources>
