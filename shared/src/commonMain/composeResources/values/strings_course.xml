@@ -126,4 +126,15 @@
 
     <string name="library_lessons_title">Themed lessons</string>
     <string name="library_lessons_subtitle">Glosso's lessons by theme, with pronunciation drills</string>
+
+    <!-- Level test and the news card for learners from before the course -->
+    <string name="course_test_eyebrow">Level test</string>
+    <string name="course_test_progress">Question %1$d of %2$d</string>
+    <string name="course_test_dont_know">I don't know</string>
+    <string name="course_test_result_title">You start at %1$s</string>
+    <string name="course_test_result_body">The course opens at %1$s, unit 1. The units before it stay open, and you can take the test again from Lessons.</string>
+    <string name="course_test_start">Start at %1$s</string>
+    <string name="course_test_take">Take the level test</string>
+    <string name="course_news_title">Glosso is now a full English course</string>
+    <string name="course_news_body">From A1 to C1: a year in Bristol in short units where you speak from day one. You start at %1$s, the level of your lessons. Your themed lessons and your progress are in Library.</string>
 </resources>

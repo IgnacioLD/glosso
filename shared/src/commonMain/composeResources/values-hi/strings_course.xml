@@ -125,4 +125,15 @@
 
     <string name="library_lessons_title">विषय के हिसाब से लेसन</string>
     <string name="library_lessons_subtitle">Glosso के लेसन विषय के हिसाब से, उच्चारण अभ्यास के साथ</string>
+
+    <!-- Level test and the news card for learners from before the course -->
+    <string name="course_test_eyebrow">लेवल टेस्ट</string>
+    <string name="course_test_progress">सवाल %1$d / %2$d</string>
+    <string name="course_test_dont_know">मुझे नहीं पता</string>
+    <string name="course_test_result_title">आपकी शुरुआत %1$s से</string>
+    <string name="course_test_result_body">कोर्स %1$s की यूनिट 1 से खुलेगा। उससे पहले की यूनिट भी खुली रहेंगी, और आप लेसन टैब से टेस्ट फिर से दे सकते हैं।</string>
+    <string name="course_test_start">%1$s से शुरू करें</string>
+    <string name="course_test_take">लेवल टेस्ट दें</string>
+    <string name="course_news_title">Glosso अब अंग्रेज़ी का पूरा कोर्स है</string>
+    <string name="course_news_body">A1 से C1 तक: ब्रिस्टल में एक साल, छोटी यूनिट में, जहाँ आप पहले दिन से बोलते हैं। आपकी शुरुआत %1$s से होगी, जो आपके लेसन का लेवल है। विषय के हिसाब से लेसन और आपकी प्रगति लाइब्रेरी में हैं।</string>
 </resources>

@@ -657,4 +657,18 @@
     <string name="reminder_settings_toggle">Ежедневное уведомление</string>
     <string name="reminder_settings_time">Время</string>
     <string name="reminder_time_ok">Готово</string>
+
+    <!-- Onboarding for the English course -->
+    <string name="onboarding_course_title">Учите английский и говорите с первого дня.</string>
+    <string name="onboarding_course_body">Бесплатный курс с открытым исходным кодом, от A1 до C1. В каждом разделе вы слушаете эпизод, разбираетесь в нём и произносите его вслух, а Glosso показывает, над какими звуками поработать.</string>
+    <string name="onboarding_course_how_body">Разделы рассказывают о годе в Бристоле и всегда идут по одним и тем же шагам.</string>
+    <string name="onboarding_course_how_listen_title">Послушайте эпизод</string>
+    <string name="onboarding_course_how_listen_detail">Короткая сцена на английском, с переводом, когда он нужен.</string>
+    <string name="onboarding_course_how_practice_title">Поймите и потренируйтесь</string>
+    <string name="onboarding_course_how_practice_detail">Найдите правило в примерах и закрепите его короткими упражнениями.</string>
+    <string name="onboarding_course_how_speak_title">Скажите вслух</string>
+    <string name="onboarding_course_how_speak_detail">Вы репетируете сцену, а Glosso показывает, над каким звуком поработать.</string>
+    <string name="onboarding_place_title">С чего начать?</string>
+    <string name="onboarding_place_body">Короткий тест, около 12 вопросов (3 минуты), подберёт курс под ваш уровень. Пройти его заново можно позже в «Уроках».</string>
+    <string name="onboarding_place_zero">Я начинаю с нуля</string>
 </resources>

@@ -686,4 +686,18 @@
     <string name="reminder_settings_toggle">Daily notification</string>
     <string name="reminder_settings_time">Time</string>
     <string name="reminder_time_ok">Done</string>
+
+    <!-- Onboarding for the English course -->
+    <string name="onboarding_course_title">Learn English by speaking from day one.</string>
+    <string name="onboarding_course_body">A free, open source course from A1 to C1. Each unit is an episode you listen to, understand and say out loud, and Glosso shows which sounds to work on.</string>
+    <string name="onboarding_course_how_body">Each unit follows a year in Bristol, always in the same steps.</string>
+    <string name="onboarding_course_how_listen_title">Listen to the episode</string>
+    <string name="onboarding_course_how_listen_detail">A short scene in English, with its translation when you need it.</string>
+    <string name="onboarding_course_how_practice_title">Understand and practice</string>
+    <string name="onboarding_course_how_practice_detail">Find the rule in the examples, then quick exercises that fix it.</string>
+    <string name="onboarding_course_how_speak_title">Say it out loud</string>
+    <string name="onboarding_course_how_speak_detail">You rehearse the scene and Glosso shows which sound to work on.</string>
+    <string name="onboarding_place_title">Where do you start?</string>
+    <string name="onboarding_place_body">A short test of about 12 questions (3 minutes) starts the course at your level. You can take it again later from Lessons.</string>
+    <string name="onboarding_place_zero">I'm starting from zero</string>
 </resources>

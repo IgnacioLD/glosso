@@ -125,4 +125,15 @@
 
     <string name="library_lessons_title">Уроки по темам</string>
     <string name="library_lessons_subtitle">Уроки Glosso по темам с упражнениями на произношение</string>
+
+    <!-- Level test and the news card for learners from before the course -->
+    <string name="course_test_eyebrow">Тест на уровень</string>
+    <string name="course_test_progress">Вопрос %1$d из %2$d</string>
+    <string name="course_test_dont_know">Не знаю</string>
+    <string name="course_test_result_title">Вы начинаете с уровня %1$s</string>
+    <string name="course_test_result_body">Курс откроется на уровне %1$s, раздел 1. Предыдущие разделы тоже останутся открытыми, а пройти тест заново можно в «Уроках».</string>
+    <string name="course_test_start">Начать с уровня %1$s</string>
+    <string name="course_test_take">Пройти тест на уровень</string>
+    <string name="course_news_title">Glosso теперь полноценный курс английского</string>
+    <string name="course_news_body">От A1 до C1: год в Бристоле в коротких разделах, где вы говорите с первого дня. Вы начинаете с уровня %1$s, уровня ваших уроков. Уроки по темам и ваш прогресс находятся в «Библиотеке».</string>
 </resources>

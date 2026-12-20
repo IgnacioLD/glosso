@@ -125,4 +125,15 @@
 
     <string name="library_lessons_title">Lektionen nach Thema</string>
     <string name="library_lessons_subtitle">Glossos Lektionen nach Thema, mit Ausspracheübungen</string>
+
+    <!-- Level test and the news card for learners from before the course -->
+    <string name="course_test_eyebrow">Einstufungstest</string>
+    <string name="course_test_progress">Frage %1$d von %2$d</string>
+    <string name="course_test_dont_know">Weiß ich nicht</string>
+    <string name="course_test_result_title">Du startest bei %1$s</string>
+    <string name="course_test_result_body">Der Kurs beginnt bei %1$s, Einheit 1. Die Einheiten davor bleiben offen, und du kannst den Test unter Lektionen wiederholen.</string>
+    <string name="course_test_start">Bei %1$s starten</string>
+    <string name="course_test_take">Einstufungstest machen</string>
+    <string name="course_news_title">Glosso ist jetzt ein vollständiger Englischkurs</string>
+    <string name="course_news_body">Von A1 bis C1: ein Jahr in Bristol in kurzen Einheiten, in denen du vom ersten Tag an sprichst. Du startest bei %1$s, dem Niveau deiner Lektionen. Deine Lektionen nach Thema und dein Fortschritt sind in der Bibliothek.</string>
 </resources>

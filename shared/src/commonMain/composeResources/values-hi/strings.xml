@@ -676,4 +676,18 @@
     <string name="reminder_settings_toggle">रोज़ की सूचना</string>
     <string name="reminder_settings_time">समय</string>
     <string name="reminder_time_ok">हो गया</string>
+
+    <!-- Onboarding for the English course -->
+    <string name="onboarding_course_title">पहले दिन से बोलकर अंग्रेज़ी सीखें।</string>
+    <string name="onboarding_course_body">A1 से C1 तक का एक मुफ़्त और ओपन सोर्स कोर्स। हर यूनिट एक एपिसोड है जिसे आप सुनते हैं, समझते हैं और ज़ोर से बोलते हैं, और Glosso बताता है कि किन साउंड पर काम करना है।</string>
+    <string name="onboarding_course_how_body">हर यूनिट ब्रिस्टल में बिताए एक साल की कहानी आगे बढ़ाती है, और उसके स्टेप हमेशा एक जैसे रहते हैं।</string>
+    <string name="onboarding_course_how_listen_title">एपिसोड सुनें</string>
+    <string name="onboarding_course_how_listen_detail">अंग्रेज़ी में एक छोटा सीन, ज़रूरत हो तो अनुवाद के साथ।</string>
+    <string name="onboarding_course_how_practice_title">समझें और प्रैक्टिस करें</string>
+    <string name="onboarding_course_how_practice_detail">उदाहरणों में नियम पहचानें, फिर छोटी एक्सरसाइज़ से उसे पक्का करें।</string>
+    <string name="onboarding_course_how_speak_title">ज़ोर से बोलें</string>
+    <string name="onboarding_course_how_speak_detail">आप सीन की रिहर्सल करते हैं और Glosso बताता है कि किस साउंड पर काम करना है।</string>
+    <string name="onboarding_place_title">आप कहाँ से शुरू करेंगे?</string>
+    <string name="onboarding_place_body">लगभग 12 सवालों (3 मिनट) का एक छोटा टेस्ट कोर्स को आपके लेवल से शुरू करता है। बाद में आप लेसन टैब से इसे फिर से दे सकते हैं।</string>
+    <string name="onboarding_place_zero">बिल्कुल शुरुआत से शुरू करें</string>
 </resources>

@@ -125,4 +125,15 @@
 
     <string name="library_lessons_title">دروس حسب الموضوع</string>
     <string name="library_lessons_subtitle">دروس Glosso حسب الموضوع، مع تمارين نطق</string>
+
+    <!-- Level test and the news card for learners from before the course -->
+    <string name="course_test_eyebrow">اختبار تحديد المستوى</string>
+    <string name="course_test_progress">السؤال %1$d من %2$d</string>
+    <string name="course_test_dont_know">لا أعرف</string>
+    <string name="course_test_result_title">تبدأ من المستوى %1$s</string>
+    <string name="course_test_result_body">تبدأ الدورة من المستوى %1$s، الوحدة 1. وتبقى الوحدات السابقة مفتوحة، ويمكنك إعادة الاختبار من تبويب الدروس.</string>
+    <string name="course_test_start">ابدأ من %1$s</string>
+    <string name="course_test_take">أجرِ اختبار تحديد المستوى</string>
+    <string name="course_news_title">أصبح Glosso دورة كاملة لتعلّم الإنجليزية</string>
+    <string name="course_news_body">من A1 إلى C1: عام في بريستول في وحدات قصيرة تتحدّث فيها من اليوم الأول. تبدأ من المستوى %1$s، مستوى دروسك. أما الدروس حسب الموضوع وتقدّمك فتجدها في المكتبة.</string>
 </resources>

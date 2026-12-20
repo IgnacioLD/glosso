@@ -660,4 +660,18 @@
     <string name="reminder_settings_toggle">Notification quotidienne</string>
     <string name="reminder_settings_time">Heure</string>
     <string name="reminder_time_ok">OK</string>
+
+    <!-- Onboarding for the English course -->
+    <string name="onboarding_course_title">Apprends l’anglais en parlant dès le premier jour.</string>
+    <string name="onboarding_course_body">Un cours gratuit et open source, de A1 à C1. Chaque unité est un épisode que tu écoutes, comprends puis dis à voix haute, et Glosso t’indique les sons à travailler.</string>
+    <string name="onboarding_course_how_body">Chaque unité suit une année à Bristol, toujours avec les mêmes étapes.</string>
+    <string name="onboarding_course_how_listen_title">Écoute l’épisode</string>
+    <string name="onboarding_course_how_listen_detail">Une courte scène en anglais, avec sa traduction quand tu en as besoin.</string>
+    <string name="onboarding_course_how_practice_title">Comprends et entraîne-toi</string>
+    <string name="onboarding_course_how_practice_detail">Trouve la règle dans les exemples, puis fixe-la avec des exercices rapides.</string>
+    <string name="onboarding_course_how_speak_title">Dis-le à voix haute</string>
+    <string name="onboarding_course_how_speak_detail">Tu répètes la scène et Glosso t’indique le son à travailler.</string>
+    <string name="onboarding_place_title">Par où commencer ?</string>
+    <string name="onboarding_place_body">Un court test d’environ 12 questions (3 minutes) fait commencer le cours à ton niveau. Tu pourras le refaire plus tard depuis Leçons.</string>
+    <string name="onboarding_place_zero">Je pars de zéro</string>
 </resources>

@@ -687,4 +687,18 @@
     <string name="reminder_settings_toggle">إشعار يومي</string>
     <string name="reminder_settings_time">الوقت</string>
     <string name="reminder_time_ok">تم</string>
+
+    <!-- Onboarding for the English course -->
+    <string name="onboarding_course_title">تعلّم الإنجليزية بالتحدّث من اليوم الأول.</string>
+    <string name="onboarding_course_body">دورة مجانية ومفتوحة المصدر من A1 إلى C1. كل وحدة حلقة تستمع إليها وتفهمها ثم تقولها بصوت عالٍ، ويريك Glosso الأصوات التي تحتاج إلى تحسينها.</string>
+    <string name="onboarding_course_how_body">كل وحدة تروي جزءًا من عام في بريستول، وتسير دائمًا بالخطوات نفسها.</string>
+    <string name="onboarding_course_how_listen_title">استمع إلى الحلقة</string>
+    <string name="onboarding_course_how_listen_detail">مشهد قصير بالإنجليزية، مع ترجمته عند الحاجة.</string>
+    <string name="onboarding_course_how_practice_title">افهم وتدرّب</string>
+    <string name="onboarding_course_how_practice_detail">اكتشف القاعدة في الأمثلة، ثم ثبّتها بتمارين سريعة.</string>
+    <string name="onboarding_course_how_speak_title">قلها بصوت عالٍ</string>
+    <string name="onboarding_course_how_speak_detail">تتدرّب على أداء المشهد، ويريك Glosso الصوت الذي تحتاج إلى تحسينه.</string>
+    <string name="onboarding_place_title">من أين تبدأ؟</string>
+    <string name="onboarding_place_body">اختبار قصير من نحو 12 سؤالًا (3 دقائق) يبدأ بك الدورة من مستواك. ويمكنك إعادته لاحقًا من تبويب الدروس.</string>
+    <string name="onboarding_place_zero">أبدأ من الصفر</string>
 </resources>
