@@ -734,7 +734,11 @@ internal fun ReadingScreen(vm: CourseViewModel, course: CourseOutline, state: Un
     val names = course.story.characters.associate { it.id to it.name.substringBefore(' ') }
     var showNative by remember { mutableStateOf(false) }
     val piece by vm.pieceState.collectAsState()
-    LaunchedEffect(reading.id) { vm.loadPiece(unit, reading.lines) }
+    LaunchedEffect(reading.id) {
+        vm.loadPiece(unit, reading.lines)
+        // A reading has no slow recording and no slow control: never inherit the episode's slow mode, which would stretch it.
+        vm.setPieceSlow(false)
+    }
     CourseScaffold(stringResource(Res.string.course_readings), null, { vm.back() }, bottom = {
         CourseActions { PrimaryButton(stringResource(Res.string.course_back_to_unit), onClick = { vm.back() }) }
     }) {
