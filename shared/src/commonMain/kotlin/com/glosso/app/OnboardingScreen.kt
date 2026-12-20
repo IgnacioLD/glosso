@@ -124,12 +124,14 @@ fun OnboardingScreen(onFinish: () -> Unit) {
         onFinish()
     }
 
-    val canStart = page >= LAST_PAGE
     val seedDone = seed.finished || seed.error != null
 
     // English is a course: after the pages, the learner picks where it starts, from
     // zero or by the level test. Skipping the whole welcome starts it from zero.
+    // The course has no seed page: its first unit is where the learner first speaks.
     val course = targetLanguage == "en"
+    val pageCount = if (course) PAGE_COUNT - 1 else PAGE_COUNT
+    val canStart = page >= LAST_PAGE
     val courseVm = courseViewModel()
     var placing by rememberSaveable { mutableStateOf(Placing.NO) }
     var seedSkipped by rememberSaveable { mutableStateOf(false) }
@@ -201,13 +203,18 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                         )
                         Spacer(Modifier.height(Space.x12))
                     }
-                    PageDots(count = PAGE_COUNT, current = page)
+                    PageDots(count = pageCount, current = page)
                     if (!showRecorder) {
                         Spacer(Modifier.height(Space.x20))
                         when {
-                            page < LAST_PAGE -> PrimaryButton(
+                            page < pageCount - 1 -> PrimaryButton(
                                 text = stringResource(Res.string.onboarding_continue),
                                 onClick = { page += 1 },
+                            )
+
+                            course -> PrimaryButton(
+                                text = stringResource(Res.string.onboarding_continue),
+                                onClick = { afterSeed(false) },
                             )
 
                             seedDone -> PrimaryButton(
