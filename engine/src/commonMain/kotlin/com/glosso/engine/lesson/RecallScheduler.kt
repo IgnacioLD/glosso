@@ -88,13 +88,18 @@ object RecallScheduler {
      * not recalled (another phrase, or shown without saying it) starts again.
      */
     fun review(card: RecallCard, verdict: RecallVerdict?, today: Long): RecallCard = when (verdict) {
-        RecallVerdict.RECALLED -> {
-            val interval = LADDER[card.step.coerceIn(0, LADDER.lastIndex)]
-            card.copy(step = (card.step + 1).coerceAtMost(LADDER.size), dueDay = today + interval)
-        }
+        RecallVerdict.RECALLED -> climb(card.step, true, today).let { (step, due) -> card.copy(step = step, dueDay = due) }
         RecallVerdict.PARTIAL -> card.copy(dueDay = today + 1)
         RecallVerdict.NOT_THAT_PHRASE, null -> card.copy(step = 0, dueDay = today + 1, lapses = card.lapses + 1)
     }
+
+    /**
+     * The ladder on its own, for anything that is not a phrase card (the course's words and
+     * exercises): the rung and the due day after an answer on [today] from rung [step].
+     */
+    fun climb(step: Int, recalled: Boolean, today: Long): Pair<Int, Long> =
+        if (recalled) (step + 1).coerceAtMost(LADDER.size) to today + LADDER[step.coerceIn(0, LADDER.lastIndex)]
+        else 0 to today + 1
 
     /**
      * The phrases to ask on [today]: the most overdue first, then the ones that

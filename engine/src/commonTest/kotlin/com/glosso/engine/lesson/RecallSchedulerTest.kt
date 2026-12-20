@@ -26,6 +26,14 @@ class RecallSchedulerTest {
     }
 
     @Test
+    fun `the ladder alone gives the same rungs and days as a card`() {
+        assertEquals(1 to 101L, RecallScheduler.climb(0, recalled = true, today = 100))
+        assertEquals(3 to 107L, RecallScheduler.climb(2, recalled = true, today = 100))
+        assertEquals(RecallScheduler.LADDER.size to 135L, RecallScheduler.climb(RecallScheduler.LADDER.size, recalled = true, today = 100))
+        assertEquals(0 to 101L, RecallScheduler.climb(4, recalled = false, today = 100))
+    }
+
+    @Test
     fun `a missed phrase starts again tomorrow and a partial one keeps its rung`() {
         val settled = card.copy(step = 3, dueDay = today)
 
