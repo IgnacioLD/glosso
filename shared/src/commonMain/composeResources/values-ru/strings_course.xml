@@ -8,7 +8,7 @@
     <string name="course_step_rehearsal">Репетиция</string>
     <string name="course_step_task">Разговор</string>
     <string name="course_step_fluency">Беглость</string>
-    <string name="course_help_episode">Послушайте сцену из истории и следите за ней</string>
+    <string name="course_help_episode">Послушайте сцену из истории и следите за сюжетом</string>
     <string name="course_help_discover">Посмотрите на примеры и угадайте правило</string>
     <string name="course_help_explanation">Почему это так устроено, со схемами</string>
     <string name="course_help_practice">Короткие упражнения: от понимания до речи</string>
@@ -20,7 +20,7 @@
     <string name="course_level_a1">Основы: представиться, сделать покупки, сориентироваться</string>
     <string name="course_level_a2">Повседневная жизнь: планы, воспоминания и дела</string>
     <string name="course_level_b1">Уверенно: мнения, рассказы, решение проблем</string>
-    <string name="course_level_b2">Свободно: спорить, уточнять и убеждать</string>
+    <string name="course_level_b2">Свободно: спорить, передавать оттенки и убеждать</string>
     <string name="course_level_c1">Тонко: стиль, ирония и публичные выступления</string>
     <string name="course_count">%1$d из %2$d</string>
     <string name="course_level_unit">Уровень %1$s · Раздел %2$d</string>
@@ -45,7 +45,7 @@
     <string name="course_next_step">Дальше: %1$s</string>
     <string name="course_replay">Послушать эпизод ещё раз</string>
     <string name="course_readings">Чтение</string>
-    <string name="course_readings_hint">Короткие тексты на том, что вы уже знаете. Выберите те, что нравятся.</string>
+    <string name="course_readings_hint">Короткие тексты на основе того, что вы уже знаете. Выберите те, что нравятся.</string>
     <string name="course_step_done">Готово</string>
 
     <string name="course_listen">Слушать</string>
@@ -76,11 +76,11 @@
     <string name="course_role_subject">подлежащее</string>
     <string name="course_role_verb">глагол</string>
     <string name="course_role_question">вопросительное слово</string>
-    <string name="course_role_auxiliary">вспомогательный глагол</string>
+    <string name="course_role_auxiliary">вспом. глагол</string>
     <string name="course_role_negation">отрицание</string>
     <string name="course_role_rest">остальное</string>
 
-    <string name="course_kind_interpret">Поймите</string>
+    <string name="course_kind_interpret">Понимание</string>
     <string name="course_kind_discriminate">Слушайте внимательно</string>
     <string name="course_kind_dictation">Диктант</string>
     <string name="course_kind_order">Порядок слов</string>
@@ -88,7 +88,7 @@
     <string name="course_kind_transform">Измените</string>
     <string name="course_kind_find_error">Исправьте фразу</string>
     <string name="course_kind_trap">Переведите</string>
-    <string name="course_kind_shadow">Повторяйте за записью</string>
+    <string name="course_kind_shadow">Говорите вместе с записью</string>
     <string name="course_kind_speak">Ответьте</string>
     <string name="course_prompt_dictation">Напишите, что слышите</string>
     <string name="course_prompt_order">Составьте фразу</string>
@@ -105,7 +105,7 @@
     <string name="course_shadow_note">Произносите вслух одновременно с записью. Повторяйте, пока не начнёт получаться без раздумий.</string>
     <string name="course_speak_note">Ответьте вслух, полной фразой.</string>
     <string name="course_compare_note">Glosso пока не проверяет свободные ответы: скажите свой и сравните его с примером.</string>
-    <string name="course_said_it">Показать пример</string>
+    <string name="course_said_it">Сказано</string>
 
     <string name="course_syllables_prompt">Сколько слогов вы слышите?</string>
     <string name="course_syllables_answer">Слогов в «%1$s»: %2$d.</string>
