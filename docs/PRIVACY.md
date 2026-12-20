@@ -1,6 +1,6 @@
 # Política de privacidad de Glosso
 
-Última actualización: 7 de diciembre de 2026.
+Última actualización: 20 de diciembre de 2026.
 
 ## Responsable
 
@@ -13,6 +13,7 @@ ejercer tus derechos, pídela en ese correo.
 | Datos | Para qué | Base legal | Cuánto tiempo |
 |---|---|---|---|
 | Audio de tus intentos | Reconocer y puntuar tu pronunciación | Prestarte el servicio que pides | Se procesa en memoria y se descarta al terminar la petición. Con la puntuación en el dispositivo, no sale del móvil |
+| Audio de tu charla de voz con el tutor, si la inicias | Conversar contigo para ajustar tu nivel | Prestarte el servicio que pides | Se envía a Cartesia mientras dura la charla. Nuestro servidor no lo guarda. Cartesia graba la charla y su transcripción, y las borramos al terminar |
 | Identificador aleatorio de instalación, perfil de aprendizaje y ventajas | Que la app funcione y conserve tu nivel | Prestarte el servicio | Hasta que borres tu cuenta |
 | Identificador opaco de tu cuenta de Google, si eliges entrar con Google | Llevar tu cuenta a otro móvil | Prestarte el servicio | Hasta que borres tu cuenta |
 | Estadísticas de uso e informes de cierres | Mejorar el curso y corregir errores | Tu consentimiento | 180 días, con una purga diaria |
@@ -56,6 +57,10 @@ Las estadísticas nunca incluyen audio ni texto libre.
 - **Google** verifica tu identidad si eliges entrar con Google, bajo su propia
   política de privacidad.
 - **Correo:** si nos escribes, tu mensaje pasa por Cloudflare y se guarda en un buzón de Google.
+- **Cartesia** (Estados Unidos) hace funcionar la charla de voz con el tutor, solo si la
+  inicias: recibe el audio de la charla y genera la voz del tutor, como encargado del
+  tratamiento y con las garantías de su acuerdo de tratamiento de datos. Puedes
+  desactivar el tutor en línea en Ajustes; en la versión de F-Droid viene desactivado.
 - **Ko-fi** solo interviene si abres el enlace opcional de donación, que sale de la
   app y se rige por su propia política.
 - **Google Play** procesa el pago si dejas una propina opcional en la versión de

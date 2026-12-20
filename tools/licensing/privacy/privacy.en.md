@@ -1,6 +1,6 @@
 # Glosso privacy policy
 
-Last updated: 7 December 2026.
+Last updated: 20 December 2026.
 
 ## Controller
 
@@ -13,6 +13,7 @@ rights, ask for it at that email.
 | Data | Purpose | Legal basis | How long |
 |---|---|---|---|
 | Audio of your attempts | Recognise and score your pronunciation | Providing the service you request | Processed in memory and discarded when the request ends. With on-device scoring, it never leaves the phone |
+| Audio of your voice chat with the tutor, if you start one | Talk with you to fine-tune your level | Providing the service you request | Sent to Cartesia while the chat lasts. Our server does not keep it. Cartesia records the chat and its transcript, and we delete them when it ends |
 | Random installation id, learning profile and benefits | Run the app and keep your level | Providing the service | Until you delete your account |
 | Opaque id of your Google account, if you choose to continue with Google | Carry your account to another phone | Providing the service | Until you delete your account |
 | Usage statistics and crash reports | Improve the course and fix errors | Your consent | 180 days, with a daily purge |
@@ -56,6 +57,10 @@ include audio or free text.
 - **Google** verifies your identity if you choose to continue with Google, under
   its own privacy policy.
 - **Email:** if you write to us, your message passes through Cloudflare and is stored in a Google mailbox.
+- **Cartesia** (United States) runs the voice chat with the tutor, only if you start
+  one: it receives the audio of the chat and produces the tutor's voice, as a
+  processor, under the safeguards in its data processing agreement. You can turn the
+  online tutor off in Settings; in the F-Droid version it starts turned off.
 - **Ko-fi** is only involved if you open the optional donation link, which leaves
   the app and is governed by its own policy.
 - **Google Play** processes the payment if you leave an optional tip in the Google
