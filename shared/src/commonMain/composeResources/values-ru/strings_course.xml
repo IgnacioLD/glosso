@@ -140,7 +140,7 @@
 
     <!-- The optional chat with the tutor after the level test -->
     <string name="course_tutor_offer_title">Уточните его в разговоре</string>
-    <string name="course_tutor_offer_body">Необязательный разговор с репетитором на английском, около 3 минут. Он может поднять или опустить ваш старт на один уровень.</string>
+    <string name="course_tutor_offer_body">Необязательный разговор с репетитором на английском, около 3 минут. Он может поднять ваш старт на два уровня или опустить на один.</string>
     <string name="course_tutor_online">Используется Cartesia, онлайн-сервис голоса: ваш голос передаётся ему во время разговора, а запись удаляется после его окончания.</string>
     <string name="course_tutor_talk">Поговорить с репетитором 3 минуты</string>
     <string name="course_tutor_eyebrow">Разговор с репетитором</string>

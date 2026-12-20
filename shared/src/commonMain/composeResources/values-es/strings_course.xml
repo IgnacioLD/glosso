@@ -140,7 +140,7 @@
 
     <!-- The optional chat with the tutor after the level test -->
     <string name="course_tutor_offer_title">Afínalo hablando</string>
-    <string name="course_tutor_offer_body">Una charla opcional en inglés con el tutor, de unos 3 minutos. Puede subir o bajar tu inicio un nivel.</string>
+    <string name="course_tutor_offer_body">Una charla opcional en inglés con el tutor, de unos 3 minutos. Puede subir tu inicio hasta dos niveles, o bajarlo uno.</string>
     <string name="course_tutor_online">Usa Cartesia, un servicio de voz en línea: tu voz le llega durante la charla y la grabación se borra cuando termina.</string>
     <string name="course_tutor_talk">Hablar con el tutor 3 minutos</string>
     <string name="course_tutor_eyebrow">Charla con el tutor</string>

@@ -140,7 +140,7 @@
 
     <!-- The optional chat with the tutor after the level test -->
     <string name="course_tutor_offer_title">बातचीत से इसे और सटीक करें</string>
-    <string name="course_tutor_offer_body">ट्यूटर के साथ अंग्रेज़ी में एक वैकल्पिक बातचीत, लगभग 3 मिनट। इससे आपकी शुरुआत एक लेवल ऊपर या नीचे हो सकती है।</string>
+    <string name="course_tutor_offer_body">ट्यूटर के साथ अंग्रेज़ी में एक वैकल्पिक बातचीत, लगभग 3 मिनट। इससे आपकी शुरुआत दो लेवल तक ऊपर, या एक लेवल नीचे हो सकती है।</string>
     <string name="course_tutor_online">Cartesia, एक ऑनलाइन वॉइस सेवा, का उपयोग होता है: बातचीत के दौरान आपकी आवाज़ उस तक जाती है, और बातचीत खत्म होने पर रिकॉर्डिंग मिटा दी जाती है।</string>
     <string name="course_tutor_talk">ट्यूटर से 3 मिनट बात करें</string>
     <string name="course_tutor_eyebrow">ट्यूटर से बातचीत</string>

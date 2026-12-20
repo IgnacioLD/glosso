@@ -140,7 +140,7 @@
 
     <!-- The optional chat with the tutor after the level test -->
     <string name="course_tutor_offer_title">اضبطه بالمحادثة</string>
-    <string name="course_tutor_offer_body">محادثة اختيارية بالإنجليزية مع المعلّم، نحو 3 دقائق. قد ترفع بدايتك أو تخفضها مستوى واحدًا.</string>
+    <string name="course_tutor_offer_body">محادثة اختيارية بالإنجليزية مع المعلّم، نحو 3 دقائق. قد ترفع بدايتك حتى مستويين، أو تخفضها مستوى واحدًا.</string>
     <string name="course_tutor_online">تستخدم Cartesia، وهي خدمة صوتية عبر الإنترنت: يصل صوتك إليها أثناء المحادثة، وتُحذف التسجيلات عند انتهائها.</string>
     <string name="course_tutor_talk">تحدّث مع المعلّم 3 دقائق</string>
     <string name="course_tutor_eyebrow">محادثة مع المعلّم</string>

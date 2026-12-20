@@ -140,7 +140,7 @@
 
     <!-- The optional chat with the tutor after the level test -->
     <string name="course_tutor_offer_title">Affinez-le en parlant</string>
-    <string name="course_tutor_offer_body">Une conversation facultative en anglais avec le tuteur, environ 3 minutes. Elle peut monter ou baisser votre départ d'un niveau.</string>
+    <string name="course_tutor_offer_body">Une conversation facultative en anglais avec le tuteur, environ 3 minutes. Elle peut monter votre départ jusqu'à deux niveaux, ou le baisser d'un.</string>
     <string name="course_tutor_online">Utilise Cartesia, un service vocal en ligne : votre voix lui parvient pendant la conversation, et l'enregistrement est supprimé à la fin.</string>
     <string name="course_tutor_talk">Parler 3 minutes avec le tuteur</string>
     <string name="course_tutor_eyebrow">Conversation avec le tuteur</string>
