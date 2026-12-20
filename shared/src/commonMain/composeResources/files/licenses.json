@@ -1942,6 +1942,19 @@
       "notice": null
     },
     {
+      "id": "com.squareup.okhttp3:okhttp-android",
+      "name": "okhttp-android",
+      "author": "Square, Inc.",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+      "usage": "Transitive Android runtime dependency.",
+      "distribution": "app",
+      "license": "Apache-2.0",
+      "licenseName": "Apache License 2.0",
+      "licenseText": "Apache-2.0",
+      "licenseTextUrl": null,
+      "notice": null
+    },
+    {
       "id": "com.squareup.okio:okio",
       "name": "okio",
       "author": "Square, Inc.",
@@ -2493,6 +2506,19 @@
       "author": "JetBrains s.r.o.",
       "url": "https://github.com/ktorio/ktor",
       "usage": "HTTP client engine (declared, unused).",
+      "distribution": "app",
+      "license": "Apache-2.0",
+      "licenseName": "Apache License 2.0",
+      "licenseText": "Apache-2.0",
+      "licenseTextUrl": null,
+      "notice": null
+    },
+    {
+      "id": "io.ktor:ktor-client-okhttp-jvm",
+      "name": "ktor-client-okhttp-jvm",
+      "author": "JetBrains s.r.o.",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+      "usage": "Transitive Android runtime dependency.",
       "distribution": "app",
       "license": "Apache-2.0",
       "licenseName": "Apache License 2.0",

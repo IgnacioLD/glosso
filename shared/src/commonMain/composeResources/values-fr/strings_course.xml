@@ -137,6 +137,25 @@
     <string name="course_test_result_below">Les unités des niveaux précédents restent ouvertes, elles aussi.</string>
     <string name="course_test_start">Commencer au niveau %1$s</string>
     <string name="course_test_take">Passer le test de niveau</string>
+
+    <!-- The optional chat with the tutor after the level test -->
+    <string name="course_tutor_offer_title">Affinez-le en parlant</string>
+    <string name="course_tutor_offer_body">Une conversation facultative en anglais avec le tuteur, environ 3 minutes. Elle peut monter ou baisser votre départ d'un niveau.</string>
+    <string name="course_tutor_online">Utilise un service vocal en ligne (Cartesia) : votre voix ne lui parvient que pendant l'appel.</string>
+    <string name="course_tutor_talk">Parler 3 minutes avec le tuteur</string>
+    <string name="course_tutor_eyebrow">Conversation avec le tuteur</string>
+    <string name="course_tutor_connecting">Connexion au tuteur</string>
+    <string name="course_tutor_speaking">Le tuteur parle</string>
+    <string name="course_tutor_listening">À vous : le tuteur vous écoute</string>
+    <string name="course_tutor_left">Encore %1$s</string>
+    <string name="course_tutor_hang_up">Raccrocher</string>
+    <string name="course_tutor_hint">Parlez anglais, comme au téléphone. Vous pouvez raccrocher à tout moment.</string>
+    <string name="course_tutor_done_up">Après la conversation, le tuteur vous a fait monter en %1$s.</string>
+    <string name="course_tutor_done_same">Le tuteur est d'accord avec le test : %1$s vous convient.</string>
+    <string name="course_tutor_done_down">Après la conversation, le tuteur vous a placé en %1$s, pour commencer à l'aise.</string>
+    <string name="course_tutor_done_none">La conversation s'est terminée avant la décision du tuteur : vous gardez le niveau du test.</string>
+    <string name="course_tutor_failed">Impossible de joindre le tuteur : vous gardez le niveau du test.</string>
+    <string name="course_tutor_mic">La conversation a besoin du micro. Autorisez-le dans les réglages du système, ou commencez sans.</string>
     <string name="course_news_title">Glosso est maintenant un cours d’anglais complet</string>
     <string name="course_news_body">De A1 à C1 : une année à Bristol en unités courtes où tu parles dès le premier jour. Tu commences au niveau %1$s, celui de tes leçons. Tes leçons par thème sont dans Bibliothèque, avec ta progression intacte.</string>
 </resources>

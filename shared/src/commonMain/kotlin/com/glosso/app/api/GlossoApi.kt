@@ -49,6 +49,7 @@ import kotlin.time.Clock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -87,6 +88,21 @@ data class DrillPlanRequest(
     val seenIds: List<String> = emptyList(),
     val language: String = "",
 )
+
+/** Where the app opens a tutor call's WebSocket (`POST /v1/tutor/placement`). */
+@Serializable
+data class TutorSession(
+    val url: String,
+    val token: String,
+    @SerialName("cartesia_version") val cartesiaVersion: String,
+    @SerialName("max_seconds") val maxSeconds: Int,
+)
+
+@Serializable
+private data class TutorAvailability(val available: Boolean = false)
+
+@Serializable
+private data class TutorPlacementRequest(val level: String)
 
 /** A non-2xx answer from an account call; [status] tells the UI what to say. */
 class ApiStatusException(val status: Int) : Exception("HTTP $status")
@@ -412,6 +428,27 @@ class GlossoApi(
         }
         setBody(request)
     }
+
+    /**
+     * Whether the server offers this install a placement call with the tutor now: it
+     * has one configured and the day's budgets have room. False on any failure.
+     */
+    suspend fun tutorPlacementAvailable(): Boolean {
+        val response = client.get("$baseUrl/v1/tutor/placement") {
+            noCache()
+            if (apiKey.isNotBlank()) headers { append(API_KEY_HEADER, apiKey) }
+        }
+        return response.status.isSuccess() && response.body<TutorAvailability>().available
+    }
+
+    /** Opens a placement call that starts at [level]; [ApiStatusException] when refused (429 over the day's budget). */
+    suspend fun tutorPlacement(level: String): TutorSession =
+        client.post("$baseUrl/v1/tutor/placement") {
+            noCache()
+            contentType(ContentType.Application.Json)
+            if (apiKey.isNotBlank()) headers { append(API_KEY_HEADER, apiKey) }
+            setBody(TutorPlacementRequest(level))
+        }.successBody()
 
     /** A practice plan for this learner: weakest sound first, on-theme and on-target. */
     suspend fun drillPlan(request: DrillPlanRequest): DrillPlanModel =

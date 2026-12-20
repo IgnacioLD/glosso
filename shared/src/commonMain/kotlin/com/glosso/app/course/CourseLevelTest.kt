@@ -60,25 +60,7 @@ fun LevelTestScreen(vm: CourseViewModel, onBack: () -> Unit, onPlaced: (level: S
             LoadingState(Modifier.padding(vertical = Space.x32), label = stringResource(Res.string.course_loading))
         }
 
-        item == null -> {
-            val level = test.result
-            CourseScaffold(eyebrow, 1f, onBack, bottom = {
-                CourseActions { PrimaryButton(stringResource(Res.string.course_test_start, level), onClick = { onPlaced(level) }) }
-            }) {
-                Text(
-                    stringResource(Res.string.course_test_result_title, level),
-                    style = MaterialTheme.typography.headlineLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(levelLine(level), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-                val below = if (level == COURSE_LEVELS.first()) "" else " " + stringResource(Res.string.course_test_result_below)
-                Text(
-                    stringResource(Res.string.course_test_result_body, level) + below,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
+        item == null -> LevelTestResult(vm, test.result, eyebrow, onBack, onPlaced)
 
         else -> key(test.answers.size) {
             TestQuestion(vm, item, test.answers.size, eyebrow, onBack)

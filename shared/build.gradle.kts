@@ -167,6 +167,8 @@ kotlin {
         }
         findByName("androidMain")?.dependencies {
             implementation(libs.ktor.client.android)
+            // The tutor call's WebSocket: the Android engine has none (tutor/CallAudio.android.kt).
+            implementation(libs.ktor.client.okhttp)
             // Already in the app: BackHandler, the permission launcher and the
             // file picker (activity-compose). Google sign-in is not here: it lives
             // in :androidApp's playstore flavor, so the F-Droid build has none.

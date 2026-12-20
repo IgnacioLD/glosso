@@ -137,6 +137,25 @@
     <string name="course_test_result_below">पिछले लेवल की यूनिट भी खुली रहेंगी।</string>
     <string name="course_test_start">%1$s से शुरू करें</string>
     <string name="course_test_take">लेवल टेस्ट दें</string>
+
+    <!-- The optional chat with the tutor after the level test -->
+    <string name="course_tutor_offer_title">बातचीत से इसे और सटीक करें</string>
+    <string name="course_tutor_offer_body">ट्यूटर के साथ अंग्रेज़ी में एक वैकल्पिक बातचीत, लगभग 3 मिनट। इससे आपकी शुरुआत एक लेवल ऊपर या नीचे हो सकती है।</string>
+    <string name="course_tutor_online">एक ऑनलाइन वॉइस सेवा (Cartesia) का उपयोग होता है: आपकी आवाज़ सिर्फ़ कॉल के दौरान उस तक जाती है।</string>
+    <string name="course_tutor_talk">ट्यूटर से 3 मिनट बात करें</string>
+    <string name="course_tutor_eyebrow">ट्यूटर से बातचीत</string>
+    <string name="course_tutor_connecting">ट्यूटर से जुड़ रहे हैं</string>
+    <string name="course_tutor_speaking">ट्यूटर बोल रहा है</string>
+    <string name="course_tutor_listening">आपकी बारी: ट्यूटर सुन रहा है</string>
+    <string name="course_tutor_left">%1$s बाकी</string>
+    <string name="course_tutor_hang_up">कॉल खत्म करें</string>
+    <string name="course_tutor_hint">फ़ोन कॉल की तरह अंग्रेज़ी में बोलें। आप कभी भी कॉल खत्म कर सकते हैं।</string>
+    <string name="course_tutor_done_up">बातचीत के बाद ट्यूटर ने आपको %1$s पर बढ़ा दिया।</string>
+    <string name="course_tutor_done_same">ट्यूटर टेस्ट से सहमत है: %1$s आपके लिए सही है।</string>
+    <string name="course_tutor_done_down">बातचीत के बाद ट्यूटर ने आपको %1$s पर रखा, ताकि आप आराम से शुरू करें।</string>
+    <string name="course_tutor_done_none">ट्यूटर के फ़ैसले से पहले बातचीत खत्म हो गई, इसलिए टेस्ट वाला लेवल ही रहेगा।</string>
+    <string name="course_tutor_failed">ट्यूटर से जुड़ नहीं पाए, इसलिए टेस्ट वाला लेवल ही रहेगा।</string>
+    <string name="course_tutor_mic">बातचीत के लिए माइक्रोफ़ोन चाहिए। सिस्टम सेटिंग्स में इसकी अनुमति दें, या बातचीत के बिना शुरू करें।</string>
     <string name="course_news_title">Glosso अब अंग्रेज़ी का पूरा कोर्स है</string>
     <string name="course_news_body">A1 से C1 तक: ब्रिस्टल में एक साल, छोटी यूनिट में, जहाँ आप पहले दिन से बोलते हैं। आपकी शुरुआत %1$s से होगी, जो आपके लेसन का लेवल है। विषय के हिसाब से लेसन अब लाइब्रेरी में हैं, और आपकी प्रगति सुरक्षित है।</string>
 </resources>

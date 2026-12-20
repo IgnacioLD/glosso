@@ -137,6 +137,25 @@
     <string name="course_test_result_below">Разделы предыдущих уровней тоже останутся открытыми.</string>
     <string name="course_test_start">Начать с уровня %1$s</string>
     <string name="course_test_take">Пройти тест на уровень</string>
+
+    <!-- The optional chat with the tutor after the level test -->
+    <string name="course_tutor_offer_title">Уточните его в разговоре</string>
+    <string name="course_tutor_offer_body">Необязательный разговор с репетитором на английском, около 3 минут. Он может поднять или опустить ваш старт на один уровень.</string>
+    <string name="course_tutor_online">Используется онлайн-сервис голоса (Cartesia): ваш голос передаётся ему только во время звонка.</string>
+    <string name="course_tutor_talk">Поговорить с репетитором 3 минуты</string>
+    <string name="course_tutor_eyebrow">Разговор с репетитором</string>
+    <string name="course_tutor_connecting">Соединяемся с репетитором</string>
+    <string name="course_tutor_speaking">Говорит репетитор</string>
+    <string name="course_tutor_listening">Ваша очередь: репетитор слушает</string>
+    <string name="course_tutor_left">Осталось %1$s</string>
+    <string name="course_tutor_hang_up">Завершить</string>
+    <string name="course_tutor_hint">Говорите по-английски, как по телефону. Завершить звонок можно в любой момент.</string>
+    <string name="course_tutor_done_up">После разговора репетитор поднял вас до %1$s.</string>
+    <string name="course_tutor_done_same">Репетитор согласен с тестом: вам подходит %1$s.</string>
+    <string name="course_tutor_done_down">После разговора репетитор поставил вас на %1$s, чтобы начать было комфортно.</string>
+    <string name="course_tutor_done_none">Разговор закончился раньше, чем репетитор принял решение, поэтому остаётся уровень теста.</string>
+    <string name="course_tutor_failed">Не удалось связаться с репетитором, поэтому остаётся уровень теста.</string>
+    <string name="course_tutor_mic">Для разговора нужен микрофон. Разрешите его в настройках системы или начните без разговора.</string>
     <string name="course_news_title">Glosso теперь полноценный курс английского</string>
     <string name="course_news_body">От A1 до C1: год в Бристоле в коротких разделах, где вы говорите с первого дня. Вы начинаете с уровня %1$s, уровня ваших уроков. Уроки по темам теперь в «Библиотеке», ваш прогресс сохранён.</string>
 </resources>
