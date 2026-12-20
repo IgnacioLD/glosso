@@ -3,7 +3,7 @@
     <string name="course_step_episode">Épisode</string>
     <string name="course_step_discover">Découvre</string>
     <string name="course_step_explanation">La règle</string>
-    <string name="course_step_practice">Pratique</string>
+    <string name="course_step_practice">Entraînement</string>
     <string name="course_step_sound">Son</string>
     <string name="course_step_rehearsal">Répétition</string>
     <string name="course_step_task">Conversation</string>
@@ -11,10 +11,10 @@
     <string name="course_help_episode">Écoute une scène de l’histoire et suis-la</string>
     <string name="course_help_discover">Regarde quelques exemples et devine la règle</string>
     <string name="course_help_explanation">Pourquoi ça marche ainsi, avec des schémas</string>
-    <string name="course_help_practice">Des exercices courts, de comprendre à dire</string>
+    <string name="course_help_practice">Des exercices courts, de la compréhension à l’oral</string>
     <string name="course_help_sound">Un son à entendre et à bien prononcer</string>
     <string name="course_help_rehearsal">Dis à voix haute ton rôle dans une conversation</string>
-    <string name="course_help_task">Dis ta partie à voix haute. Tuteur bientôt disponible</string>
+    <string name="course_help_task">Dis tes répliques à voix haute. Tuteur bientôt disponible</string>
     <string name="course_help_fluency">Réponds vite, sans réfléchir</string>
 
     <string name="course_level_a1">Les bases : se présenter, faire des achats et se déplacer</string>
@@ -26,14 +26,14 @@
     <string name="course_level_unit">Niveau %1$s · Unité %2$d</string>
     <string name="course_unit_number">Unité %1$d</string>
     <string name="course_unit_step">Unité %1$d · %2$s</string>
-    <string name="course_unit_locked">Termine la précédente, ou touche pour passer ici avec un court test</string>
+    <string name="course_unit_locked">Termine la précédente, ou touche pour passer directement ici avec un court test</string>
     <string name="course_unit_finished">Terminée</string>
     <string name="course_step_of">Étape %1$d sur %2$d</string>
     <string name="course_show_units">Afficher les unités</string>
     <string name="course_hide_units">Masquer les unités</string>
     <string name="course_earlier_show">Niveaux précédents : %1$s</string>
     <string name="course_earlier_hide">Masquer les niveaux précédents</string>
-    <string name="course_all_done">Tu as terminé toutes les unités. La pratique de la Bibliothèque garde ton anglais en forme.</string>
+    <string name="course_all_done">Tu as terminé toutes les unités. L’entraînement de la Bibliothèque garde ton anglais en forme.</string>
     <string name="course_loading">Chargement du cours</string>
 
     <string name="course_today_kicker">Ton cours</string>
@@ -69,7 +69,7 @@
     <string name="course_toggle_text">Texte</string>
     <string name="course_toggle_translation">Traduction</string>
     <string name="course_toggle_slow">Lentement</string>
-    <string name="course_episode_focus">En évidence : la nouvelle structure de l’unité, %1$s.</string>
+    <string name="course_episode_focus">Surlignée : la nouvelle structure de l’unité, %1$s.</string>
     <string name="course_questions">Questions</string>
 
     <string name="course_contrast_title">Attention au mot à mot</string>
@@ -116,7 +116,7 @@
     <string name="course_show_example">Voir un exemple</string>
 
     <string name="course_task_kicker">Ta mission</string>
-    <string name="course_task_soon">Les conversations avec un tuteur arrivent bientôt. En attendant, dis ta partie à voix haute et Glosso note ta prononciation.</string>
+    <string name="course_task_soon">Les conversations avec un tuteur arrivent bientôt. En attendant, dis tes répliques à voix haute et Glosso note ta prononciation.</string>
     <string name="course_task_goals">Ce que le tuteur vérifiera</string>
 
     <string name="course_repeat">Répéter</string>
