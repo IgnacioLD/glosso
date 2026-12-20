@@ -45,9 +45,12 @@ object PlayTipJar : TipJar {
     private var waiting: CancellableContinuation<TipOutcome>? = null
 
     private val onPurchases = PurchasesUpdatedListener { result, purchases ->
-        purchases.orEmpty().forEach(::consume)
+        // Every billing client hears every purchase: a patron pass ([PlayPatronPass]) is not a tip, and must not be consumed here.
+        val tips = purchases.orEmpty().filter(::isTip)
+        if (result.responseCode == BillingResponseCode.OK && tips.isEmpty()) return@PurchasesUpdatedListener
+        tips.forEach(::consume)
         val outcome = when (result.responseCode) {
-            BillingResponseCode.OK -> if (purchases.orEmpty().any { it.purchaseState == Purchase.PurchaseState.PURCHASED }) {
+            BillingResponseCode.OK -> if (tips.any { it.purchaseState == Purchase.PurchaseState.PURCHASED }) {
                 TipOutcome.THANKED
             } else {
                 TipOutcome.PENDING
@@ -124,10 +127,12 @@ object PlayTipJar : TipJar {
         }
         if (!ready) return@withLock null
         billing.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(ProductType.INAPP).build()) { result, owned ->
-            if (result.responseCode == BillingResponseCode.OK) owned.forEach(::consume)
+            if (result.responseCode == BillingResponseCode.OK) owned.filter(::isTip).forEach(::consume)
         }
         billing
     }
+
+    private fun isTip(purchase: Purchase): Boolean = purchase.products.any { it in PRODUCT_IDS }
 
     private fun consume(purchase: Purchase) {
         if (purchase.purchaseState != Purchase.PurchaseState.PURCHASED) return
