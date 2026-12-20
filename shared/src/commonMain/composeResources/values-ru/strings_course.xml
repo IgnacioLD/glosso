@@ -41,6 +41,7 @@
 
     <string name="course_goals">В конце вы сможете</string>
     <string name="course_steps">Шаги</string>
+    <string name="course_extras">Дополнительно, по желанию</string>
     <string name="course_next_step">Дальше: %1$s</string>
     <string name="course_replay">Послушать эпизод ещё раз</string>
     <string name="course_readings">Чтение</string>

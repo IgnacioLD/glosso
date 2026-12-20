@@ -41,6 +41,7 @@
 
     <string name="course_goals">في النهاية ستتمكّن من</string>
     <string name="course_steps">الخطوات</string>
+    <string name="course_extras">إضافات اختيارية</string>
     <string name="course_next_step">التالي: %1$s</string>
     <string name="course_replay">استمع إلى الحلقة مجددًا</string>
     <string name="course_readings">قراءات</string>

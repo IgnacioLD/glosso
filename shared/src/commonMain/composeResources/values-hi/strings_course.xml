@@ -41,6 +41,7 @@
 
     <string name="course_goals">अंत तक आप कर पाएँगे</string>
     <string name="course_steps">चरण</string>
+    <string name="course_extras">वैकल्पिक अतिरिक्त अभ्यास</string>
     <string name="course_next_step">आगे: %1$s</string>
     <string name="course_replay">एपिसोड फिर से सुनें</string>
     <string name="course_readings">पढ़ने के लिए</string>

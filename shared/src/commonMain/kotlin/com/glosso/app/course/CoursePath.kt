@@ -3,8 +3,17 @@ package com.glosso.app.course
 /** A unit's steps, in teaching order (Glossaria's PEDAGOGIA.md). */
 val COURSE_STEPS = listOf("episode", "discover", "explanation", "practice", "sound", "rehearsal", "task", "fluency")
 
+/** Steps a unit offers but never asks for: eight in a row is too much to face. */
+val EXTRA_STEPS = listOf("discover", "fluency", "task")
+
+/** The steps that make the unit: what Today proposes and what its progress counts. */
+val CORE_STEPS = COURSE_STEPS - EXTRA_STEPS.toSet()
+
+/** The step [step] leads on to: the next core one; an extra, or the last core step, leads back to the unit. */
+fun stepAfter(step: String): String? = CORE_STEPS.getOrNull(CORE_STEPS.indexOf(step) + 1).takeIf { step in CORE_STEPS }
+
 /**
- * Where a unit stands for this learner: [number] within its level, [done] of [total] steps, the first step left.
+ * Where a unit stands for this learner: [number] within its level, [done] of [total] core steps, the first step left.
  * [skipped] is a unit below the level the learner was placed at: open, but not proposed.
  */
 data class UnitState(
@@ -35,8 +44,8 @@ fun unitStates(units: List<UnitOutline>, done: (unit: String, step: String) -> B
         numbers[unit.level] = number
         val below = COURSE_LEVELS.indexOf(unit.level) in 0 until startIndex
         UnitState(
-            unit, number, COURSE_STEPS.count { done(unit.id, it) }, COURSE_STEPS.size, open = previousPassed || below,
-            next = COURSE_STEPS.firstOrNull { !done(unit.id, it) },
+            unit, number, CORE_STEPS.count { done(unit.id, it) }, CORE_STEPS.size, open = previousPassed || below,
+            next = CORE_STEPS.firstOrNull { !done(unit.id, it) },
             skipped = below,
         )
             .also { previousPassed = below || unitPassed(unit.id, done) }

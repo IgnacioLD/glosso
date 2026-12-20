@@ -142,9 +142,9 @@ private fun CourseHero(outline: CourseOutline, done: Set<String>, start: String?
         LessonHeroTitle(state.unit.title, state.unit.canDo.firstOrNull())
         Spacer(Modifier.height(Space.x20))
         LabelledSteps(
-            current = COURSE_STEPS.indexOf(step),
-            total = COURSE_STEPS.size,
-            caption = stringResource(Res.string.lessons_step_progress, COURSE_STEPS.indexOf(step) + 1, COURSE_STEPS.size, stepName(step)),
+            current = CORE_STEPS.indexOf(step),
+            total = CORE_STEPS.size,
+            caption = stringResource(Res.string.lessons_step_progress, CORE_STEPS.indexOf(step) + 1, CORE_STEPS.size, stepName(step)),
         )
         Spacer(Modifier.height(Space.x24))
         PrimaryButton(
@@ -335,7 +335,7 @@ private fun UnitRow(state: UnitState, waiting: Boolean, onClick: () -> Unit) {
         waiting -> stringResource(Res.string.course_unit_locked)
         state.finished -> stringResource(Res.string.course_unit_finished)
         state.open && state.done > 0 && state.next != null ->
-            stringResource(Res.string.course_step_of, COURSE_STEPS.indexOf(state.next) + 1, state.total)
+            stringResource(Res.string.course_step_of, CORE_STEPS.indexOf(state.next) + 1, state.total)
         else -> null
     }
     Row(
@@ -417,19 +417,10 @@ private fun UnitScreen(vm: CourseViewModel, state: CourseState, unitState: UnitS
 
             else -> {
                 CourseSection(stringResource(Res.string.course_steps), stringResource(Res.string.course_count, unitState.done, unitState.total)) {
-                    Column {
-                        COURSE_STEPS.forEachIndexed { i, step ->
-                            val stepDone = stepKey(outline.id, step) in done
-                            PathRow(
-                                first = i == 0,
-                                last = i == COURSE_STEPS.lastIndex,
-                                finished = stepDone,
-                                stepFraction = 0f.takeIf { step == next },
-                            ) {
-                                StepRow(step, enabled = unitState.open) { vm.open(CourseRoute.Step(outline.id, step)) }
-                            }
-                        }
-                    }
+                    StepList(CORE_STEPS, outline.id, done, next, unitState.open) { vm.open(CourseRoute.Step(outline.id, it)) }
+                }
+                CourseSection(stringResource(Res.string.course_extras)) {
+                    StepList(EXTRA_STEPS, outline.id, done, null, unitState.open) { vm.open(CourseRoute.Step(outline.id, it)) }
                 }
                 if (unit.library.isNotEmpty()) {
                     CourseSection(stringResource(Res.string.course_readings)) {
@@ -445,6 +436,22 @@ private fun UnitScreen(vm: CourseViewModel, state: CourseState, unitState: UnitS
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StepList(steps: List<String>, unit: String, done: Set<String>, next: String?, enabled: Boolean, onOpen: (String) -> Unit) {
+    Column {
+        steps.forEachIndexed { i, step ->
+            PathRow(
+                first = i == 0,
+                last = i == steps.lastIndex,
+                finished = stepKey(unit, step) in done,
+                stepFraction = 0f.takeIf { step == next },
+            ) {
+                StepRow(step, enabled = enabled) { onOpen(step) }
             }
         }
     }

@@ -215,10 +215,10 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
         },
     )
 
-    /** Marks [step] done and moves on to the unit's next step, or back to the unit after the last. */
+    /** Marks [step] done and moves on to the unit's next core step, or back to the unit after the last or after an extra. */
     fun finishStep(unit: String, step: String) {
         CourseProgress.complete(unit, step)
-        val after = COURSE_STEPS.getOrNull(COURSE_STEPS.indexOf(step) + 1)
+        val after = stepAfter(step)
         open(if (after == null) CourseRoute.Unit(unit) else CourseRoute.Step(unit, after))
     }
 

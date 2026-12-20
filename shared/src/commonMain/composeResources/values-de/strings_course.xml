@@ -41,6 +41,7 @@
 
     <string name="course_goals">Am Ende kannst du</string>
     <string name="course_steps">Schritte</string>
+    <string name="course_extras">Optionale Extras</string>
     <string name="course_next_step">Weiter: %1$s</string>
     <string name="course_replay">Folge noch einmal hören</string>
     <string name="course_readings">Lesetexte</string>

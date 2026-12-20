@@ -42,6 +42,7 @@
 
     <string name="course_goals">By the end you can</string>
     <string name="course_steps">Steps</string>
+    <string name="course_extras">Optional extras</string>
     <string name="course_next_step">Next: %1$s</string>
     <string name="course_replay">Listen to the episode again</string>
     <string name="course_readings">Readings</string>

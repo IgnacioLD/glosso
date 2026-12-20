@@ -31,10 +31,13 @@ class CoursePathTest {
     fun `the next step is the first one left in the first unit not finished`() {
         assertEquals("a1-u01" to "episode", nextStep(unitStates(units, doneOf()))?.let { it.first.unit.id to it.second })
 
-        val partly = doneOf("a1-u01:episode", "a1-u01:discover")
-        assertEquals("explanation", nextStep(unitStates(units, partly))?.second)
+        // Extras are offered, never asked for: discover is skipped, and the core steps alone finish a unit.
+        assertEquals("explanation", nextStep(unitStates(units, doneOf("a1-u01:episode")))?.second)
+        assertEquals("explanation", stepAfter("episode"))
+        assertNull(stepAfter("rehearsal"))
+        assertNull(stepAfter("discover"))
 
-        val first = COURSE_STEPS.map { "a1-u01:$it" }.toTypedArray()
+        val first = CORE_STEPS.map { "a1-u01:$it" }.toTypedArray()
         val afterFirst = doneOf(*first)
         assertEquals("a1-u02" to "episode", nextStep(unitStates(units, afterFirst))?.let { it.first.unit.id to it.second })
 
