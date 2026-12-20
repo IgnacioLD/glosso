@@ -148,6 +148,58 @@ fun normalizeAnswer(text: String): String = text
     .replace(Regex("\\s+"), " ")
     .trim()
 
+/*
+ * A test asks what the learner knows, not how they type: there "I am" and "I'm" are the
+ * same answer, a forgotten apostrophe ("dont") is not a mistake, and a hyphen is spacing.
+ * Practice stays with [matches]: a unit that teaches the short forms must be able to ask for them.
+ */
+
+private val NOT_FORMS = mapOf("can't" to "can not", "cannot" to "can not", "won't" to "will not", "shan't" to "shall not")
+private val ENDINGS = mapOf("'m" to " am", "'re" to " are", "'ve" to " have", "'ll" to " will")
+
+/** Short forms typed without their apostrophe; words that are also something else ("ill", "were", "well", "id") are left alone. */
+private val BARE = listOf(
+    "im", "ive", "youre", "youve", "youll", "theyre", "theyve", "theyll", "weve", "hes", "shes", "thats", "whats", "theres",
+    "dont", "doesnt", "didnt", "isnt", "arent", "wasnt", "werent", "havent", "hasnt", "hadnt", "wouldnt", "shouldnt", "couldnt",
+    "mustnt", "cant",
+).associateWith { word ->
+    when {
+        word.endsWith("nt") -> word.dropLast(1) + "'t"
+        word == "im" -> "i'm"
+        word.endsWith("ve") -> word.dropLast(2) + "'ve"
+        word.endsWith("re") -> word.dropLast(2) + "'re"
+        word.endsWith("ll") -> word.dropLast(2) + "'ll"
+        else -> word.dropLast(1) + "'s"
+    }
+}
+
+/** The ways one word can be read written out in full: "it's" is "it is" or "it has", "Tom's" may also be Tom's own. */
+private fun readings(word: String): List<String> {
+    val w = BARE[word] ?: word
+    NOT_FORMS[w]?.let { return listOf(it) }
+    if (w == "let's") return listOf("let us")
+    if (w == "its") return listOf("its", "it is", "it has")
+    if (w.endsWith("n't")) return listOf(w.dropLast(3) + " not")
+    ENDINGS.forEach { (short, long) -> if (w.endsWith(short)) return listOf(w.dropLast(short.length) + long) }
+    if (w.endsWith("'s")) return w.dropLast(2).let { listOf("$it is", "$it has", w) }
+    if (w.endsWith("'d")) return w.dropLast(2).let { listOf("$it would", "$it had") }
+    return listOf(w)
+}
+
+/** Every full reading of [text], short forms written out; capped, a sentence has few of them. */
+internal fun fullReadings(text: String): Set<String> {
+    val words = normalizeAnswer(text.replace(Regex("[-\u2010-\u2015]"), " ")).split(" ").filter { it.isNotEmpty() }
+    return words.fold(listOf("")) { soFar, word ->
+        soFar.flatMap { head -> readings(word).map { if (head.isEmpty()) it else "$head $it" } }.take(64)
+    }.toSet()
+}
+
+/** [matches] for a test: short and long forms, a missing apostrophe and hyphens do not count. */
+fun matchesLoosely(typed: String, accepted: List<String>): Boolean {
+    val mine = fullReadings(typed)
+    return normalizeAnswer(typed).isNotEmpty() && accepted.any { answer -> fullReadings(answer).any { it in mine } }
+}
+
 /**
  * The order the word chips of an order exercise are offered in: the content lists
  * them in a fixed order that is sometimes close to the answer, so pick, among a few

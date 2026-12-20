@@ -200,7 +200,7 @@ private fun TestQuestion(
         ExerciseKind.ORDER -> built.takeIf { it.size == e.words.size }?.joinToString(" ") { e.words[it] }
         else -> null
     }
-    val submit = { answer?.let { onAnswer(matches(it, e.answers)) } }
+    val submit = { answer?.let { onAnswer(matchesLoosely(it, e.answers)) } }
     CourseScaffold(eyebrow, asked / total.toFloat(), onBack, bottom = {
         CourseActions {
             if (kind != ExerciseKind.CHOICE) {

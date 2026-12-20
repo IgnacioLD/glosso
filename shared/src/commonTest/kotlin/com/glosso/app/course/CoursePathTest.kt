@@ -95,6 +95,31 @@ class CoursePathTest {
     }
 
     @Test
+    fun `a test takes short and long forms, a missing apostrophe and stray punctuation as the same answer`() {
+        assertTrue(matchesLoosely("I am from Spain", listOf("I'm from Spain.")))
+        assertTrue(matchesLoosely("i'm from spain!!", listOf("I am from Spain.")))
+        assertTrue(matchesLoosely("Im a cook", listOf("I'm a cook.")))
+        assertTrue(matchesLoosely("I dont like it", listOf("I don't like it.")))
+        assertTrue(matchesLoosely("I do not like it", listOf("I don't like it.")))
+        assertTrue(matchesLoosely("I cannot swim", listOf("I can't swim.")))
+        assertTrue(matchesLoosely("She will not come", listOf("She won't come.")))
+        assertTrue(matchesLoosely("He has gone", listOf("He's gone.")))
+        assertTrue(matchesLoosely("He is a cook", listOf("He's a cook.")))
+        assertTrue(matchesLoosely("I would go", listOf("I'd go.")))
+        assertTrue(matchesLoosely("Tom is a cook", listOf("Tom's a cook.")))
+        assertTrue(matchesLoosely("its cold", listOf("It's cold.")))
+        assertTrue(matchesLoosely("twenty one", listOf("twenty-one")))
+        assertTrue(matchesLoosely("Yes I am", listOf("Yes, I am.")))
+        // What it must still tell apart: the grammar itself.
+        assertFalse(matchesLoosely("He go to work", listOf("He goes to work.")))
+        assertFalse(matchesLoosely("I am not", listOf("I am.")))
+        assertFalse(matchesLoosely("She will come", listOf("She won't come.")))
+        assertFalse(matchesLoosely("  ", listOf("")))
+        // Practice keeps asking for the form the unit teaches.
+        assertFalse(matches("I am a cook", listOf("I'm a cook.")))
+    }
+
+    @Test
     fun `files, clips and language folders are named as the build names them`() {
         assertEquals("A1/u01.json", unitFile(units[0]))
         assertEquals("tom|1|Hello!", clipKey("tom", "Hello!"))
