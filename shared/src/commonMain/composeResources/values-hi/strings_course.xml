@@ -4,15 +4,15 @@
     <string name="course_step_discover">खोजें</string>
     <string name="course_step_explanation">नियम</string>
     <string name="course_step_practice">अभ्यास</string>
-    <string name="course_step_sound">ध्वनि</string>
+    <string name="course_step_sound">साउंड</string>
     <string name="course_step_rehearsal">रिहर्सल</string>
     <string name="course_step_task">बातचीत</string>
     <string name="course_step_fluency">रवानी</string>
-    <string name="course_help_episode">कहानी का एक दृश्य सुनें और समझें</string>
+    <string name="course_help_episode">कहानी का एक सीन सुनें और समझें</string>
     <string name="course_help_discover">कुछ उदाहरण देखें और नियम का अंदाज़ा लगाएँ</string>
-    <string name="course_help_explanation">यह ऐसे क्यों काम करता है, चित्रों के साथ</string>
-    <string name="course_help_practice">छोटे अभ्यास, समझने से बोलने तक</string>
-    <string name="course_help_sound">एक ध्वनि, जिसे सुनना और सही बोलना है</string>
+    <string name="course_help_explanation">यह ऐसे क्यों काम करता है, डायग्राम के साथ</string>
+    <string name="course_help_practice">छोटी एक्सरसाइज़, समझने से बोलने तक</string>
+    <string name="course_help_sound">एक साउंड, जिसे सुनना और सही बोलना है</string>
     <string name="course_help_rehearsal">बातचीत में अपना हिस्सा ज़ोर से बोलें</string>
     <string name="course_help_task">अपना हिस्सा ज़ोर से बोलें। ट्यूटर जल्द आ रहा है</string>
     <string name="course_help_fluency">बिना सोचे, जल्दी जवाब दें</string>
@@ -28,11 +28,11 @@
     <string name="course_unit_step">यूनिट %1$d · %2$s</string>
     <string name="course_unit_locked">पिछली यूनिट पूरी करें, या छोटा टेस्ट देकर यहाँ आने के लिए टैप करें</string>
     <string name="course_unit_finished">पूरी हुई</string>
-    <string name="course_step_of">%2$d में से चरण %1$d</string>
+    <string name="course_step_of">स्टेप %1$d / %2$d</string>
     <string name="course_show_units">यूनिटें दिखाएँ</string>
     <string name="course_hide_units">यूनिटें छिपाएँ</string>
-    <string name="course_earlier_show">पिछले स्तर: %1$s</string>
-    <string name="course_earlier_hide">पिछले स्तर छिपाएँ</string>
+    <string name="course_earlier_show">पिछले लेवल: %1$s</string>
+    <string name="course_earlier_hide">पिछले लेवल छिपाएँ</string>
     <string name="course_all_done">आपने सभी यूनिटें पूरी कर लीं। लाइब्रेरी में अभ्यास से आपकी अंग्रेज़ी बनी रहेगी।</string>
     <string name="course_loading">कोर्स लोड हो रहा है</string>
 
@@ -40,8 +40,8 @@
     <string name="course_today_unit">यूनिट देखें</string>
 
     <string name="course_goals">अंत तक आप कर पाएँगे</string>
-    <string name="course_steps">चरण</string>
-    <string name="course_extras">वैकल्पिक अतिरिक्त अभ्यास</string>
+    <string name="course_steps">स्टेप</string>
+    <string name="course_extras">वैकल्पिक अतिरिक्त सामग्री</string>
     <string name="course_next_step">आगे: %1$s</string>
     <string name="course_replay">एपिसोड फिर से सुनें</string>
     <string name="course_readings">पढ़ने के लिए</string>
@@ -56,7 +56,7 @@
     <string name="course_continue">जारी रखें</string>
     <string name="course_start">शुरू करें</string>
     <string name="course_right">बहुत बढ़िया!</string>
-    <string name="course_wrong">लगभग</string>
+    <string name="course_wrong">लगभग सही</string>
     <string name="course_for_example">उदाहरण के लिए: %1$s</string>
 
     <string name="course_episode_kicker">सुनें</string>
@@ -101,7 +101,7 @@
     <string name="course_voices_hint">हर बार अलग आवाज़</string>
     <string name="course_listen_again">फिर से सुनें</string>
     <string name="course_type_english">अंग्रेज़ी में लिखें</string>
-    <string name="course_order_hint">शब्दों को क्रम से छुएँ</string>
+    <string name="course_order_hint">शब्दों पर क्रम से टैप करें</string>
     <string name="course_shadow_note">ऑडियो के साथ-साथ ज़ोर से बोलें। तब तक दोहराएँ जब तक बिना सोचे न निकले।</string>
     <string name="course_speak_note">पूरे वाक्य में, ज़ोर से जवाब दें।</string>
     <string name="course_compare_note">Glosso अभी खुले जवाब नहीं जाँचता: अपना जवाब बोलें, फिर उदाहरण से मिलाएँ।</string>
@@ -116,7 +116,7 @@
     <string name="course_show_example">उदाहरण देखें</string>
 
     <string name="course_task_kicker">आपका मिशन</string>
-    <string name="course_task_soon">ट्यूटर से बातचीत जल्द आ रही है। तब तक अपना हिस्सा ज़ोर से बोलें, और Glosso आपके उच्चारण को अंक देगा।</string>
+    <string name="course_task_soon">ट्यूटर से बातचीत जल्द आ रही है। तब तक अपना हिस्सा ज़ोर से बोलें, और Glosso आपके उच्चारण को स्कोर देगा।</string>
     <string name="course_task_goals">ट्यूटर क्या जाँचेगा</string>
 
     <string name="course_repeat">दोहराएँ</string>
@@ -133,9 +133,9 @@
     <string name="course_test_eyebrow">लेवल टेस्ट</string>
     <string name="course_test_progress">सवाल %1$d / %2$d</string>
     <string name="course_test_dont_know">मुझे नहीं पता</string>
-    <string name="course_test_result_title">आपकी शुरुआत %1$s से</string>
+    <string name="course_test_result_title">आप %1$s से शुरू करेंगे</string>
     <string name="course_test_result_body">कोर्स %1$s की यूनिट 1 से खुलेगा। आप लेसन टैब से टेस्ट फिर से दे सकते हैं।</string>
-    <string name="course_test_result_below">पिछले लेवल की यूनिट भी खुली रहेंगी।</string>
+    <string name="course_test_result_below">पिछले लेवल की यूनिटें भी खुली रहेंगी।</string>
     <string name="course_test_start">%1$s से शुरू करें</string>
     <string name="course_test_take">लेवल टेस्ट दें</string>
     <string name="course_news_title">Glosso अब अंग्रेज़ी का पूरा कोर्स है</string>
