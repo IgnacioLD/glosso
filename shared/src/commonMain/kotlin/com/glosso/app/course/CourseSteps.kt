@@ -376,7 +376,7 @@ private fun PracticeStep(vm: CourseViewModel, unit: CourseUnit, eyebrow: String,
                 textStyle = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.fillMaxWidth(),
             )
-            ExerciseKind.ORDER -> OrderBoard(e.words, built, enabled = checked == null, correct = checked) { built = it }
+            ExerciseKind.ORDER -> OrderBoard(e.words, e.answers, built, enabled = checked == null, correct = checked) { built = it }
             ExerciseKind.SPOKEN -> if (shadowing) {
                 Note(stringResource(Res.string.course_shadow_note))
                 TakeResult(vm)
@@ -408,7 +408,8 @@ private fun PracticeStep(vm: CourseViewModel, unit: CourseUnit, eyebrow: String,
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun OrderBoard(words: List<String>, built: List<Int>, enabled: Boolean, correct: Boolean?, onChange: (List<Int>) -> Unit) {
+internal fun OrderBoard(words: List<String>, answers: List<String>, built: List<Int>, enabled: Boolean, correct: Boolean?, onChange: (List<Int>) -> Unit) {
+    val offered = remember(words) { scrambledOrder(words, answers) }
     val edge = when (correct) {
         true -> GlossoColors.success
         false -> GlossoColors.danger
@@ -441,7 +442,7 @@ internal fun OrderBoard(words: List<String>, built: List<Int>, enabled: Boolean,
                 }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.x8), verticalArrangement = Arrangement.spacedBy(Space.x8)) {
-                words.indices.filter { it !in built }.forEach { i ->
+                offered.filter { it !in built }.forEach { i ->
                     WordChip(text = words[i], enabled = enabled, onClick = { onChange(built + i) })
                 }
             }

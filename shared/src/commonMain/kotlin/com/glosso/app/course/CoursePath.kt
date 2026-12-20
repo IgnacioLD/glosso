@@ -122,3 +122,20 @@ fun normalizeAnswer(text: String): String = text
     .lowercase()
     .replace(Regex("\\s+"), " ")
     .trim()
+
+/**
+ * The order the word chips of an order exercise are offered in: the content lists
+ * them in a fixed order that is sometimes close to the answer, so pick, among a few
+ * shuffles, one that keeps the fewest neighbours of the first accepted answer
+ * together and never reads as an accepted answer.
+ */
+fun scrambledOrder(words: List<String>, answers: List<String>, random: kotlin.random.Random = kotlin.random.Random): List<Int> {
+    if (words.size < 2) return words.indices.toList()
+    val answer = normalizeAnswer(answers.firstOrNull().orEmpty()).split(" ")
+    val pairs = answer.zipWithNext().toSet()
+    fun score(order: List<Int>): Int {
+        if (matches(order.joinToString(" ") { words[it] }, answers)) return Int.MAX_VALUE
+        return order.zipWithNext().count { (a, b) -> normalizeAnswer(words[a]) to normalizeAnswer(words[b]) in pairs }
+    }
+    return List(24) { words.indices.shuffled(random) }.minBy(::score)
+}

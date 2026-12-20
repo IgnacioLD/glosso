@@ -148,7 +148,7 @@ private fun TestQuestion(vm: CourseViewModel, item: TestItem, asked: Int, eyebro
                 textStyle = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.fillMaxWidth(),
             )
-            ExerciseKind.ORDER -> OrderBoard(e.words, built, enabled = true, correct = null) { built = it }
+            ExerciseKind.ORDER -> OrderBoard(e.words, e.answers, built, enabled = true, correct = null) { built = it }
             ExerciseKind.SPOKEN -> Unit
         }
     }

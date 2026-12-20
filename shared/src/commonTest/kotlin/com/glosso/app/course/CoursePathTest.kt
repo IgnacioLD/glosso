@@ -105,4 +105,20 @@ class CoursePathTest {
         assertEquals(emptySet(), decodeSteps(null))
         assertEquals(setOf("a:b"), decodeSteps("a:b,,junk"))
     }
+
+    @Test
+    fun `order chips never come out as the answer and split its neighbours`() {
+        val words = listOf("If", "were", "I", "you,", "I'd", "complain")
+        val answers = listOf("If I were you, I'd complain.")
+        repeat(50) { seed ->
+            val order = scrambledOrder(words, answers, kotlin.random.Random(seed))
+            assertEquals(words.indices.toSet(), order.toSet())
+            assertFalse(matches(order.joinToString(" ") { words[it] }, answers))
+            val together = order.zipWithNext().count { (a, b) -> normalizeAnswer(words[a]) to normalizeAnswer(words[b]) in
+                listOf("if" to "i", "i" to "were", "were" to "you", "you" to "i'd", "i'd" to "complain") }
+            assertTrue(together <= 1, "seed $seed kept $together pairs")
+        }
+        val two = scrambledOrder(listOf("Hello", "there"), listOf("Hello there."))
+        assertEquals(listOf(1, 0), two)
+    }
 }
