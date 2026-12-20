@@ -3,10 +3,10 @@
     <string name="course_step_episode">الحلقة</string>
     <string name="course_step_discover">اكتشف</string>
     <string name="course_step_explanation">القاعدة</string>
-    <string name="course_step_practice">تمارين</string>
+    <string name="course_step_practice">التمارين</string>
     <string name="course_step_sound">الصوت</string>
     <string name="course_step_rehearsal">تدريب على الحوار</string>
-    <string name="course_step_task">محادثة</string>
+    <string name="course_step_task">المحادثة</string>
     <string name="course_step_fluency">الطلاقة</string>
     <string name="course_help_episode">استمع إلى مشهد من القصة وتابعه</string>
     <string name="course_help_discover">انظر إلى بعض الأمثلة واستنتج القاعدة</string>
@@ -101,7 +101,7 @@
     <string name="course_voices_hint">صوت مختلف في كل مرة</string>
     <string name="course_listen_again">استمع مجددًا</string>
     <string name="course_type_english">اكتب بالإنجليزية</string>
-    <string name="course_order_hint">المس الكلمات بالترتيب</string>
+    <string name="course_order_hint">اضغط على الكلمات بالترتيب</string>
     <string name="course_shadow_note">قلها بصوت عالٍ مع التسجيل. كرّر حتى تخرج دون تفكير.</string>
     <string name="course_speak_note">أجب بصوت عالٍ، بجملة كاملة.</string>
     <string name="course_compare_note">لا يصحّح Glosso الإجابات الحرّة بعد: قل إجابتك ثم قارنها بالمثال.</string>
@@ -136,7 +136,7 @@
     <string name="course_test_result_title">تبدأ من المستوى %1$s</string>
     <string name="course_test_result_body">تبدأ الدورة من المستوى %1$s، الوحدة 1. ويمكنك إعادة الاختبار من تبويب الدروس.</string>
     <string name="course_test_result_below">وتبقى وحدات المستويات السابقة مفتوحة أيضًا.</string>
-    <string name="course_test_start">ابدأ من %1$s</string>
+    <string name="course_test_start">ابدأ من المستوى %1$s</string>
     <string name="course_test_take">أجرِ اختبار تحديد المستوى</string>
     <string name="course_news_title">أصبح Glosso دورة كاملة لتعلّم الإنجليزية</string>
 </resources>
