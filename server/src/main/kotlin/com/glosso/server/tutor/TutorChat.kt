@@ -65,6 +65,8 @@ data class TutorStatus(
     val maxMessageChars: Int,
     /** The last day (ISO date, UTC) the patron code sent with the request is valid, else null. */
     val patronUntil: String?,
+    /** The cloud voice and its choices, or null when it is off. */
+    val cloudVoice: CloudVoiceStatus? = null,
 )
 
 /** Every tutor refusal: [code] is for the app, [error] for a log. */
@@ -80,9 +82,9 @@ data class TutorConfig(
         "nvidia/nemotron-3.5-super-vl:free",
     ),
     /** `GLOSSO_TUTOR_PAID_MODELS`: used when the free ones are out, while the paid budget lasts. */
-    val paidModels: List<String> = listOf("google/gemma-4-26b-a4b-it", "mistralai/mistral-small-3.2-24b-instruct"),
+    val paidModels: List<String> = listOf("google/gemma-4-26b-a4b-it", "google/gemma-4-31b-it", "deepseek/deepseek-v4.1-flash"),
     /** `GLOSSO_TUTOR_PATRON_MODELS`: what a patron code talks to. */
-    val patronModels: List<String> = listOf("anthropic/claude-haiku-5.5", "openai/gpt-6-luna", "google/gemma-4-31b-it"),
+    val patronModels: List<String> = listOf("anthropic/claude-haiku-5.5", "google/gemini-3.1-flash-lite", "google/gemma-4-31b-it"),
     /** `GLOSSO_TUTOR_TURNS_BASE`: turns per installation per day for everyone. */
     val turnsBase: Int = 12,
     /** `GLOSSO_TUTOR_TURNS_PER_GOAL`: turns each goal done today adds. */
@@ -101,6 +103,8 @@ data class TutorConfig(
     val patronTurns: Int = 60,
     /** `GLOSSO_TUTOR_PATRON_USD_PER_DAY`: all patrons together stop at this spend. */
     val patronUsdPerDay: Double = 0.30,
+    /** `GLOSSO_TUTOR_PATRON_PRODUCTS`: the Play products that are patron passes, and the days each gives. */
+    val patronProducts: Map<String, Int> = mapOf("patron_month" to 30, "patron_year" to 365),
     /** `GLOSSO_TUTOR_MISSION_TURNS`: tutor turns in one conversation. */
     val missionTurns: Int = 12,
     /** `GLOSSO_TUTOR_MAX_MESSAGE_CHARS`: the longest learner line. */
@@ -137,6 +141,9 @@ data class TutorConfig(
                 paidUsdPerDay = usd("GLOSSO_TUTOR_PAID_USD_PER_DAY", d.paidUsdPerDay),
                 patronTurns = int("GLOSSO_TUTOR_PATRON_TURNS", d.patronTurns),
                 patronUsdPerDay = usd("GLOSSO_TUTOR_PATRON_USD_PER_DAY", d.patronUsdPerDay),
+                patronProducts = env("GLOSSO_TUTOR_PATRON_PRODUCTS")?.split(',')
+                    ?.mapNotNull { e -> e.substringAfter('=', "").trim().toIntOrNull()?.takeIf { it in 1..3660 }?.let { e.substringBefore('=').trim() to it } }
+                    ?.toMap()?.takeIf { it.isNotEmpty() } ?: d.patronProducts,
                 missionTurns = int("GLOSSO_TUTOR_MISSION_TURNS", d.missionTurns).coerceAtLeast(2),
                 maxMessageChars = int("GLOSSO_TUTOR_MAX_MESSAGE_CHARS", d.maxMessageChars),
                 historyMessages = int("GLOSSO_TUTOR_HISTORY_MESSAGES", d.historyMessages),
@@ -268,9 +275,11 @@ class PatronCodes(secret: ByteArray, private val revoked: Set<String> = emptySet
 
     private val key = SecretKeySpec(secret, "HmacSHA256")
 
-    /** A new code valid through [lastDay]. */
-    fun issue(lastDay: LocalDate): String {
-        val id = ByteArray(5).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02X".format(it) }
+    /** A new code valid through [lastDay]. The same [seed] always gives the same code, so a purchase cannot be turned into two. */
+    fun issue(lastDay: LocalDate, seed: String? = null): String {
+        val bytes = seed?.let { MessageDigest.getInstance("SHA-256").digest(it.toByteArray()).copyOf(5) }
+            ?: ByteArray(5).also { SecureRandom().nextBytes(it) }
+        val id = bytes.joinToString("") { "%02X".format(it) }
         return "GLOSSO-$id-${lastDay.toEpochDay()}-${sign(id, lastDay.toEpochDay().toString())}"
     }
 
@@ -292,6 +301,7 @@ class PatronCodes(secret: ByteArray, private val revoked: Set<String> = emptySet
 sealed interface TutorResult {
     data class Ok(val response: TutorChatResponse) : TutorResult
     data class Refused(val status: Int, val error: TutorError) : TutorResult
+    data class Patron(val response: PlayRedeemResponse) : TutorResult
 }
 
 /**
@@ -307,7 +317,30 @@ class TutorChat(
     private val router: ModelRouter,
     val patronCodes: PatronCodes? = null,
     private val today: () -> LocalDate = { LocalDate.now(ZoneOffset.UTC) },
+    private val play: PlayVerifier? = null,
+    val voice: TutorVoice? = null,
 ) {
+    private val textLane = Lane(
+        config.freeModels.map { it to false } + config.paidModels.map { it to true },
+        budgetLeft = { limits.budgetLeft(patron = false) },
+        spend = { limits.spend(it, patron = false) },
+    )
+    private val patronLane = Lane(
+        config.patronModels.map { it to true },
+        budgetLeft = { limits.budgetLeft(patron = true) },
+        spend = { limits.spend(it, patron = true) },
+    )
+
+    /** A spoken turn's text model is paid from the voice budget, and is a fast paid one: a free model that fails slowly is wrong for a conversation. */
+    private fun voiceLane(install: String, ip: String): Lane {
+        val cloud = voice ?: return textLane
+        return Lane(
+            cloud.config.textModels.map { it to true },
+            budgetLeft = { cloud.limits.refusal(install, ip) == null },
+            spend = { cloud.limits.spend(install, ip, it) },
+        )
+    }
+
     private fun patron(code: String?): Pair<String, LocalDate>? = code?.let { patronCodes?.verify(it, today()) }
 
     fun status(install: String, goalsDone: Int, patronCode: String?): TutorStatus {
@@ -317,11 +350,12 @@ class TutorChat(
             maxTurns = config.missionTurns,
             maxMessageChars = config.maxMessageChars,
             patronUntil = patron?.second?.toString(),
+            cloudVoice = voice?.status(install),
         )
     }
 
     /** One tutor turn. Blocking: call it off the event loop. */
-    fun chat(install: String, ip: String, request: TutorChatRequest, patronCode: String? = null): TutorResult {
+    fun chat(install: String, ip: String, request: TutorChatRequest, patronCode: String? = null, voice: Boolean = false): TutorResult {
         invalid(request)?.let { return refused(400, "bad_request", it) }
         val mission = loadMission(assetsDir, request.course, request.native, request.unit)
             ?: return refused(404, "unknown_unit", "No such unit")
@@ -359,7 +393,7 @@ class TutorChat(
 
         val patronId = patron(patronCode)?.first
         if (patronId != null && limits.takePatron(patronId)) {
-            val outcome = router.reply(messages, patron = true)
+            val outcome = router.reply(messages, patronLane)
             if (outcome is RouteOutcome.Answered) {
                 val left = limits.patronAllowance(patronId) ?: limits.allowance(install, request.goals)
                 return ok(outcome.reply, left)
@@ -370,7 +404,8 @@ class TutorChat(
         limits.take(install, ip, request.goals)?.let { code ->
             return refused(429, code, "No tutor turns left", limits.allowance(install, request.goals))
         }
-        return when (val outcome = router.reply(messages)) {
+        val lane = if (voice) voiceLane(install, ip) else textLane
+        return when (val outcome = router.reply(messages, lane)) {
             is RouteOutcome.Answered -> ok(outcome.reply, limits.allowance(install, request.goals))
             RouteOutcome.Resting -> {
                 limits.refund(install, ip)
@@ -381,6 +416,29 @@ class TutorChat(
                 refused(502, "tutor_unavailable", "The tutor is unavailable", limits.allowance(install, request.goals))
             }
         }
+    }
+
+    /**
+     * `POST /v1/tutor/patron/play`: turns a Google Play purchase of a patron pass into a patron code.
+     * Google is asked every time and nothing is stored: the code's id comes from the purchase
+     * token and its last day from the purchase date, so presenting a purchase again changes nothing.
+     */
+    fun redeemPlay(request: PlayRedeemRequest): TutorResult {
+        val codes = patronCodes
+        val verifier = play
+        if (codes == null || verifier == null) return refused(503, "patron_off", "Patron passes are not configured")
+        val days = config.patronProducts[request.productId] ?: return refused(400, "bad_request", "Unknown product")
+        if (request.purchaseToken.isBlank() || request.purchaseToken.length > 2000) return refused(400, "bad_request", "Bad purchase token")
+        val purchase = try {
+            verifier.purchase(request.productId, request.purchaseToken)
+        } catch (e: Exception) {
+            return refused(502, "store_unavailable", "Google Play could not be asked")
+        } ?: return refused(403, "purchase_invalid", "Google Play does not know this purchase")
+        if (purchase.state == PlayPurchase.PENDING) return refused(409, "purchase_pending", "The payment is not complete yet")
+        if (purchase.state != PlayPurchase.PURCHASED) return refused(403, "purchase_invalid", "The purchase was cancelled or refunded")
+        val lastDay = java.time.Instant.ofEpochMilli(purchase.purchasedAtMillis).atZone(ZoneOffset.UTC).toLocalDate().plusDays(days.toLong())
+        if (today().isAfter(lastDay)) return refused(410, "purchase_expired", "This pass has ended")
+        return TutorResult.Patron(PlayRedeemResponse(codes.issue(lastDay, seed = request.purchaseToken), lastDay.toString()))
     }
 
     private fun invalid(request: TutorChatRequest): String? = when {
@@ -401,7 +459,8 @@ class TutorChat(
 
         /**
          * Production: on when `GLOSSO_TUTOR_CHAT=1` and `OPENROUTER_API_KEY` are set, else null
-         * (the routes answer 503 `tutor_off`). Patron codes need `GLOSSO_TUTOR_PATRON_SECRET` too.
+         * (the routes answer 503 `tutor_off`). Patrons need `GLOSSO_TUTOR_PATRON=1` and `GLOSSO_TUTOR_PATRON_SECRET`
+         * too, and the cloud voice `GLOSSO_TUTOR_VOICE=1`: each is off, and can spend nothing, until then.
          */
         fun fromEnv(assetsDir: File, env: (String) -> String? = System::getenv): TutorChat? {
             if (env("GLOSSO_TUTOR_CHAT")?.trim()?.lowercase() !in setOf("1", "true", "on")) return null
@@ -409,22 +468,25 @@ class TutorChat(
             val config = TutorConfig.fromEnv(env)
             val limits = TutorLimits(config)
             val timeout = env("GLOSSO_TUTOR_TIMEOUT_SECONDS")?.trim()?.toLongOrNull()?.coerceIn(2, 60) ?: 15
-            val model = OpenRouterChat(
-                key,
-                JdkHttpTransport(Duration.ofSeconds(timeout)),
-                dataCollection = if (env("GLOSSO_TUTOR_DATA_COLLECTION")?.trim() == "allow") "allow" else "deny",
-            )
-            val router = ModelRouter(
-                model, limits, config.freeModels, config.paidModels, config.patronModels,
-                config.maxOutputTokens, quotaCooldownMs = config.cooldownSeconds * 1000,
-            )
-            val patrons = env("GLOSSO_TUTOR_PATRON_SECRET")?.takeIf { it.toByteArray().size >= 32 }?.let { secret ->
+            val dataCollection = if (env("GLOSSO_TUTOR_DATA_COLLECTION")?.trim() == "allow") "allow" else "deny"
+            val model = OpenRouterChat(key, JdkHttpTransport(Duration.ofSeconds(timeout)), dataCollection)
+            val router = ModelRouter(model, config.maxOutputTokens, quotaCooldownMs = config.cooldownSeconds * 1000)
+            val on = setOf("1", "true", "on")
+            val patronOn = env("GLOSSO_TUTOR_PATRON")?.trim()?.lowercase() in on
+            val patrons = env("GLOSSO_TUTOR_PATRON_SECRET")?.takeIf { patronOn && it.toByteArray().size >= 32 }?.let { secret ->
                 PatronCodes(
                     secret.toByteArray(),
                     env("GLOSSO_TUTOR_PATRON_REVOKED").orEmpty().split(',').map { it.trim().uppercase() }.filter { it.isNotEmpty() }.toSet(),
                 )
             }
-            return TutorChat(config, assetsDir, limits, router, patrons)
+            val voice = if (env("GLOSSO_TUTOR_VOICE")?.trim()?.lowercase() in on) {
+                val voiceConfig = VoiceConfig.fromEnv(env)
+                TutorVoice(voiceConfig, OpenRouterSpeech(key, Duration.ofSeconds(timeout), dataCollection), VoiceLimits(voiceConfig))
+            } else {
+                null
+            }
+            val play = if (patrons != null) GooglePlayVerifier.fromEnv(env) else null
+            return TutorChat(config, assetsDir, limits, router, patrons, play = play, voice = voice)
         }
     }
 }

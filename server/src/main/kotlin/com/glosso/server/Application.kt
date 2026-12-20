@@ -31,6 +31,7 @@ import io.ktor.server.request.receive
 import io.ktor.server.request.receiveText
 import io.ktor.server.response.header
 import io.ktor.server.response.respond
+import io.ktor.server.response.respondBytes
 import io.ktor.server.response.respondOutputStream
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.delete
@@ -178,7 +179,11 @@ import com.glosso.server.generation.ProfileSyncInput
 import com.glosso.server.generation.PublishedContentCatalog
 import com.glosso.server.generation.SchedulerConfig
 import com.glosso.server.generation.UserNeed
+import com.glosso.server.tutor.PlayRedeemRequest
 import com.glosso.server.tutor.TutorChat
+import com.glosso.server.tutor.TutorVoiceRequest
+import com.glosso.server.tutor.TutorVoiceTurn
+import com.glosso.server.tutor.VoiceResult
 import com.glosso.server.tutor.TutorChatRequest
 import com.glosso.server.tutor.TutorConfig
 import com.glosso.server.tutor.TutorError
@@ -265,6 +270,8 @@ internal fun Application.installCors(origins: List<Pair<String, String>>) {
         allowHeader(API_KEY_HEADER)
         allowHeader(INGEST_TOKEN_HEADER)
         allowHeader("X-Device-Id")
+        allowHeader(TUTOR_PATRON_HEADER)
+        exposeHeader(TUTOR_TURN_HEADER)
         allowHeader("X-Analytics")
         exposeHeader(HttpHeaders.ETag)
     }
@@ -282,6 +289,9 @@ private const val EDGE_CLIENT_IP_HEADER = "X-Real-Client-IP"
 
 /** A supporter's patron code for the tutor; see `GLOSSO_TUTOR_PATRON_SECRET`. */
 private const val TUTOR_PATRON_HEADER = "X-Tutor-Patron"
+
+/** The text of a voice turn (base64url JSON), beside its audio body. */
+private const val TUTOR_TURN_HEADER = "X-Tutor-Turn"
 
 /** Service credential header for the profile ingest; see `GLOSSO_INGEST_TOKEN`. */
 private const val INGEST_TOKEN_HEADER = "X-Ingest-Token"
@@ -717,7 +727,7 @@ fun Application.module(
     tutor: TutorChat? = null,
 ) {
     val state = AssetState()
-    logger.info { "Tutor chat: ${if (tutor != null) "on" else "off"}; patron codes: ${if (tutor?.patronCodes != null) "on" else "off"}" }
+    logger.info { "Tutor chat: ${if (tutor != null) "on" else "off"}; patron codes: ${if (tutor?.patronCodes != null) "on" else "off"}; cloud voice: ${if (tutor?.voice != null) "on" else "off"}" }
     val voices = voiceIngest ?: VoiceIngestService(
         VoiceRegistry.fromEnv(assetsDir),
         VoiceAudioFetchers.fromEnv { message -> logger.warn { message } },
@@ -1190,6 +1200,78 @@ fun Application.module(
                         when (result) {
                             is TutorResult.Ok -> call.respond(result.response)
                             is TutorResult.Refused -> call.respond(HttpStatusCode.fromValue(result.status), result.error)
+                            is TutorResult.Patron -> call.respond(result.response)
+                        }
+                    }
+                    // The optional cloud voice: one request hears the learner, asks the tutor and
+                    // answers the reply's audio as it is made. Off (503 `voice_off`) unless GLOSSO_TUTOR_VOICE=1.
+                    post("/voice") {
+                        if (!call.apiKeyAuthorized(apiKey)) {
+                            return@post call.respond(HttpStatusCode.Unauthorized, ErrorResponse("Unauthorized"))
+                        }
+                        val chat = tutor ?: return@post call.respond(
+                            HttpStatusCode.ServiceUnavailable,
+                            TutorError("The tutor is not configured", "tutor_off"),
+                        )
+                        val voice = chat.voice ?: return@post call.respond(
+                            HttpStatusCode.ServiceUnavailable,
+                            TutorError("The cloud voice is not configured", "voice_off"),
+                        )
+                        val device = call.deviceIdOrNull() ?: return@post call.respond(
+                            HttpStatusCode.BadRequest,
+                            TutorError("X-Device-Id is required", "bad_request"),
+                        )
+                        val request = runCatching { call.receive<TutorVoiceRequest>() }.getOrNull()
+                            ?: return@post call.respond(HttpStatusCode.BadRequest, TutorError("Malformed request", "bad_request"))
+                        val ip = call.clientLimitKey()
+                        val patronCode = call.request.headers[TUTOR_PATRON_HEADER]
+                        val result = withContext(Dispatchers.IO) { voice.turn(chat, device, ip, request, patronCode) }
+                        call.response.header(HttpHeaders.CacheControl, "no-store")
+                        when (result) {
+                            is VoiceResult.Refused -> call.respond(HttpStatusCode.fromValue(result.status), result.error)
+                            is VoiceResult.Ok -> {
+                                // The turn's text travels in a header so the body can be the audio alone, playable as it arrives.
+                                val turn = Json.encodeToString(TutorVoiceTurn.serializer(), result.turn)
+                                call.response.header(TUTOR_TURN_HEADER, java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(turn.toByteArray()))
+                                val audio = result.audio
+                                if (audio == null) {
+                                    call.respondBytes(ByteArray(0), ContentType.Audio.MPEG)
+                                } else {
+                                    call.respondOutputStream(ContentType.Audio.MPEG) {
+                                        audio.use { input ->
+                                            val buffer = ByteArray(4096)
+                                            while (true) {
+                                                val read = input.read(buffer)
+                                                if (read < 0) break
+                                                write(buffer, 0, read)
+                                                flush()
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                // A patron pass bought through Google Play becomes a patron code. Google is
+                // asked each time, so the tight account budget keeps it from being hammered.
+                rateLimit(RateLimitName("account")) {
+                    post("/patron/play") {
+                        if (!call.apiKeyAuthorized(apiKey)) {
+                            return@post call.respond(HttpStatusCode.Unauthorized, ErrorResponse("Unauthorized"))
+                        }
+                        val chat = tutor ?: return@post call.respond(
+                            HttpStatusCode.ServiceUnavailable,
+                            TutorError("The tutor is not configured", "tutor_off"),
+                        )
+                        val request = runCatching { call.receive<PlayRedeemRequest>() }.getOrNull()
+                            ?: return@post call.respond(HttpStatusCode.BadRequest, TutorError("Malformed request", "bad_request"))
+                        val result = withContext(Dispatchers.IO) { chat.redeemPlay(request) }
+                        call.response.header(HttpHeaders.CacheControl, "no-store")
+                        when (result) {
+                            is TutorResult.Patron -> call.respond(result.response)
+                            is TutorResult.Refused -> call.respond(HttpStatusCode.fromValue(result.status), result.error)
+                            is TutorResult.Ok -> call.respond(result.response)
                         }
                     }
                 }

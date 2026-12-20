@@ -79,15 +79,14 @@ class TutorChatTest {
     private fun rig(
         config: TutorConfig = TutorConfig(freeModels = listOf("f1", "f2"), paidModels = listOf("p1", "p2"), patronModels = listOf("best")),
         patrons: PatronCodes? = null,
+        play: PlayVerifier? = null,
+        voice: TutorVoice? = null,
         answer: (String) -> Completion = { good() },
     ): Rig {
         val model = FakeModel(answer)
         val limits = TutorLimits(config) { day }
-        val router = ModelRouter(
-            model, limits, config.freeModels, config.paidModels, config.patronModels,
-            config.maxOutputTokens, quotaCooldownMs = 1000, errorCooldownMs = 100, now = { clock },
-        )
-        return Rig(TutorChat(config, assets(), limits, router, patrons) { day }, model, limits)
+        val router = ModelRouter(model, config.maxOutputTokens, quotaCooldownMs = 1000, errorCooldownMs = 100, now = { clock })
+        return Rig(TutorChat(config, assets(), limits, router, patrons, today = { day }, play = play, voice = voice), model, limits)
     }
 
     private fun request(message: String = "I from Spain", history: List<TutorTurn> = listOf(TutorTurn("tutor", "Hi!")), goals: Int = 0) =
@@ -173,8 +172,24 @@ class TutorChatTest {
     fun `models that fail for other reasons make the tutor unavailable, not resting`() {
         val rig = rig { throw ModelFailure(quota = false, "http 502") }
         assertEquals("tutor_unavailable", rig.chat.chat("a", "ip", request()).code())
-        assertEquals(3, rig.model.calls.size, "a turn tries three models at most")
+        assertEquals(listOf("f1", "f2", "p1", "p2"), rig.model.calls, "free models that fail at once do not keep the paid ones from being tried")
         assertEquals(12, rig.limits.allowance("a", 0).remaining)
+    }
+
+    @Test
+    fun `no further model is tried once the learner has waited long enough`() {
+        val rig = rig {
+            clock += 15_000
+            throw ModelFailure(quota = false, "transport: TtsException")
+        }
+        assertEquals("tutor_unavailable", rig.chat.chat("a", "ip", request()).code())
+        assertEquals(listOf("f1", "f2"), rig.model.calls)
+    }
+
+    @Test
+    fun `a model our data policy excludes is left alone like one out of quota`() {
+        val rig = rig(TutorConfig(freeModels = listOf("f1"), paidModels = listOf("p1"), paidUsdPerDay = 0.0)) { throw ModelFailure(quota = true, "http 404") }
+        assertEquals("tutor_resting", rig.chat.chat("a", "ip", request()).code())
     }
 
     // Malformed upstream answers
@@ -220,7 +235,8 @@ class TutorChatTest {
         assertEquals("m:free", body.getValue("model").jsonPrimitive.content)
         assertEquals(300, body.getValue("max_tokens").jsonPrimitive.int)
         assertEquals("deny", body.getValue("provider").jsonObject.getValue("data_collection").jsonPrimitive.content)
-        assertEquals(setOf("model", "messages", "max_tokens", "temperature", "provider"), body.keys, "nothing about the learner goes upstream")
+        assertEquals(false, body.getValue("reasoning").jsonObject.getValue("enabled").jsonPrimitive.boolean)
+        assertEquals(setOf("model", "messages", "max_tokens", "temperature", "provider", "reasoning"), body.keys, "nothing about the learner goes upstream")
 
         response = HttpTransport.Response(200, body = """{"choices":[{"message":{"content":"x"}}]}""".toByteArray())
         assertNull(call().costUsd)
@@ -228,6 +244,8 @@ class TutorChatTest {
         assertTrue(failure().quota)
         response = HttpTransport.Response(402)
         assertTrue(failure().quota)
+        response = HttpTransport.Response(404, body = """{"error":{"code":404,"message":"No endpoints found matching your data policy"}}""".toByteArray())
+        assertTrue(failure().quota, "the data policy excludes this model: not ours to use")
         response = HttpTransport.Response(503)
         assertFalse(failure().quota)
         response = HttpTransport.Response(200, body = """{"error":{"code":429,"message":"upstream limit"}}""".toByteArray())

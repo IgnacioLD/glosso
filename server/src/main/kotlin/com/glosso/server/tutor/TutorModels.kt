@@ -55,6 +55,8 @@ class OpenRouterChat(
             put("max_tokens", maxTokens)
             put("temperature", 0.6)
             putJsonObject("provider") { put("data_collection", dataCollection) }
+            // Thinking spends the output cap and the seconds of a spoken turn; models that cannot turn it off answer 400 and are skipped.
+            putJsonObject("reasoning") { put("enabled", false) }
         }
         val response = try {
             transport.send(
@@ -68,16 +70,18 @@ class OpenRouterChat(
         } catch (e: Exception) {
             throw ModelFailure(quota = false, "transport: ${e.javaClass.simpleName}")
         }
-        // 402 is "no credit" (a negative balance blocks free models too), 429 a rate or daily limit.
+        // 402 is "no credit" (a negative balance blocks free models too), 429 a rate or daily limit, and
+        // 404 "no endpoint matches your data policy": in all three the model is not ours to use for now.
         if (response.status !in 200..299) {
-            throw ModelFailure(quota = response.status == 402 || response.status == 429, "http ${response.status}")
+            throw ModelFailure(quota = response.status in setOf(402, 404, 429), "http ${response.status}")
         }
         val answer = runCatching { json.parseToJsonElement(response.bodyText()) as? JsonObject }.getOrNull()
             ?: throw ModelFailure(quota = false, "not json")
         // A failure while generating arrives as 200 with an error object.
         (answer["error"] as? JsonObject)?.let { error ->
-            val code = (error["code"] as? JsonPrimitive)?.content
-            throw ModelFailure(quota = code == "402" || code == "429", "error $code")
+            // Only the number is kept: nothing an upstream writes is ever repeated in a log or an answer.
+            val code = (error["code"] as? JsonPrimitive)?.content?.toIntOrNull()
+            throw ModelFailure(quota = code in setOf(402, 404, 429), "error $code")
         }
         val text = (((answer["choices"] as? JsonArray)?.firstOrNull() as? JsonObject)?.get("message") as? JsonObject)
             ?.string("content")?.takeIf { it.isNotBlank() }
@@ -129,17 +133,16 @@ sealed interface RouteOutcome {
     data object Unavailable : RouteOutcome
 }
 
+/** The models a turn may use, in order (true marks a paid one), with the budget its paid calls draw from. */
+class Lane(val models: List<Pair<String, Boolean>>, val budgetLeft: () -> Boolean, val spend: (Double) -> Unit)
+
 /**
- * Picks the model for a turn: the free list in order, then the paid list while the
- * day's paid budget lasts. A model that fails is skipped for this request and for a
- * while after ([quotaCooldownMs] when it was out of quota, [errorCooldownMs] otherwise).
+ * Picks the model for a turn: a lane's models in order, the paid ones while their
+ * budget lasts. A model that fails is skipped for this request and for a while after
+ * ([quotaCooldownMs] when it was out of quota, [errorCooldownMs] otherwise).
  */
 class ModelRouter(
     private val model: ChatModel,
-    private val limits: TutorLimits,
-    private val freeModels: List<String>,
-    private val paidModels: List<String>,
-    private val patronModels: List<String>,
     private val maxTokens: Int,
     private val quotaCooldownMs: Long,
     private val errorCooldownMs: Long = 60_000,
@@ -151,17 +154,12 @@ class ModelRouter(
 
     private fun cooling(id: String): Cooling? = cooling[id]?.takeIf { it.until > now() }
 
-    fun reply(messages: List<ChatMessage>, patron: Boolean = false): RouteOutcome {
-        val candidates = if (patron) {
-            patronModels.map { it to true }
-        } else {
-            freeModels.map { it to false } + paidModels.map { it to true }
-        }
-        var attempts = 0
-        for ((id, paid) in candidates) {
+    fun reply(messages: List<ChatMessage>, lane: Lane): RouteOutcome {
+        val began = now()
+        for ((id, paid) in lane.models) {
             if (cooling(id) != null) continue
-            if (paid && !limits.budgetLeft(patron)) break
-            if (attempts++ == MAX_ATTEMPTS) break
+            if (paid && !lane.budgetLeft()) break
+            if (now() - began > PATIENCE_MS) break
             val started = now()
             val completion = try {
                 model.complete(id, messages, maxTokens)
@@ -170,7 +168,7 @@ class ModelRouter(
                 logger.warn { "tutor model $id failed (${e.message}) after ${now() - started} ms" }
                 continue
             }
-            limits.spend(completion.costUsd ?: if (paid) UNKNOWN_COST_USD else 0.0, patron)
+            lane.spend(completion.costUsd ?: if (paid) UNKNOWN_COST_USD else 0.0)
             val reply = parseTutorReply(completion.text)
             if (reply == null) {
                 logger.warn { "tutor model $id answered without the reply object" }
@@ -179,14 +177,13 @@ class ModelRouter(
             logger.info { "tutor turn by $id in ${now() - started} ms, cost ${completion.costUsd ?: "unknown"}" }
             return RouteOutcome.Answered(reply, id)
         }
-        val freeOut = patron || freeModels.all { cooling(it)?.quota == true }
-        val paidOut = !limits.budgetLeft(patron) ||
-            (if (patron) patronModels else paidModels).all { cooling(it)?.quota == true }
+        val freeOut = lane.models.filter { !it.second }.all { cooling(it.first)?.quota == true }
+        val paidOut = !lane.budgetLeft() || lane.models.filter { it.second }.all { cooling(it.first)?.quota == true }
         return if (freeOut && paidOut) RouteOutcome.Resting else RouteOutcome.Unavailable
     }
 
     private companion object {
-        /** A turn tries at most this many models, so a bad hour cannot keep the learner waiting. */
-        const val MAX_ATTEMPTS = 3
+        /** No new model is tried this long after the turn began, so a bad hour cannot keep the learner waiting. */
+        const val PATIENCE_MS = 20_000L
     }
 }
