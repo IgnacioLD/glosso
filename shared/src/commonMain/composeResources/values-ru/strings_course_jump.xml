@@ -4,9 +4,9 @@
     <string name="course_jump_locked">Этот раздел открывается, когда вы закончите предыдущий. Если вы уже знаете предыдущий материал, покажите это в коротком тесте и переходите сразу сюда.</string>
     <string name="course_jump_eyebrow">Тест для перехода</string>
     <string name="course_jump_pass_title">Раздел открыт</string>
-    <string name="course_jump_pass_body">Правильных ответов: %1$d из %2$d. Предыдущие разделы остаются на месте, если захотите их повторить.</string>
+    <string name="course_jump_pass_body">Правильных ответов: %1$d%. Предыдущие разделы остаются на месте, если захотите их повторить.</string>
     <string name="course_jump_fail_title">Пока нет</string>
-    <string name="course_jump_fail_body">Правильных ответов: %1$d из %2$d, а нужно %3$d. Продолжайте с предыдущими разделами или попробуйте ещё раз.</string>
+    <string name="course_jump_fail_body">Правильных ответов: %1$d%, а нужно %2$d%. Продолжайте с предыдущими разделами или попробуйте ещё раз.</string>
     <string name="course_jump_open">Перейти к разделу</string>
     <string name="course_jump_retry">Попробовать ещё раз</string>
     <string name="course_jump_back">Назад к разделу</string>
@@ -18,7 +18,7 @@
     <string name="course_review_take">Повторить пройденные разделы</string>
     <string name="course_review_eyebrow">Повторение</string>
     <string name="course_review_done_title">Повторение закончено</string>
-    <string name="course_review_done_body">Правильных ответов: %1$d из %2$d.</string>
+    <string name="course_review_done_body">Правильных ответов: %1$d%.</string>
     <string name="course_review_again">Ещё одно повторение</string>
     <string name="course_task_say">Произнесите свою реплику вслух (%1$d из %2$d)</string>
 </resources>

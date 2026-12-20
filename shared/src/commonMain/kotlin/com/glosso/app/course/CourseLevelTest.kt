@@ -116,7 +116,7 @@ internal fun ReviewScreen(vm: CourseViewModel, onBack: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
-                stringResource(Res.string.course_review_done_body, test.right, test.total),
+                stringResource(Res.string.course_review_done_body, test.percent),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -165,8 +165,8 @@ internal fun JumpTestScreen(vm: CourseViewModel, target: UnitState, onBack: () -
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
-                if (test.passed) stringResource(Res.string.course_jump_pass_body, test.right, test.total)
-                else stringResource(Res.string.course_jump_fail_body, test.right, test.total, jumpPassMark(test.total)),
+                if (test.passed) stringResource(Res.string.course_jump_pass_body, test.percent)
+                else stringResource(Res.string.course_jump_fail_body, test.percent, JUMP_PASS_PERCENT),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

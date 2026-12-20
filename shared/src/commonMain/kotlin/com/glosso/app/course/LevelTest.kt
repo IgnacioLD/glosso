@@ -122,8 +122,11 @@ const val JUMP_TEST_QUESTIONS = 10
 /** How many units lend their exercises to a jump test: a whole level is sampled, not read through. */
 const val JUMP_TEST_UNITS = 5
 
-/** The right answers a jump test of [total] questions asks for: four in five. */
-fun jumpPassMark(total: Int): Int = (total * 4 + 4) / 5
+/** The share of right answers a jump test asks for. */
+const val JUMP_PASS_PERCENT = 80
+
+/** The right answers a jump test of [total] questions asks for: [JUMP_PASS_PERCENT], rounded up. */
+fun jumpPassMark(total: Int): Int = (total * JUMP_PASS_PERCENT + 99) / 100
 
 /**
  * The units a jump to [target] would skip: every one before it the learner has
@@ -163,6 +166,8 @@ data class JumpTest(
     val current: TestItem? = if (answers.size >= total) null else pickJumpItem(pool, answers.map { it.first }, answers.size, seed)
     val finished: Boolean get() = current == null
     val right: Int get() = answers.count { it.second }
+    /** The right answers as the learner reads them: a whole percentage. */
+    val percent: Int get() = if (total == 0) 0 else right * 100 / total
     val passed: Boolean get() = finished && total > 0 && right >= jumpPassMark(total)
 
     fun answered(correct: Boolean): JumpTest {

@@ -4,9 +4,9 @@
     <string name="course_jump_locked">This unit opens when you finish the one before it. If you already know what comes before, show it in a short test and skip ahead.</string>
     <string name="course_jump_eyebrow">Jump test</string>
     <string name="course_jump_pass_title">Unit open</string>
-    <string name="course_jump_pass_body">You got %1$d of %2$d right. The earlier units are still there if you want to go over them.</string>
+    <string name="course_jump_pass_body">You got %1$d% right. The earlier units are still there if you want to go over them.</string>
     <string name="course_jump_fail_title">Not yet</string>
-    <string name="course_jump_fail_body">You got %1$d of %2$d right, and it takes %3$d. Carry on with the earlier units, or try again.</string>
+    <string name="course_jump_fail_body">You got %1$d% right, and it takes %2$d%. Carry on with the earlier units, or try again.</string>
     <string name="course_jump_open">Go to the unit</string>
     <string name="course_jump_retry">Try again</string>
     <string name="course_jump_back">Back to the unit</string>
@@ -18,7 +18,7 @@
     <string name="course_review_take">Review finished units</string>
     <string name="course_review_eyebrow">Review</string>
     <string name="course_review_done_title">Review done</string>
-    <string name="course_review_done_body">You got %1$d of %2$d right.</string>
+    <string name="course_review_done_body">You got %1$d% right.</string>
     <string name="course_review_again">Another review</string>
     <string name="course_task_say">Say your part aloud (%1$d of %2$d)</string>
 </resources>

@@ -4,9 +4,9 @@
     <string name="course_jump_locked">यह यूनिट पिछली यूनिट पूरी करने पर खुलती है। अगर आपको पहले का सब आता है, तो एक छोटे टेस्ट में दिखाइए और सीधे यहाँ आ जाइए।</string>
     <string name="course_jump_eyebrow">आगे बढ़ने का टेस्ट</string>
     <string name="course_jump_pass_title">यूनिट खुल गई</string>
-    <string name="course_jump_pass_body">आपके %2$d में से %1$d जवाब सही हैं। पिछली यूनिट वहीं हैं, जब चाहें दोहरा लें।</string>
+    <string name="course_jump_pass_body">आपके %1$d% जवाब सही हैं। पिछली यूनिट वहीं हैं, जब चाहें दोहरा लें।</string>
     <string name="course_jump_fail_title">अभी नहीं</string>
-    <string name="course_jump_fail_body">आपके %2$d में से %1$d जवाब सही हैं, जबकि %3$d चाहिए। पिछली यूनिट जारी रखें या फिर से कोशिश करें।</string>
+    <string name="course_jump_fail_body">आपके %1$d% जवाब सही हैं, जबकि %2$d% चाहिए। पिछली यूनिट जारी रखें या फिर से कोशिश करें।</string>
     <string name="course_jump_open">यूनिट पर जाएँ</string>
     <string name="course_jump_retry">फिर से कोशिश करें</string>
     <string name="course_jump_back">यूनिट पर वापस</string>
@@ -18,7 +18,7 @@
     <string name="course_review_take">पूरी की गई यूनिट दोहराएँ</string>
     <string name="course_review_eyebrow">दोहराव</string>
     <string name="course_review_done_title">दोहराव पूरा हुआ</string>
-    <string name="course_review_done_body">आपके %2$d में से %1$d जवाब सही हैं।</string>
+    <string name="course_review_done_body">आपके %1$d% जवाब सही हैं।</string>
     <string name="course_review_again">एक और दोहराव</string>
     <string name="course_task_say">अपना हिस्सा ज़ोर से बोलें (%2$d में से %1$d)</string>
 </resources>
