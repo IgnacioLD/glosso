@@ -267,7 +267,20 @@ private fun CourseMap(vm: CourseViewModel, state: CourseState, done: Set<String>
                     )
                 }
                 val here = current ?: states.lastOrNull { it.open }
-                states.groupBy { it.unit.level }.forEach { (level, levelStates) ->
+                // A learner placed higher keeps the levels below folded into one quiet line.
+                val (earlier, ahead) = states.groupBy { it.unit.level }.toList()
+                    .partition { (level, _) -> COURSE_LEVELS.indexOf(level) < COURSE_LEVELS.indexOf(start ?: COURSE_LEVELS.first()) }
+                var showEarlier by rememberSaveable { mutableStateOf(false) }
+                if (earlier.isNotEmpty()) {
+                    Spacer(Modifier.height(Space.x16))
+                    QuietTextButton(
+                        text = if (showEarlier) stringResource(Res.string.course_earlier_hide)
+                        else stringResource(Res.string.course_earlier_show, earlier.joinToString(", ") { it.first }),
+                        onClick = { showEarlier = !showEarlier },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                (if (showEarlier) earlier + ahead else ahead).forEach { (level, levelStates) ->
                     LevelSection(level, levelStates, done, startOpen = level == here?.unit?.level, current = current) {
                         vm.open(CourseRoute.Unit(it.unit.id))
                     }

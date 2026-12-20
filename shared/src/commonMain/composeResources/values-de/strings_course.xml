@@ -31,6 +31,8 @@
     <string name="course_step_of">Schritt %1$d von %2$d</string>
     <string name="course_show_units">Einheiten zeigen</string>
     <string name="course_hide_units">Einheiten ausblenden</string>
+    <string name="course_earlier_show">Frühere Stufen: %1$s</string>
+    <string name="course_earlier_hide">Frühere Stufen ausblenden</string>
     <string name="course_all_done">Du hast alle Einheiten abgeschlossen. Mit dem Üben in der Bibliothek bleibt dein Englisch in Form.</string>
     <string name="course_loading">Kurs wird geladen</string>
 

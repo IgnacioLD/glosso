@@ -669,7 +669,7 @@ class GlossoApi(
         runCatching { manifest() }
     }
 
-    fun assetUrl(path: String): String {
+    fun assetUrl(path: String, language: String = this.language): String {
         if (path.isBlank()) return ""
         val base = baseUrl // first: a server switch resets the version read below
         val suffix = if (assetVersion.isEmpty()) "" else "?v=$assetVersion"
@@ -701,8 +701,8 @@ class GlossoApi(
      * A text asset (a course file), or null when the server has none (404), so a
      * missing file is told apart from no connection, which throws.
      */
-    suspend fun assetTextOrNull(path: String): String? {
-        val response = client.get(assetUrl(path)) { noCache() }
+    suspend fun assetTextOrNull(path: String, language: String = this.language): String? {
+        val response = client.get(assetUrl(path, language)) { noCache() }
         if (response.status == HttpStatusCode.NotFound) return null
         if (!response.status.isSuccess()) throw ApiStatusException(response.status.value)
         return response.bodyAsText()

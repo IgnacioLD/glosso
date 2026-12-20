@@ -31,6 +31,8 @@
     <string name="course_step_of">الخطوة %1$d من %2$d</string>
     <string name="course_show_units">إظهار الوحدات</string>
     <string name="course_hide_units">إخفاء الوحدات</string>
+    <string name="course_earlier_show">المستويات السابقة: %1$s</string>
+    <string name="course_earlier_hide">إخفاء المستويات السابقة</string>
     <string name="course_all_done">أنهيت كل الوحدات. التمرين في المكتبة يحافظ على مستوى إنجليزيتك.</string>
     <string name="course_loading">جارٍ تحميل الدورة</string>
 

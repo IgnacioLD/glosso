@@ -69,7 +69,8 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
     private val profiles = ProfileStore.get(services.context)
     private val files = appFiles(services.context)
     private val repository = CourseRepository(
-        fetch = { api.assetTextOrNull(it) },
+        // The course lives under the English content whatever course was picked last.
+        fetch = { api.assetTextOrNull(it, language = "en") },
         fileSystem = files.fileSystem,
         dir = files.noBackupDir / "course-cache",
     )
@@ -116,6 +117,8 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
     }
 
     fun load() {
+        // Only English is a course; other targets keep their lessons.
+        if (LanguagePreferences.code.value != "en") return
         viewModelScope.launch {
             _state.update { it.copy(loading = true, error = null) }
             runCatching { repository.outline(UiLanguage.current.value) }

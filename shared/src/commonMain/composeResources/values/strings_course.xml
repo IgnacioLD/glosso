@@ -32,6 +32,8 @@
     <string name="course_step_of">Step %1$d of %2$d</string>
     <string name="course_show_units">Show units</string>
     <string name="course_hide_units">Hide units</string>
+    <string name="course_earlier_show">Earlier levels: %1$s</string>
+    <string name="course_earlier_hide">Hide earlier levels</string>
     <string name="course_all_done">You have finished every unit. Practice in Library keeps your English going.</string>
     <string name="course_loading">Loading the course</string>
 

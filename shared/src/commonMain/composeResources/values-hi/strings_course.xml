@@ -31,6 +31,8 @@
     <string name="course_step_of">%2$d में से चरण %1$d</string>
     <string name="course_show_units">यूनिटें दिखाएँ</string>
     <string name="course_hide_units">यूनिटें छिपाएँ</string>
+    <string name="course_earlier_show">पिछले स्तर: %1$s</string>
+    <string name="course_earlier_hide">पिछले स्तर छिपाएँ</string>
     <string name="course_all_done">आपने सभी यूनिटें पूरी कर लीं। लाइब्रेरी में अभ्यास से आपकी अंग्रेज़ी बनी रहेगी।</string>
     <string name="course_loading">कोर्स लोड हो रहा है</string>
 

@@ -31,6 +31,8 @@
     <string name="course_step_of">Étape %1$d sur %2$d</string>
     <string name="course_show_units">Afficher les unités</string>
     <string name="course_hide_units">Masquer les unités</string>
+    <string name="course_earlier_show">Niveaux précédents : %1$s</string>
+    <string name="course_earlier_hide">Masquer les niveaux précédents</string>
     <string name="course_all_done">Tu as terminé toutes les unités. La pratique de la Bibliothèque garde ton anglais en forme.</string>
     <string name="course_loading">Chargement du cours</string>
 
