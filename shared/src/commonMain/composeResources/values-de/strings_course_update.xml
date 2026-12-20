@@ -6,4 +6,6 @@
     <string name="course_update_place_title">Du beginnst bei %1$s</string>
     <string name="course_update_place_body">Das ist die Stufe deiner Lektionen. Zum Überprüfen dauert der Einstufungstest ein paar Minuten, und du kannst ihn jederzeit unter Lektionen wiederholen.</string>
     <string name="course_update_stay">Bei %1$s bleiben</string>
+    <string name="course_episode_heard">Schon gehört: zu den Fragen</string>
+    <string name="course_play_again">Noch einmal anhören</string>
 </resources>

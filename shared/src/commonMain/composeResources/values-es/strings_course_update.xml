@@ -6,4 +6,6 @@
     <string name="course_update_place_title">Empiezas en %1$s</string>
     <string name="course_update_place_body">Es el nivel de tus lecciones. Para comprobarlo, la prueba de nivel dura unos minutos y puedes repetirla cuando quieras desde Lecciones.</string>
     <string name="course_update_stay">Seguir en %1$s</string>
+    <string name="course_episode_heard">Ya lo he escuchado: ir a las preguntas</string>
+    <string name="course_play_again">Escuchar otra vez</string>
 </resources>

@@ -6,4 +6,6 @@
     <string name="course_update_place_title">आप %1$s से शुरू करते हैं</string>
     <string name="course_update_place_body">यह आपके लेसन का स्तर है। इसे जाँचने के लिए लेवल टेस्ट कुछ मिनट लेता है, और आप उसे लेसन से कभी भी दोबारा दे सकते हैं।</string>
     <string name="course_update_stay">%1$s पर रहें</string>
+    <string name="course_episode_heard">मैं सुन चुका हूँ: सवालों पर जाएँ</string>
+    <string name="course_play_again">फिर से सुनें</string>
 </resources>

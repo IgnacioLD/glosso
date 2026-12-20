@@ -77,7 +77,7 @@ internal fun LessonHeroSurface(
 
 /** The title and objective every hero shares. */
 @Composable
-internal fun LessonHeroTitle(title: String, objective: String?) {
+internal fun LessonHeroTitle(title: String, objective: String?, objectiveLines: Int = 3) {
     Text(
         text = title,
         style = MaterialTheme.typography.headlineLarge,
@@ -89,7 +89,7 @@ internal fun LessonHeroTitle(title: String, objective: String?) {
             text = objective,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 3,
+            maxLines = objectiveLines,
             overflow = TextOverflow.Ellipsis,
         )
     }

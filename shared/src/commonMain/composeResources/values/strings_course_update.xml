@@ -6,4 +6,6 @@
     <string name="course_update_place_title">You start at %1$s</string>
     <string name="course_update_place_body">That is the level of your lessons. To check it, the level test takes a few minutes, and you can take it again any time from Lessons.</string>
     <string name="course_update_stay">Stay at %1$s</string>
+    <string name="course_episode_heard">I have already listened: go to the questions</string>
+    <string name="course_play_again">Listen again</string>
 </resources>

@@ -34,6 +34,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -115,6 +116,17 @@ private fun EpisodeStep(vm: CourseViewModel, unit: CourseUnit, names: Map<String
     var slow by remember { mutableStateOf(true) }
     var questions by remember { mutableStateOf(false) }
     val piece by vm.pieceState.collectAsState()
+    val done by vm.done.collectAsState()
+    // The questions come after the listening: they are the main action only once the
+    // episode was heard to the end, now or on an earlier visit. Before that they stay
+    // one quiet tap away, for a learner who heard it elsewhere.
+    var heard by rememberSaveable(unit.id) { mutableStateOf(stepKey(unit.id, "episode") in done) }
+    // Only an ending played on this screen counts: the player may still hold another piece's.
+    var played by remember { mutableStateOf(false) }
+    LaunchedEffect(piece.status, piece.finished) {
+        if (piece.status == PieceStatus.PLAYING) played = true
+        if (piece.finished && played) heard = true
+    }
     val lines = unit.episode.lines
     val focus = remember(unit.id) { runCatching { Regex(unit.focus.pattern, RegexOption.IGNORE_CASE) }.getOrNull() }
     LaunchedEffect(unit.id) { vm.loadPiece(unit, lines) }
@@ -124,25 +136,35 @@ private fun EpisodeStep(vm: CourseViewModel, unit: CourseUnit, names: Map<String
         return
     }
     CourseScaffold(eyebrow, null, back, bottom = {
+        val toQuestions = {
+            vm.stopAudio()
+            if (unit.episode.questions.isEmpty()) finish() else questions = true
+        }
         CourseActions {
-            PrimaryButton(stringResource(Res.string.course_questions), onClick = {
-                vm.stopAudio()
-                if (unit.episode.questions.isEmpty()) finish() else questions = true
-            })
+            if (heard) {
+                PrimaryButton(stringResource(Res.string.course_questions), onClick = toQuestions)
+            } else {
+                QuietTextButton(
+                    text = stringResource(Res.string.course_episode_heard),
+                    onClick = toQuestions,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
         }
     }) {
         LessonHeroSurface(
             kicker = stringResource(Res.string.course_episode_kicker),
             tags = { GlossoTag(stringResource(Res.string.course_episode_lines, lines.size)) },
         ) {
-            LessonHeroTitle(unit.episode.title, unit.episode.scene)
+            // The scene sets up the listening, so it is shown whole.
+            LessonHeroTitle(unit.episode.title, unit.episode.scene, objectiveLines = Int.MAX_VALUE)
             Spacer(Modifier.height(Space.x20))
             PrimaryButton(
                 text = stringResource(
                     when (piece.status) {
                         PieceStatus.PLAYING, PieceStatus.LOADING -> Res.string.course_pause
                         PieceStatus.PAUSED -> Res.string.course_resume
-                        PieceStatus.IDLE -> Res.string.course_play_episode
+                        PieceStatus.IDLE -> if (heard) Res.string.course_play_again else Res.string.course_play_episode
                     },
                 ),
                 onClick = { vm.togglePiece() },

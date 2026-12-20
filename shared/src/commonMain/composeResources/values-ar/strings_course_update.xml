@@ -6,4 +6,6 @@
     <string name="course_update_place_title">تبدأ من %1$s</string>
     <string name="course_update_place_body">هذا مستوى دروسك. للتحقق منه، يستغرق اختبار المستوى بضع دقائق، ويمكنك إعادته في أي وقت من الدروس.</string>
     <string name="course_update_stay">البقاء في %1$s</string>
+    <string name="course_episode_heard">استمعت إليها من قبل: إلى الأسئلة</string>
+    <string name="course_play_again">الاستماع مرة أخرى</string>
 </resources>

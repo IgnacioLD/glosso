@@ -6,4 +6,6 @@
     <string name="course_update_place_title">Ты начинаешь с %1$s</string>
     <string name="course_update_place_body">Это уровень твоих уроков. Чтобы проверить его, пройди тест уровня: он занимает несколько минут, и его можно повторить в любое время в Уроках.</string>
     <string name="course_update_stay">Остаться на %1$s</string>
+    <string name="course_episode_heard">Я уже прослушал: к вопросам</string>
+    <string name="course_play_again">Послушать ещё раз</string>
 </resources>
