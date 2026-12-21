@@ -658,7 +658,8 @@ private fun HowPage(
             title = stringResource(if (course != null) Res.string.onboarding_course_how_speak_title else Res.string.onboarding_how_speak_title),
             detail = stringResource(if (course != null) Res.string.onboarding_course_how_speak_detail else Res.string.onboarding_how_speak_detail),
         )
-        if (LocalAppServices.current.onDevice.supported) {
+        // The pack scores English only: a learner of another language is not offered a download that would not serve them.
+        if (LocalAppServices.current.onDevice.supported && LanguagePreferences.current.onDeviceScoring) {
             Spacer(Modifier.height(Space.x24))
             OfflineOffer(
                 scorer = scorer,

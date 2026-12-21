@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The Russian course ("a year in Saint Petersburg"): the texts that name the language, as the English course has them. -->
-    <string name="onboarding_course_title_ru">Русский с алфавита: говорите с первого раздела.</string>
+    <string name="onboarding_course_title_ru">Русский с нуля: говорите с первого раздела.</string>
     <string name="onboarding_course_body_ru">Бесплатный курс с открытым исходным кодом, который начинается с алфавита. В каждом разделе вы слушаете эпизод, разбираетесь в нём и произносите его вслух, а Glosso показывает, над какими звуками поработать.</string>
     <string name="onboarding_course_how_body_ru">Разделы рассказывают о годе в Санкт-Петербурге и всегда идут по одним и тем же шагам.</string>
     <string name="onboarding_course_how_listen_detail_ru">Короткая сцена на русском, с переводом, когда он нужен.</string>

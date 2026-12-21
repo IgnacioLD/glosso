@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The Russian course ("a year in Saint Petersburg"): the texts that name the language, as the English course has them. -->
-    <string name="onboarding_course_title_ru">वर्णमाला से रूसी, पहली यूनिट से बोलते हुए।</string>
+    <string name="onboarding_course_title_ru">शून्य से रूसी, पहली यूनिट से बोलते हुए।</string>
     <string name="onboarding_course_body_ru">एक मुफ़्त और ओपन सोर्स कोर्स, जो वर्णमाला से शुरू होता है। हर यूनिट एक एपिसोड है जिसे आप सुनते हैं, समझते हैं और ज़ोर से बोलते हैं, और Glosso बताता है कि किन साउंड पर काम करना है।</string>
     <string name="onboarding_course_how_body_ru">हर यूनिट सेंट पीटर्सबर्ग में बिताए एक साल की कहानी आगे बढ़ाती है, और उसके स्टेप हमेशा एक जैसे रहते हैं।</string>
     <string name="onboarding_course_how_listen_detail_ru">रूसी में एक छोटा सीन, ज़रूरत हो तो अनुवाद के साथ।</string>

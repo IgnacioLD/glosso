@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The Russian course ("a year in Saint Petersburg"): the texts that name the language, as the English course has them. -->
-    <string name="onboarding_course_title_ru">الروسية من الأبجدية، مع التحدّث من الوحدة الأولى.</string>
+    <string name="onboarding_course_title_ru">الروسية من الصفر، مع التحدّث من الوحدة الأولى.</string>
     <string name="onboarding_course_body_ru">دورة مجانية ومفتوحة المصدر تبدأ من الأبجدية. كل وحدة حلقة تستمع إليها وتفهمها ثم تقولها بصوت عالٍ، ويريك Glosso الأصوات التي تحتاج إلى تحسينها.</string>
     <string name="onboarding_course_how_body_ru">كل وحدة تروي جزءًا من عام في سانت بطرسبرغ، وتسير دائمًا بالخطوات نفسها.</string>
     <string name="onboarding_course_how_listen_detail_ru">مشهد قصير بالروسية، مع ترجمته عند الحاجة.</string>

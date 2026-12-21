@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The Russian course ("a year in Saint Petersburg"): the texts that name the language, as the English course has them. -->
-    <string name="onboarding_course_title_ru">Russisch ab dem Alphabet, mit Sprechen ab der ersten Einheit.</string>
+    <string name="onboarding_course_title_ru">Russisch von null an, mit Sprechen ab der ersten Einheit.</string>
     <string name="onboarding_course_body_ru">Ein kostenloser Open-Source-Kurs, der mit dem Alphabet beginnt. Jede Einheit ist eine Folge, die du hörst, verstehst und laut sprichst, und Glosso zeigt dir, welche Laute du üben solltest.</string>
     <string name="onboarding_course_how_body_ru">Jede Einheit erzählt von einem Jahr in Sankt Petersburg, immer in denselben Schritten.</string>
     <string name="onboarding_course_how_listen_detail_ru">Eine kurze Szene auf Russisch, mit Übersetzung, wenn du sie brauchst.</string>
