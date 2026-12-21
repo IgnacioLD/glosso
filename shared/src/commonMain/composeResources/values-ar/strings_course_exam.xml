@@ -34,4 +34,14 @@
     <string name="report_no_mail_title">لم يُعثر على تطبيق بريد</string>
     <string name="report_no_mail_body">انسخ البلاغ وأرسله إلى %1$s من حيث تكتب بريدك.</string>
     <string name="report_copy">انسخ النص</string>
+    <string name="fluency_flowing">الطلاقة: خرجت الجملة دفعة واحدة.</string>
+    <string name="fluency_steady">الطلاقة: الجملة متماسكة.</string>
+    <string name="fluency_halting">الطلاقة: ما زالت الجملة تخرج متقطّعة.</string>
+    <string name="fluency_pause_word">توقّفت داخل «%1$s»: حاول أن تنطق هذه الكلمة دفعة واحدة.</string>
+    <string name="fluency_pause_after">توقّفت بعد «%1$s»: حاول أن تواصل إلى الكلمة التالية دون توقّف.</string>
+    <string name="fluency_pause_group">توقّفت في وسط مجموعة كلمات: حاول أن تصلها ببعضها.</string>
+    <string name="fluency_slower_than_model">إيقاعك أبطأ من التسجيل: استمع إليه مرة أخرى وحاول أن تجاريه.</string>
+    <string name="fluency_slow">إيقاعك بطيء: حين تطمئنّ إلى الكلمات، قل الجملة أسرع قليلًا.</string>
+    <string name="fluency_pitch_rise">في التسجيل يرتفع الصوت في النهاية، أما صوتك فانخفض.</string>
+    <string name="fluency_pitch_fall">في التسجيل ينخفض الصوت في النهاية، أما صوتك فارتفع.</string>
 </resources>

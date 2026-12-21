@@ -34,4 +34,14 @@
     <string name="report_no_mail_title">No email app found</string>
     <string name="report_no_mail_body">Copy the report and send it to %1$s from wherever you write your email.</string>
     <string name="report_copy">Copy the text</string>
+    <string name="fluency_flowing">Fluency: it flowed in one go.</string>
+    <string name="fluency_steady">Fluency: it holds together.</string>
+    <string name="fluency_halting">Fluency: it still comes out in pieces.</string>
+    <string name="fluency_pause_word">You stopped inside “%1$s”: try saying that word in one go.</string>
+    <string name="fluency_pause_after">You paused after “%1$s”: try carrying on to the next word without stopping.</string>
+    <string name="fluency_pause_group">There was a pause in the middle of a group of words: try linking them.</string>
+    <string name="fluency_slower_than_model">Your pace was slower than the recording: listen once more and try to keep up with it.</string>
+    <string name="fluency_slow">Your pace was slow: once the words feel safe, say it a little faster.</string>
+    <string name="fluency_pitch_rise">In the recording the voice goes up at the end; yours went down.</string>
+    <string name="fluency_pitch_fall">In the recording the voice goes down at the end; yours went up.</string>
 </resources>

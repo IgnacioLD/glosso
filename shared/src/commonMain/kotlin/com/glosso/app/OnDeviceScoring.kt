@@ -12,6 +12,7 @@ import com.glosso.engine.phonetics.FeedbackAssembler
 import com.glosso.engine.phonetics.PhonemeRecognizer
 import com.glosso.engine.phonetics.PhoneticComparator
 import com.glosso.engine.phonetics.PhoneticProfile
+import com.glosso.engine.phonetics.SentenceFluency
 import com.glosso.engine.phonetics.StressAnalyzer
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -162,6 +163,10 @@ suspend fun scoreOnDevice(
         stress = stress,
         quality = analysis.quality,
         prosody = prosody(analysis, expected, result.completeness),
+        // The level bands alone: the reference clip is only aligned for the prosody bonus, which is off.
+        sentenceFluency = request.level?.let { level ->
+            SentenceFluency.assess(request.text, expected, analysis.timings.orEmpty(), analysis.pcm ?: FloatArray(0), analysis.sampleRate, level, result.completeness)
+        },
     ).copy(accentMatch = outcome.accent?.toModel(accentTarget))
 }
 

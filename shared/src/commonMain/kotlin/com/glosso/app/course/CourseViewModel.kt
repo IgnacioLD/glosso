@@ -587,8 +587,20 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
         engine.player.stop()
     }
 
-    /** Records [text], or stops and scores it, with the same engine as free practice. */
-    fun toggleRecord(text: String) = engine.toggle(text)
+    /** Records [text] of [unit], or stops and scores it, with the same engine as free practice; the unit's level lets the scorer judge how it flowed. */
+    fun toggleRecord(unit: String, text: String) = engine.toggle(text, level = levelOf(unit))
+
+    private fun levelOf(unit: String): String? = _state.value.outline?.units?.firstOrNull { it.id == unit }?.level
+
+    /** Debug-only: scores the recording of [text] as the take, so real speech reaches the scorer without a microphone. Inert in release builds. */
+    fun debugNativeTake(unit: CourseUnit, text: String) {
+        if (!services.config.debug) return
+        val path = unit.clips.entries.firstOrNull { it.key.endsWith("|1|$text") }?.value ?: return
+        viewModelScope.launch {
+            runCatching { services.onDevice.decodeToWav16k(withContext(ioDispatcher) { AssetResolver.localBytes(path) } ?: api.assetBytes(path)) }
+                .getOrNull()?.let { engine.debugScoreWav(it, text, null, emptyList(), null, level = levelOf(unit.id)) }
+        }
+    }
 
     fun playTake() = engine.playTake()
 

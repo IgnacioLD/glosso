@@ -34,4 +34,14 @@
     <string name="report_no_mail_title">Keine E-Mail-App gefunden</string>
     <string name="report_no_mail_body">Kopiere die Meldung und schick sie an %1$s, von wo aus du deine E-Mails schreibst.</string>
     <string name="report_copy">Text kopieren</string>
+    <string name="fluency_flowing">Sprechfluss: in einem Zug gesprochen.</string>
+    <string name="fluency_steady">Sprechfluss: der Satz hält zusammen.</string>
+    <string name="fluency_halting">Sprechfluss: noch in einzelnen Stücken.</string>
+    <string name="fluency_pause_word">Mitten in „%1$s“ gab es eine Pause: Versuch, das Wort in einem Zug zu sagen.</string>
+    <string name="fluency_pause_after">Nach „%1$s“ gab es eine Pause: Versuch, ohne Halt zum nächsten Wort weiterzugehen.</string>
+    <string name="fluency_pause_group">Mitten in einer Wortgruppe gab es eine Pause: Versuch, die Wörter zu verbinden.</string>
+    <string name="fluency_slower_than_model">Dein Tempo war langsamer als die Aufnahme: Hör sie noch einmal und versuch, mitzuhalten.</string>
+    <string name="fluency_slow">Dein Tempo war langsam: Wenn die Wörter sicher sitzen, sag den Satz etwas schneller.</string>
+    <string name="fluency_pitch_rise">In der Aufnahme geht die Stimme am Ende nach oben; deine ging nach unten.</string>
+    <string name="fluency_pitch_fall">In der Aufnahme geht die Stimme am Ende nach unten; deine ging nach oben.</string>
 </resources>

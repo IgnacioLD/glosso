@@ -70,6 +70,11 @@ data class ScoreRequest(
      * other server ignores the field.
      */
     val accentIpa: Map<String, String> = emptyMap(),
+    /**
+     * The level of the course unit the sentence belongs to: the scorer then also says how the
+     * sentence flowed (`PronunciationFeedback.sentenceFluency`). A server from before the field ignores it.
+     */
+    val level: String? = null,
 )
 
 /** Body of GET /v1/accents: only what the client needs from it. */

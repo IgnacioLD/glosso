@@ -92,6 +92,7 @@ import com.glosso.engine.phonetics.PhonemeRecognizer
 import com.glosso.engine.phonetics.cheap.CheapScorer
 import com.glosso.engine.phonetics.PhoneticComparator
 import com.glosso.engine.phonetics.PhoneticProfile
+import com.glosso.engine.phonetics.SentenceFluency
 import com.glosso.engine.phonetics.StressAnalyzer
 import com.glosso.engine.phonetics.Wav2Vec2PhonemeRecognizer
 import com.glosso.server.analytics.AnalyticsEvent
@@ -1560,6 +1561,11 @@ fun Application.module(
                             timings,
                         )
                     }
+                    // Only a course sentence names its level; the level bands alone judge it, since
+                    // measuring the reference clip would mean fetching and aligning it on every take.
+                    val sentenceFluency = request.level?.let { level ->
+                        audioPcm?.let { SentenceFluency.assess(request.text, scoredIpa, timings, it, audioSampleRate, level, result.completeness) }
+                    }
                     val feedback = FeedbackAssembler.assemble(
                         text = request.text,
                         expectedIpa = scoredIpa,
@@ -1572,6 +1578,7 @@ fun Application.module(
                         fluency = cheap?.fluency,
                         acoustics = cheap?.acoustics.orEmpty(),
                         quality = quality,
+                        sentenceFluency = sentenceFluency,
                     ).copy(accentMatch = multi?.toModel(accentTarget))
                     scoreOk.increment()
 

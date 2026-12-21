@@ -52,6 +52,7 @@ import com.glosso.app.LessonHeroSurface
 import com.glosso.app.LessonHeroTitle
 import com.glosso.app.NotEvaluatedCard
 import com.glosso.app.OnDeviceModelOffer
+import com.glosso.app.LocalAppConfig
 import com.glosso.app.PrimaryButton
 import com.glosso.app.ProgressStore
 import com.glosso.app.QuietTextButton
@@ -316,7 +317,7 @@ private fun PracticeStep(vm: CourseViewModel, unit: CourseUnit, eyebrow: String,
             RecordingDeck(
                 state = deckState(attempt, mapOf("normal" to e.audio.orEmpty()), playing, loading),
                 level = { level.value },
-                onToggle = { vm.toggleRecord(e.audio.orEmpty()) },
+                onToggle = { vm.toggleRecord(unit.id, e.audio.orEmpty()) },
                 onPlay = { slow -> vm.play(unit, NARRATOR, e.audio.orEmpty(), slow) },
                 onPlayTake = { vm.playTake() },
                 action = { PrimaryButton(nextLabel, onClick = next) },
@@ -385,7 +386,7 @@ private fun PracticeStep(vm: CourseViewModel, unit: CourseUnit, eyebrow: String,
             ExerciseKind.ORDER -> OrderBoard(e.words, e.answers, built, enabled = checked == null, correct = checked) { built = it }
             ExerciseKind.SPOKEN -> if (shadowing) {
                 Note(stringResource(Res.string.course_shadow_note))
-                TakeResult(vm)
+                TakeResult(vm, unit, e.audio.orEmpty())
             } else {
                 Note(stringResource(Res.string.course_speak_note))
                 if (checked == true && e.model != null) {
@@ -456,15 +457,21 @@ internal fun OrderBoard(words: List<String>, answers: List<String>, built: List<
     }
 }
 
-/** The outcome of the last take: Glosso's score, "could not judge it", or the offer of offline scoring. */
+/**
+ * The outcome of the last take of [text]: Glosso's score with how the sentence flowed under it,
+ * "could not judge it", or the offer of offline scoring.
+ */
 @Composable
-private fun TakeResult(vm: CourseViewModel) {
+private fun TakeResult(vm: CourseViewModel, unit: CourseUnit, text: String) {
     val attempt by vm.attempt.collectAsState()
     val result = attempt.result
     when {
         attempt.offlineNoModel -> OnDeviceModelOffer(onDownload = { vm.downloadOnDeviceModel() })
         attempt.notEvaluated -> NotEvaluatedCard(tooLong = attempt.tooLong)
-        result != null -> ResultCard(result)
+        result != null -> ResultCard(result, note = fluencyText(result))
+        // An emulator's microphone is silent: the sentence's own recording stands in for the learner.
+        LocalAppConfig.current.debugUi && !attempt.scoring ->
+            QuietTextButton(text = "Test: the recording as my take", onClick = { vm.debugNativeTake(unit, text) })
     }
 }
 
@@ -493,7 +500,7 @@ private fun SoundStep(vm: CourseViewModel, unit: CourseUnit, eyebrow: String, ba
             RecordingDeck(
                 state = deckState(attempt, mapOf("normal" to say), playing, loading),
                 level = { level.value },
-                onToggle = { vm.toggleRecord(say) },
+                onToggle = { vm.toggleRecord(unit.id, say) },
                 onPlay = { slow -> vm.play(unit, "variety${voice % 4 + 1}", say, slow) },
                 onPlayTake = { vm.playTake() },
                 action = { PrimaryButton(stringResource(Res.string.course_finish), onClick = finish) },
@@ -548,7 +555,7 @@ private fun SoundStep(vm: CourseViewModel, unit: CourseUnit, eyebrow: String, ba
                     }
                 }
             }
-            TakeResult(vm)
+            chosen?.let { TakeResult(vm, unit, it) }
         }
     }
 }
@@ -626,7 +633,7 @@ private fun TaskStep(vm: CourseViewModel, unit: CourseUnit, outline: UnitOutline
             RecordingDeck(
                 state = deckState(attempt, mapOf("normal" to say), playing, loading),
                 level = { level.value },
-                onToggle = { vm.toggleRecord(say) },
+                onToggle = { vm.toggleRecord(unit.id, say) },
                 onPlay = { slow -> vm.play(unit, NARRATOR, say, slow) },
                 onPlayTake = { vm.playTake() },
                 action = {
@@ -654,7 +661,7 @@ private fun TaskStep(vm: CourseViewModel, unit: CourseUnit, outline: UnitOutline
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 Text(say, Modifier.fillMaxWidth(), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
             }
-            TakeResult(vm)
+            TakeResult(vm, unit, say)
         } else if (outline.canDo.isNotEmpty()) {
             CourseSection(stringResource(Res.string.course_task_goals)) {
                 outline.canDo.forEach { goal ->
