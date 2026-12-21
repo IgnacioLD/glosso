@@ -33,12 +33,18 @@ interface Downloader {
  */
 val LocalDownloader = staticCompositionLocalOf<Downloader> { error("LocalDownloader is not provided") }
 
-/** The queue ids of the two kinds of download. */
+/** The queue ids of each kind of download. */
 object DownloadIds {
     const val MODEL = "model"
     private const val LESSON_PREFIX = "lesson:"
+    private const val COURSE_PREFIX = "course:"
 
     fun lesson(lessonId: String): String = LESSON_PREFIX + lessonId
 
     fun lessonIdOf(itemId: String): String = itemId.removePrefix(LESSON_PREFIX)
+
+    /** A level of the course, by its `packKey`. */
+    fun course(key: String): String = COURSE_PREFIX + key
+
+    fun courseKeyOf(itemId: String): String = itemId.removePrefix(COURSE_PREFIX)
 }

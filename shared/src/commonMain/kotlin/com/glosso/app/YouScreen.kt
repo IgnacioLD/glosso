@@ -41,6 +41,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.glosso.app.course.CourseReview
+import com.glosso.app.course.CourseRoute
+import com.glosso.app.course.LinkCard
+import com.glosso.app.course.WORD
+import com.glosso.app.course.WordState
+import com.glosso.app.course.state
 import com.glosso.app.designsystem.GlossoColors
 import com.glosso.app.designsystem.GlossoType
 import com.glosso.app.designsystem.Radius
@@ -81,6 +87,8 @@ import org.jetbrains.compose.resources.stringResource
 fun YouScreen(
     vm: ProfileViewModel = profileViewModel(),
     onPractice: () -> Unit = {},
+    /** Opens a screen of the course; null when the language learned is not taught as one. */
+    onCourse: ((CourseRoute) -> Unit)? = null,
 ) {
     val profile by vm.profile.collectAsState()
     val history by vm.history.collectAsState()
@@ -213,6 +221,24 @@ fun YouScreen(
                     sounds = stats.size,
                 )
                 Spacer(Modifier.height(Space.x24))
+            }
+
+            if (onCourse != null) {
+                item {
+                    val words = CourseReview.items.collectAsState().value.filter { it.kind == WORD }
+                    SectionLabel(stringResource(Res.string.course_today_kicker))
+                    Spacer(Modifier.height(Space.x12))
+                    LinkCard(
+                        title = stringResource(Res.string.vocab_title),
+                        detail = stringResource(Res.string.vocab_met, words.size) + " · " +
+                            stringResource(Res.string.vocab_known, words.count { it.state == WordState.KNOWN }),
+                    ) { onCourse(CourseRoute.Vocabulary) }
+                    Spacer(Modifier.height(Space.x12))
+                    LinkCard(stringResource(Res.string.grammar_title), stringResource(Res.string.grammar_subtitle)) { onCourse(CourseRoute.Grammar) }
+                    Spacer(Modifier.height(Space.x12))
+                    LinkCard(stringResource(Res.string.learn_title), null) { onCourse(CourseRoute.Notice) }
+                    Spacer(Modifier.height(Space.x24))
+                }
             }
 
             if (skills.isNotEmpty()) {

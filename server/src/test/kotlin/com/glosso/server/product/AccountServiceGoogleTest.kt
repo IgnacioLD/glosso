@@ -47,7 +47,7 @@ class AccountServiceGoogleTest {
 
         val result = service.signInWithGoogle("device-a", service.googleToken("device-a", "sub-1"))
 
-        assertTrue(result is GoogleSignInResult.SignedIn, result.toString())
+        assertTrue(result is SignInResult.SignedIn, result.toString())
         assertEquals(false, result.moved)
         assertEquals(listOf("google"), result.me.linkedAccounts)
         assertNotNull(store.identityOf("device-a"))
@@ -62,7 +62,7 @@ class AccountServiceGoogleTest {
 
         val result = service.signInWithGoogle("new-phone", service.googleToken("new-phone", "sub-1"))
 
-        assertTrue(result is GoogleSignInResult.SignedIn, result.toString())
+        assertTrue(result is SignInResult.SignedIn, result.toString())
         assertTrue(result.moved)
         assertEquals(account.id, store.identityOf("new-phone")?.id)
         assertNull(store.identityOf("old-phone"))
@@ -73,9 +73,9 @@ class AccountServiceGoogleTest {
         val service = service(InMemoryAccountStore())
         val stolen = service.googleToken("other-device", "sub-1")
 
-        assertEquals(GoogleSignInResult.InvalidToken, service.signInWithGoogle("device-a", stolen))
-        assertEquals(GoogleSignInResult.InvalidToken, service.signInWithGoogle("device-a", "sub-1"))
-        assertEquals(GoogleSignInResult.InvalidToken, service.signInWithGoogle("device-a", "bad"))
+        assertEquals(SignInResult.InvalidToken, service.signInWithGoogle("device-a", stolen))
+        assertEquals(SignInResult.InvalidToken, service.signInWithGoogle("device-a", "sub-1"))
+        assertEquals(SignInResult.InvalidToken, service.signInWithGoogle("device-a", "bad"))
     }
 
     @Test
@@ -85,11 +85,11 @@ class AccountServiceGoogleTest {
         service.signInWithGoogle("device-b", service.googleToken("device-b", "sub-2"))
 
         assertEquals(
-            GoogleSignInResult.Conflict,
+            SignInResult.Conflict,
             service.signInWithGoogle("device-a", service.googleToken("device-a", "sub-2")),
         )
         assertEquals(
-            GoogleSignInResult.Conflict,
+            SignInResult.Conflict,
             service.signInWithGoogle("device-a", service.googleToken("device-a", "sub-3")),
         )
     }

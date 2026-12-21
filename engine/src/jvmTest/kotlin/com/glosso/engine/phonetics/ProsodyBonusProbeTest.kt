@@ -178,18 +178,7 @@ class ProsodyBonusProbeTest {
             from = cut.coerceIn(from, pcm.size)
         }
         for (i in from until pcm.size) out += pcm[i]
-        return wav(out.toFloatArray(), analysis.sampleRate)
-    }
-
-    private fun wav(pcm: FloatArray, sampleRate: Int): ByteArray {
-        val data = ByteBuffer.allocate(pcm.size * 2).order(ByteOrder.LITTLE_ENDIAN)
-        pcm.forEach { data.putShort((it.coerceIn(-1f, 1f) * Short.MAX_VALUE).toInt().toShort()) }
-        val header = ByteBuffer.allocate(44).order(ByteOrder.LITTLE_ENDIAN)
-        header.put("RIFF".toByteArray()).putInt(36 + pcm.size * 2).put("WAVE".toByteArray())
-        header.put("fmt ".toByteArray()).putInt(16).putShort(1).putShort(1).putInt(sampleRate)
-            .putInt(sampleRate * 2).putShort(2).putShort(16)
-        header.put("data".toByteArray()).putInt(pcm.size * 2)
-        return ByteArrayOutputStream().apply { write(header.array()); write(data.array()) }.toByteArray()
+        return pcm16Wav(out.toFloatArray(), analysis.sampleRate)
     }
 
     private fun b64(bytes: ByteArray) = Base64.getEncoder().encodeToString(bytes)
@@ -197,4 +186,16 @@ class ProsodyBonusProbeTest {
     private companion object {
         const val HALT_MS = 500
     }
+}
+
+/** A 16-bit mono WAV of [pcm], for feeding synthetic takes to the recognizer. */
+internal fun pcm16Wav(pcm: FloatArray, sampleRate: Int): ByteArray {
+    val data = ByteBuffer.allocate(pcm.size * 2).order(ByteOrder.LITTLE_ENDIAN)
+    pcm.forEach { data.putShort((it.coerceIn(-1f, 1f) * Short.MAX_VALUE).toInt().toShort()) }
+    val header = ByteBuffer.allocate(44).order(ByteOrder.LITTLE_ENDIAN)
+    header.put("RIFF".toByteArray()).putInt(36 + pcm.size * 2).put("WAVE".toByteArray())
+    header.put("fmt ".toByteArray()).putInt(16).putShort(1).putShort(1).putInt(sampleRate)
+        .putInt(sampleRate * 2).putShort(2).putShort(16)
+    header.put("data".toByteArray()).putInt(pcm.size * 2)
+    return ByteArrayOutputStream().apply { write(header.array()); write(data.array()) }.toByteArray()
 }

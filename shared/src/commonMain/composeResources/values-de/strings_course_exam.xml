@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="exam_title">%1$s-Prüfung</string>
+    <string name="exam_intro_body">Ein Test über die ganze Stufe: %1$d Fragen aus allen Einheiten, etwa %2$d Minuten. Bis zum Ende gibt es keine Auswertung. Dann siehst du, was sitzt und was du wiederholen solltest. Die nächste Stufe bleibt offen, egal wie es ausgeht.</string>
+    <string name="exam_start">Prüfung starten</string>
+    <string name="exam_again">Prüfung wiederholen</string>
+    <string name="exam_see_latest">Letztes Ergebnis ansehen</string>
+    <string name="exam_results">Deine Ergebnisse</string>
+    <string name="exam_latest_best">Zuletzt: %1$d von %2$d · Bestes: %3$d von %4$d</string>
+    <string name="exam_map_hint">Die ganze Stufe in zehn bis fünfzehn Minuten</string>
+    <string name="exam_done_title">Stufe %1$s abgeschlossen</string>
+    <string name="exam_score">%1$d von %2$d richtig</string>
+    <string name="exam_best">Dein bestes Ergebnis: %1$d von %2$d</string>
+    <string name="exam_all_held">Alles, was die Prüfung gefragt hat, sitzt. Damit liegt eine ganze Stufe Englisch hinter dir.</string>
+    <string name="exam_some_missed">Du hast die ganze Stufe durchgearbeitet. Unten steht, was du wiederholen solltest und was sitzt, Einheit für Einheit. Was du nicht gewusst hast, kommt ab morgen in deiner Wiederholung wieder.</string>
+    <string name="exam_go_over">Zum Wiederholen</string>
+    <string name="exam_held">Was sitzt</string>
+    <string name="exam_unit_score">Einheit %1$d · %2$d von %3$d richtig</string>
+    <string name="exam_open_unit">Diese Einheit wiederholen</string>
+    <string name="exam_continue">Weiter mit %1$s</string>
+    <string name="exam_back_course">Zurück zum Kurs</string>
+    <string name="exam_take">%1$s-Prüfung machen</string>
+    <string name="exam_offer">Das war die letzte Einheit von %1$s. Die Prüfung geht die ganze Stufe durch und zeigt dir, was du wiederholen solltest. Sie dauert zehn bis fünfzehn Minuten, und die nächste Stufe ist so oder so offen.</string>
+    <string name="grammar_title">Grammatik</string>
+    <string name="grammar_subtitle">Alle Regeln des Kurses zum Nachschlagen</string>
+    <string name="grammar_search">In den Regeln suchen</string>
+    <string name="grammar_no_match">Keine Regel passt.</string>
+    <string name="grammar_partial">Die Suche liest die ganze Erklärung der Einheiten auf diesem Gerät (%1$d) und von den übrigen (%2$d) nur Titel und Grammatikpunkte. Lade eine Stufe herunter, um überall zu suchen.</string>
+    <string name="grammar_practice">Diese Regel üben</string>
+    <string name="grammar_all">Alle Regeln</string>
+    <string name="report_action">Fehler melden</string>
+    <string name="report_privacy">Diese Nachricht ist alles, was gesendet wird, von deinem eigenen E-Mail-Konto. Lösche, was du lieber nicht teilen möchtest.</string>
+    <string name="report_prompt">Was stimmt nicht? Schreib es hier darunter, in deiner Sprache:</string>
+    <string name="report_no_mail_title">Keine E-Mail-App gefunden</string>
+    <string name="report_no_mail_body">Kopiere die Meldung und schick sie an %1$s, von wo aus du deine E-Mails schreibst.</string>
+    <string name="report_copy">Text kopieren</string>
+    <string name="fluency_flowing">Sprechfluss: in einem Zug gesprochen.</string>
+    <string name="fluency_steady">Sprechfluss: der Satz hält zusammen.</string>
+    <string name="fluency_halting">Sprechfluss: noch in einzelnen Stücken.</string>
+    <string name="fluency_pause_word">Mitten in „%1$s“ gab es eine Pause: Versuch, das Wort in einem Zug zu sagen.</string>
+    <string name="fluency_pause_after">Nach „%1$s“ gab es eine Pause: Versuch, ohne Halt zum nächsten Wort weiterzugehen.</string>
+    <string name="fluency_pause_group">Mitten in einer Wortgruppe gab es eine Pause: Versuch, die Wörter zu verbinden.</string>
+    <string name="fluency_slower_than_model">Dein Tempo war langsamer als die Aufnahme: Hör sie noch einmal und versuch, mitzuhalten.</string>
+    <string name="fluency_slow">Dein Tempo war langsam: Wenn die Wörter sicher sitzen, sag den Satz etwas schneller.</string>
+    <string name="fluency_pitch_rise">In der Aufnahme geht die Stimme am Ende nach oben; deine ging nach unten.</string>
+    <string name="fluency_pitch_fall">In der Aufnahme geht die Stimme am Ende nach unten; deine ging nach oben.</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="course_offline_sheet">Nivel offline</string>
+    <string name="course_offline_detail">Descarga todas las unidades de este nivel, con su audio, a este dispositivo. Después se abre y suena sin conexión.</string>
+    <string name="course_offline_note">Todas las unidades de este nivel se abren y suenan sin conexión.</string>
+    <string name="course_offline_stale">El curso ha cambiado desde que descargaste este nivel. Descárgalo otra vez: solo se baja lo nuevo.</string>
+    <string name="course_offline_update">Descargar otra vez</string>
+</resources>

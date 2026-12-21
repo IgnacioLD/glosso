@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="course_offline_sheet">Offline level</string>
+    <string name="course_offline_detail">Download every unit of this level, with its audio, to this device. It then opens and plays with no connection.</string>
+    <string name="course_offline_note">Every unit of this level opens and plays with no connection.</string>
+    <string name="course_offline_stale">The course has changed since you downloaded this level. Download it again: only what is new is fetched.</string>
+    <string name="course_offline_update">Download again</string>
+</resources>

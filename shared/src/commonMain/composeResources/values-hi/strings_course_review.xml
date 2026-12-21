@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_title">दोहराव</string>
+    <string name="review_due">आज के लिए: %1$d</string>
+    <string name="review_none">आज दोहराने के लिए कुछ नहीं है।</string>
+    <string name="review_next">अगले %1$s आएँगे।</string>
+    <string name="review_when_tomorrow">कल</string>
+    <string name="review_when_today">आज</string>
+    <plurals name="review_when_days">
+        <item quantity="one">%1$d दिन में</item>
+        <item quantity="other">%1$d दिन में</item>
+    </plurals>
+    <string name="review_kind_word">शब्द</string>
+    <string name="review_meaning_prompt">इसका मतलब क्या है?</string>
+    <string name="review_done_title">दोहराव पूरा हुआ</string>
+    <string name="review_done_score">%2$d में से %1$d सही।</string>
+    <string name="review_done_missed">जो गलत हुए, वे कल फिर आएँगे।</string>
+    <string name="review_more">आज के लिए बाकी: %1$d</string>
+    <string name="review_another">एक और राउंड</string>
+    <string name="review_caught_up">आज के लिए बस इतना ही।</string>
+    <string name="review_unit_words">इस यूनिट के शब्द आपके दोहराव में लौटेंगे, रोज़ थोड़े-थोड़े।</string>
+
+    <string name="vocab_title">शब्दावली</string>
+    <string name="vocab_met">देखे गए शब्द: %1$d</string>
+    <string name="vocab_known">सीखे हुए: %1$d</string>
+    <string name="vocab_states_help">नए: अभी दोहराए नहीं गए। सीख रहे हैं: आपके दोहराव में लौटते हैं। सीखे हुए: आपने इन्हें एक हफ़्ते या उससे ज़्यादा बाद याद रखा।</string>
+    <string name="vocab_search">शब्द खोजें</string>
+    <string name="vocab_no_match">कोई शब्द नहीं मिला।</string>
+    <string name="vocab_empty">आप जो यूनिट पूरी करते हैं, उसके शब्द यहाँ जमा होते हैं और आपके दोहराव में लौटते हैं।</string>
+    <string name="vocab_no_meanings">इस कोर्स के शब्दों का मतलब अभी आपकी भाषा में नहीं है, इसलिए उन्हें दोहराया नहीं जाता।</string>
+    <string name="vocab_state_new">नए</string>
+    <string name="vocab_state_learning">सीख रहे हैं</string>
+    <string name="vocab_state_known">सीखे हुए</string>
+    <string name="vocab_next_review">अगला दोहराव: %1$s</string>
+    <string name="vocab_retired">यह अब आपके दोहराव में नहीं आता।</string>
+    <string name="vocab_mark_known">मुझे यह आता है</string>
+    <string name="vocab_bring_back">फिर से दोहराएँ</string>
+
+    <string name="learn_title">सच में कैसे सीखें</string>
+    <string name="learn_lead">सिर्फ़ Glosso से आप अंग्रेज़ी नहीं सीख पाएँगे। किसी भी ऐप से नहीं।</string>
+    <string name="learn_what">भाषा तब आती है जब आप उसे बहुत सुनते और पढ़ते हैं, ऐसी चीज़ों में जो आपको लगभग पूरी समझ आती हैं और पसंद हैं। इसे कॉम्प्रिहेंसिबल इनपुट कहते हैं: आप समझते चलते हैं कि क्या हो रहा है, और नए शब्द धीरे-धीरे याद रह जाते हैं।</string>
+    <string name="learn_how">इसलिए Glosso के बाहर, रोज़ थोड़ा-थोड़ा:</string>
+    <string name="learn_series">अंग्रेज़ी में सीरीज़ और फ़िल्में, सबटाइटल भी अंग्रेज़ी में</string>
+    <string name="learn_podcasts">सीखने वालों के लिए बने पॉडकास्ट, धीमी रफ़्तार में</string>
+    <string name="learn_readers">ग्रेडेड रीडर: आपके लेवल के लिए लिखी छोटी किताबें</string>
+    <string name="learn_music">गाने, बोल सामने रखकर</string>
+    <string name="learn_close">रोज़ पंद्रह मिनट, रविवार के दो घंटों से ज़्यादा काम करते हैं। Glosso आपको ढाँचा, अभ्यास और ज़ोर से बोलने का हौसला देता है; अंग्रेज़ी के घंटे आपको जोड़ने हैं।</string>
+    <string name="learn_c1">आप बहुत आगे आ चुके हैं। B2 के बाद भाषा ज़्यादातर उसे इस्तेमाल करके सीखी जाती है। लेवल C1 पर यह कोर्स आपको ढाँचा, सटीकता और बारीकियाँ (रजिस्टर, अर्थ के सूक्ष्म अंतर, मुहावरेदार वाक्यांश, उच्चारण) देता है, पर यह रास्ते का छोटा हिस्सा है: बाकी असली अंग्रेज़ी के साथ बिताए घंटे हैं।</string>
+    <string name="learn_c1_do">किताबें और लंबे लेख, सीखने वालों के सबटाइटल के बिना फ़िल्में और सीरीज़, नेटिव स्पीकर के लिए बने पॉडकास्ट और टॉक, बातचीत, और नियमित लिखना, उन चीज़ों पर जो आपके लिए मायने रखती हैं।</string>
+</resources>

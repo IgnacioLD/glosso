@@ -36,7 +36,7 @@ enum class DownloadFailure(val message: StringResource) {
 }
 
 /** What a queued download belongs to. Used for ordering and completion hooks. */
-enum class DownloadKind { MODEL, LESSON }
+enum class DownloadKind { MODEL, LESSON, COURSE }
 
 /**
  * The queue is ordered by this first and insertion second, so a small explicit
@@ -60,7 +60,7 @@ class DownloadFile(
     val fetch: suspend (onProgress: (Long, Long?) -> Unit) -> Unit,
 )
 
-/** A user-visible download: the model pack, or one lesson's assets. */
+/** A user-visible download: the model pack, one lesson's assets, or one level of the course. */
 class DownloadItem(
     val id: String,
     val kind: DownloadKind,
@@ -112,7 +112,7 @@ data class DownloadsState(val items: List<DownloadItemState> = emptyList()) {
      * model its own card, so it must not also show up in the "Downloading"
      * section: that would paint two bars and two cancel buttons for one download.
      */
-    val activeLessons: List<DownloadItemState> get() = active.filter { it.kind == DownloadKind.LESSON }
+    val activeContent: List<DownloadItemState> get() = active.filter { it.kind != DownloadKind.MODEL }
 
     /** Items actually transferring right now. */
     val running: List<DownloadItemState> get() = items.filter { it.status == DownloadStatus.RUNNING }

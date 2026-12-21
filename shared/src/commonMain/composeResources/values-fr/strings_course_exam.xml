@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="exam_title">Examen %1$s</string>
+    <string name="exam_intro_body">Un test sur tout le niveau : %1$d questions tirées de toutes les unités, environ %2$d minutes. Pas de correction avant la fin. Tu vois alors ce que tu maîtrises et ce qu’il vaut mieux revoir. Le niveau suivant reste ouvert quel que soit le résultat.</string>
+    <string name="exam_start">Commencer l’examen</string>
+    <string name="exam_again">Repasser l’examen</string>
+    <string name="exam_see_latest">Voir le dernier résultat</string>
+    <string name="exam_results">Tes résultats</string>
+    <string name="exam_latest_best">Dernier : %1$d sur %2$d · Meilleur : %3$d sur %4$d</string>
+    <string name="exam_map_hint">Tout le niveau en dix à quinze minutes</string>
+    <string name="exam_done_title">Niveau %1$s terminé</string>
+    <string name="exam_score">%1$d bonnes réponses sur %2$d</string>
+    <string name="exam_best">Ton meilleur résultat : %1$d sur %2$d</string>
+    <string name="exam_all_held">Tu maîtrises tout ce que l’examen a demandé. C’est un niveau entier d’anglais derrière toi.</string>
+    <string name="exam_some_missed">Tu as parcouru tout le niveau. Ci-dessous, ce qu’il vaut mieux revoir et ce que tu maîtrises, unité par unité. Ce que tu as raté revient dans ta révision dès demain.</string>
+    <string name="exam_go_over">À revoir</string>
+    <string name="exam_held">Ce que tu maîtrises</string>
+    <string name="exam_unit_score">Unité %1$d · %2$d sur %3$d</string>
+    <string name="exam_open_unit">Revoir cette unité</string>
+    <string name="exam_continue">Passer au niveau %1$s</string>
+    <string name="exam_back_course">Retour au cours</string>
+    <string name="exam_take">Passer l’examen %1$s</string>
+    <string name="exam_offer">C’était la dernière unité de %1$s. L’examen reprend tout le niveau et te montre ce qu’il vaut mieux revoir. Il prend dix à quinze minutes, et le niveau suivant est ouvert dans tous les cas.</string>
+    <string name="grammar_title">Grammaire</string>
+    <string name="grammar_subtitle">Toutes les règles du cours, à consulter</string>
+    <string name="grammar_search">Chercher dans les règles</string>
+    <string name="grammar_no_match">Aucune règle ne correspond.</string>
+    <string name="grammar_partial">La recherche lit toute l’explication des unités gardées sur cet appareil (%1$d) et seulement le titre et les points de grammaire des autres (%2$d). Télécharge un niveau pour chercher partout.</string>
+    <string name="grammar_practice">S’entraîner sur cette règle</string>
+    <string name="grammar_all">Toutes les règles</string>
+    <string name="report_action">Signaler une erreur</string>
+    <string name="report_privacy">Ce message est tout ce qui est envoyé, depuis ton propre compte e-mail. Supprime ce que tu préfères ne pas partager.</string>
+    <string name="report_prompt">Qu’est-ce qui ne va pas ? Écris-le ci-dessous, dans ta langue :</string>
+    <string name="report_no_mail_title">Aucune appli d’e-mail trouvée</string>
+    <string name="report_no_mail_body">Copie le signalement et envoie-le à %1$s depuis l’endroit où tu écris tes e-mails.</string>
+    <string name="report_copy">Copier le texte</string>
+    <string name="fluency_flowing">Aisance : c’est sorti d’une traite.</string>
+    <string name="fluency_steady">Aisance : la phrase se tient.</string>
+    <string name="fluency_halting">Aisance : ça sort encore par morceaux.</string>
+    <string name="fluency_pause_word">Il y a eu un arrêt au milieu de « %1$s » : essaie de dire ce mot d’un seul coup.</string>
+    <string name="fluency_pause_after">Il y a eu une pause après « %1$s » : essaie d’enchaîner avec le mot suivant sans t’arrêter.</string>
+    <string name="fluency_pause_group">Il y a eu une pause au milieu d’un groupe de mots : essaie de les enchaîner.</string>
+    <string name="fluency_slower_than_model">Ton rythme est plus lent que l’enregistrement : réécoute-le et essaie de le suivre.</string>
+    <string name="fluency_slow">Ton rythme est lent : quand les mots te semblent sûrs, dis-la un peu plus vite.</string>
+    <string name="fluency_pitch_rise">Dans l’enregistrement, la voix monte à la fin ; la tienne est descendue.</string>
+    <string name="fluency_pitch_fall">Dans l’enregistrement, la voix descend à la fin ; la tienne est montée.</string>
+</resources>

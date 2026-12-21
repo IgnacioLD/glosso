@@ -11,6 +11,7 @@ import androidx.core.content.ContextCompat
 import com.glosso.app.Analytics
 import com.glosso.app.OfflineStore
 import com.glosso.app.OnDeviceScorer
+import com.glosso.app.course.CourseOffline
 import com.glosso.app.downloadFailureReason
 import com.glosso.app.downloadSizeMb
 import kotlinx.coroutines.CoroutineScope
@@ -24,11 +25,12 @@ import okio.FileSystem
  * The app's single front door to downloads. It owns the [DownloadEngine], watches
  * connectivity (a callback, never a poll), applies the Wi-Fi-only policy and
  * keeps the foreground service alive while there is work. Every download in the
- * app - the acoustic model, a lesson's audio and art - goes through here, so
+ * app - the acoustic model, a lesson's audio and art, a level of the course - goes through here, so
  * there is one queue, one notification and one set of rules.
  *
  * The completion hooks feed the existing stores: a finished lesson is committed
- * to [OfflineStore], a finished model to [OnDeviceScorer]. The screens read
+ * to [OfflineStore], a finished model to [OnDeviceScorer], a finished level of
+ * the course to [CourseOffline]. The screens read
  * those stores exactly as before, so nothing parallel was invented.
  */
 object DownloadManager : Downloader {
@@ -130,6 +132,7 @@ object DownloadManager : Downloader {
                 when (item.kind) {
                     DownloadKind.MODEL -> OnDeviceScorer.onDownloadFinished()
                     DownloadKind.LESSON -> OfflineStore.commitDownload(lessonIdOf(item.id))
+                    DownloadKind.COURSE -> CourseOffline.commit(item.id)
                 }
             },
             onFailed = { item, failure ->
@@ -137,6 +140,8 @@ object DownloadManager : Downloader {
                 when (item.kind) {
                     DownloadKind.MODEL -> OnDeviceScorer.onDownloadFailed(failure)
                     DownloadKind.LESSON -> OfflineStore.onDownloadFailed(lessonIdOf(item.id), failure)
+                    // The course map reads the failure from the queue item itself.
+                    DownloadKind.COURSE -> Unit
                 }
             },
             networkAllowed = ::networkAllowed,
@@ -162,7 +167,7 @@ object DownloadManager : Downloader {
         item.files.map { it.expectedBytes }.takeIf { sizes -> sizes.isNotEmpty() && sizes.all { it != null && it > 0 } }
             ?.sumOf { it ?: 0L }
 
-    /** One download event: never the title, URL or error text, only the kind and the lesson id. */
+    /** One download event: never the title, URL or error text, only the kind and the lesson or level id. */
     private fun trackDownload(name: String, item: DownloadItem, extra: Pair<String, Any?>) {
         Analytics.track(name, downloadProps(item.kind, item.id) + extra)
     }
@@ -174,6 +179,7 @@ object DownloadManager : Downloader {
     private fun downloadProps(kind: DownloadKind, id: String): Map<String, Any?> = when (kind) {
         DownloadKind.MODEL -> mapOf("kind" to "model")
         DownloadKind.LESSON -> mapOf("kind" to "lesson", "lesson_id" to lessonIdOf(id))
+        DownloadKind.COURSE -> mapOf("kind" to "course", "lesson_id" to DownloadIds.courseKeyOf(id))
     }
 
     private fun networkAllowed(item: DownloadItem): Boolean {

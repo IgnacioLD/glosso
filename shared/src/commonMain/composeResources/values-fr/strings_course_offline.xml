@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="course_offline_sheet">Niveau hors ligne</string>
+    <string name="course_offline_detail">Télécharge toutes les unités de ce niveau, avec leur audio, sur cet appareil. Il s'ouvre et se joue ensuite sans connexion.</string>
+    <string name="course_offline_note">Toutes les unités de ce niveau s'ouvrent et se jouent sans connexion.</string>
+    <string name="course_offline_stale">Le cours a changé depuis que tu as téléchargé ce niveau. Télécharge-le à nouveau : seul ce qui est nouveau est récupéré.</string>
+    <string name="course_offline_update">Télécharger à nouveau</string>
+</resources>

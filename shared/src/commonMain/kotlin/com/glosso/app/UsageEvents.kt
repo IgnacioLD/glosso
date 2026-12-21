@@ -46,6 +46,20 @@ object UsageEvents {
         )
     }
 
+    /** A course unit opened for the first time, and finished: the lesson events, with the unit as the lesson. */
+    fun unitStarted(unit: String, level: String) {
+        Analytics.track("lesson_started", mapOf("lesson_id" to unit, "cefr" to level))
+    }
+
+    fun unitCompleted(unit: String, level: String) {
+        Analytics.track("lesson_completed", mapOf("lesson_id" to unit, "cefr" to level))
+    }
+
+    /** A course step done, so the path shows where learners stop and whether the extras are used. */
+    fun courseStep(unit: String, step: String) {
+        Analytics.track("lesson_step", mapOf("lesson_id" to unit, "step" to step))
+    }
+
     fun settingChanged(setting: String, value: String) {
         Analytics.track("setting_changed", mapOf("setting" to setting, "value" to value))
     }

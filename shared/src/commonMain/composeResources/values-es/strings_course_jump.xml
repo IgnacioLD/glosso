@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="course_jump_offer">Hacer una prueba corta para saltar hasta aquí</string>
+    <string name="course_jump_locked">Esta unidad se abre al terminar la anterior. Si ya sabes lo de antes, demuéstralo en una prueba corta y salta hasta aquí.</string>
+    <string name="course_jump_eyebrow">Prueba para saltar</string>
+    <string name="course_jump_pass_title">Unidad abierta</string>
+    <string name="course_jump_pass_body">Has acertado el %1$d%. Las unidades anteriores siguen ahí por si quieres repasarlas.</string>
+    <string name="course_jump_fail_title">Todavía no</string>
+    <string name="course_jump_fail_body">Has acertado el %1$d% y hace falta el %2$d%. Sigue con las unidades anteriores o inténtalo otra vez.</string>
+    <string name="course_jump_open">Ir a la unidad</string>
+    <string name="course_jump_retry">Intentarlo otra vez</string>
+    <string name="course_jump_back">Volver a la unidad</string>
+    <string name="course_jump_level">Empezar en %1$s con una prueba corta</string>
+    <string name="course_done_title">Unidad terminada</string>
+    <string name="course_done_can">Ahora sabes</string>
+    <string name="course_done_next">Siguiente: %1$s</string>
+    <string name="course_done_extras">Ver los extras de esta unidad</string>
+    <string name="course_task_say">Di tu parte en voz alta (%1$d de %2$d)</string>
+    <string name="course_jump_part_title">Empiezas en %1$s</string>
+    <string name="course_jump_part_body">Has demostrado que sabes lo anterior a %1$s. En %1$s has acertado el %2$d% y hace falta el %3$d%, así que sigues desde ahí.</string>
+</resources>

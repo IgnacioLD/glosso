@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Russian course ("a year in Saint Petersburg"): the texts that name the language, as the English course has them. -->
+    <string name="onboarding_course_title_ru">Русский с нуля: говорите с первого раздела.</string>
+    <string name="onboarding_course_body_ru">Бесплатный курс с открытым исходным кодом, который начинается с алфавита. В каждом разделе вы слушаете эпизод, разбираетесь в нём и произносите его вслух, а Glosso показывает, над какими звуками поработать.</string>
+    <string name="onboarding_course_how_body_ru">Разделы рассказывают о годе в Санкт-Петербурге и всегда идут по одним и тем же шагам.</string>
+    <string name="onboarding_course_how_listen_detail_ru">Короткая сцена на русском, с переводом, когда он нужен.</string>
+    <string name="course_news_title_ru">Glosso теперь пошаговый курс русского</string>
+    <string name="course_update_new_body_ru">Короткими разделами, начиная с алфавита. Каждый раздел - это эпизод истории в Санкт-Петербурге: вы слушаете его, понимаете и произносите вслух. Glosso по-прежнему бесплатно и с открытым исходным кодом.</string>
+    <string name="learn_lead_ru">Одного Glosso мало, чтобы выучить русский. Как и любого другого приложения.</string>
+    <string name="learn_series_ru">Сериалы и фильмы на русском, с русскими же субтитрами</string>
+    <string name="learn_close_ru">Пятнадцать минут в день дают больше, чем два часа в воскресенье. Glosso даёт структуру, практику и повод говорить вслух, а часы русского добавляете вы.</string>
+    <string name="exam_all_held_ru">Вы усвоили всё, о чём спрашивал экзамен. Целый уровень русского позади.</string>
+    <string name="course_all_done_ru">Вы прошли все разделы. Практика в Библиотеке поможет поддерживать русский в форме.</string>
+    <string name="course_prompt_trap_ru">Как это сказать по-русски?</string>
+    <string name="course_type_ru">Пишите по-русски</string>
+    <string name="course_cyrillic_hint">По-русски пишут кириллицей. Если на клавиатуре нет русского, добавьте его в настройках клавиатуры телефона.</string>
+</resources>

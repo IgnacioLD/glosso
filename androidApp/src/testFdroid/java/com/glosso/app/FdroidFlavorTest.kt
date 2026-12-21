@@ -17,6 +17,7 @@ class FdroidFlavorTest {
         assertSame(UnavailableSignIn, accountSignIn)
         assertFalse(accountSignIn.isConfigured)
         assertNull("no in-app tips: support links to Ko-fi", tipJar)
+        assertNull("no store to sell a patron pass: a patron types a code", patronPass)
     }
 
     @Test

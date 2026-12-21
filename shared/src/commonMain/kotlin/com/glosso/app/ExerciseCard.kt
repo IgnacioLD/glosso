@@ -493,7 +493,7 @@ private fun instruction(type: String): Pair<ImageVector, String> = when (type) {
  * played no part step back. The card around them carries the motion.
  */
 @Composable
-private fun ChoiceOption(
+internal fun ChoiceOption(
     index: Int,
     label: String,
     chosen: Boolean,
@@ -585,7 +585,7 @@ private fun ChoiceOption(
 }
 
 @Composable
-private fun WordChip(
+internal fun WordChip(
     text: String,
     enabled: Boolean,
     onClick: () -> Unit,

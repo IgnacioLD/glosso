@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="course_step_episode">Épisode</string>
+    <string name="course_step_discover">Découvre</string>
+    <string name="course_step_explanation">La règle</string>
+    <string name="course_step_practice">Entraînement</string>
+    <string name="course_step_sound">Son</string>
+    <string name="course_step_rehearsal">Répétition</string>
+    <string name="course_step_task">Conversation</string>
+    <string name="course_step_fluency">Aisance</string>
+    <string name="course_help_episode">Écoute une scène de l’histoire et suis-la</string>
+    <string name="course_help_discover">Regarde quelques exemples et devine la règle</string>
+    <string name="course_help_explanation">Pourquoi ça marche ainsi, avec des schémas</string>
+    <string name="course_help_practice">Des exercices courts, de la compréhension à l’oral</string>
+    <string name="course_help_sound">Un son à entendre et à bien prononcer</string>
+    <string name="course_help_rehearsal">Dis à voix haute ton rôle dans une conversation</string>
+    <string name="course_help_task">Dis tes répliques à voix haute. Tuteur bientôt disponible</string>
+    <string name="course_help_fluency">Réponds vite, sans réfléchir</string>
+
+    <string name="course_level_a1">Les bases : se présenter, faire des achats et se déplacer</string>
+    <string name="course_level_a2">Ton quotidien : projets, souvenirs et démarches</string>
+    <string name="course_level_b1">Tu te débrouilles : donner ton avis, raconter, résoudre</string>
+    <string name="course_level_b2">Avec aisance : débattre, nuancer et convaincre</string>
+    <string name="course_level_c1">Avec finesse : registre, ironie et prise de parole en public</string>
+    <string name="course_count">%1$d sur %2$d</string>
+    <string name="course_level_unit">Niveau %1$s · Unité %2$d</string>
+    <string name="course_unit_number">Unité %1$d</string>
+    <string name="course_unit_step">Unité %1$d · %2$s</string>
+    <string name="course_unit_locked">Termine la précédente, ou touche pour passer directement ici avec un court test</string>
+    <string name="course_unit_finished">Terminée</string>
+    <string name="course_step_of">Étape %1$d sur %2$d</string>
+    <string name="course_show_units">Afficher les unités</string>
+    <string name="course_hide_units">Masquer les unités</string>
+    <string name="course_earlier_show">Niveaux précédents : %1$s</string>
+    <string name="course_earlier_hide">Masquer les niveaux précédents</string>
+    <string name="course_all_done">Tu as terminé toutes les unités. L’entraînement de la Bibliothèque garde ton anglais en forme.</string>
+    <string name="course_loading">Chargement du cours</string>
+
+    <string name="course_today_kicker">Ton cours</string>
+    <string name="course_today_unit">Voir l’unité</string>
+
+    <string name="course_goals">À la fin, tu sauras</string>
+    <string name="course_steps">Étapes</string>
+    <string name="course_extras">Extras facultatifs</string>
+    <string name="course_next_step">Suite : %1$s</string>
+    <string name="course_replay">Réécouter l’épisode</string>
+    <string name="course_readings">Lectures</string>
+    <string name="course_readings_hint">De courtes lectures avec ce que tu sais déjà. Choisis celles qui te plaisent.</string>
+    <string name="course_step_done">Fait</string>
+
+    <string name="course_listen">Écouter</string>
+    <string name="course_next">Suivant</string>
+    <string name="course_finish">Terminer</string>
+    <string name="course_check">Vérifier</string>
+    <string name="course_got_it">Compris</string>
+    <string name="course_continue">Continuer</string>
+    <string name="course_start">Commencer</string>
+    <string name="course_right">Bravo !</string>
+    <string name="course_wrong">Presque</string>
+    <string name="course_for_example">Par exemple : %1$s</string>
+
+    <string name="course_episode_kicker">Écoute</string>
+    <string name="course_episode_lines">%1$d répliques</string>
+    <string name="course_play_episode">Écouter l’épisode</string>
+    <string name="course_play_all">Tout écouter</string>
+    <string name="course_pause">Pause</string>
+    <string name="course_resume">Reprendre</string>
+    <string name="course_episode_first">Écoute d’abord sans lire. C’est normal de ne pas tout comprendre : retiens ce qui se passe.</string>
+    <string name="course_toggle_text">Texte</string>
+    <string name="course_toggle_translation">Traduction</string>
+    <string name="course_toggle_slow">Lentement</string>
+    <string name="course_episode_focus">Surlignée : la nouvelle structure de l’unité, %1$s.</string>
+    <string name="course_questions">Questions</string>
+
+    <string name="course_contrast_title">Attention au mot à mot</string>
+    <string name="course_role_subject">sujet</string>
+    <string name="course_role_verb">verbe</string>
+    <string name="course_role_question">mot interrogatif</string>
+    <string name="course_role_auxiliary">auxiliaire</string>
+    <string name="course_role_negation">négation</string>
+    <string name="course_role_rest">reste</string>
+
+    <string name="course_kind_interpret">Comprends</string>
+    <string name="course_kind_discriminate">Écoute bien</string>
+    <string name="course_kind_dictation">Dictée</string>
+    <string name="course_kind_order">Remets dans l’ordre</string>
+    <string name="course_kind_gap">Complète</string>
+    <string name="course_kind_transform">Transforme</string>
+    <string name="course_kind_find_error">Corrige la phrase</string>
+    <string name="course_kind_trap">Traduis</string>
+    <string name="course_kind_shadow">Répète avec l’audio</string>
+    <string name="course_kind_speak">Réponds</string>
+    <string name="course_prompt_dictation">Écris ce que tu entends</string>
+    <string name="course_prompt_order">Forme la phrase</string>
+    <string name="course_prompt_gap">Écris le mot qui manque</string>
+    <string name="course_prompt_find_error">Il y a une erreur : écris la phrase correctement</string>
+    <string name="course_prompt_trap">Comment le dit-on en anglais ?</string>
+    <string name="course_prompt_shadow">Écoute et dis-le en même temps</string>
+    <string name="course_prompt_transform">Modifie-la comme demandé</string>
+    <string name="course_one_more">Encore une du même genre</string>
+    <string name="course_voices_hint">Une voix différente à chaque fois</string>
+    <string name="course_listen_again">Réécouter</string>
+    <string name="course_type_english">Écris en anglais</string>
+    <string name="course_order_hint">Touche les mots dans l’ordre</string>
+    <string name="course_shadow_note">Dis-le à voix haute en même temps que l’audio. Répète jusqu’à ce que ça vienne sans réfléchir.</string>
+    <string name="course_speak_note">Réponds à voix haute, avec une phrase complète.</string>
+    <string name="course_compare_note">Glosso ne corrige pas encore les réponses libres : dis la tienne, puis compare-la avec l’exemple.</string>
+    <string name="course_said_it">Je l’ai dit</string>
+
+    <string name="course_syllables_prompt">Combien de syllabes entends-tu ?</string>
+    <string name="course_syllables_answer">Syllabes dans « %1$s » : %2$d.</string>
+    <string name="course_heard">Tu as entendu « %1$s ».</string>
+    <string name="course_say_now">À toi : écoute chaque phrase, dis-la et enregistre-toi pour voir ta note.</string>
+
+    <string name="course_you">Toi</string>
+    <string name="course_show_example">Voir un exemple</string>
+
+    <string name="course_task_kicker">Ta mission</string>
+    <string name="course_task_soon">Les conversations avec un tuteur arrivent bientôt. En attendant, dis tes répliques à voix haute et Glosso note ta prononciation.</string>
+    <string name="course_task_goals">Ce que le tuteur vérifiera</string>
+
+    <string name="course_repeat">Répéter</string>
+    <string name="course_fluency_heard">%1$d sur %2$d · Tu as entendu</string>
+    <string name="course_fluency_check">As-tu répondu à temps ? Sinon, recommence.</string>
+
+    <string name="course_new_words">Nouveaux mots</string>
+    <string name="course_back_to_unit">Retour à l’unité</string>
+
+    <string name="library_lessons_title">Leçons par thème</string>
+    <string name="library_lessons_subtitle">Les leçons de Glosso par thème, avec des exercices de prononciation</string>
+
+    <!-- Level test and the news card for learners from before the course -->
+    <string name="course_test_eyebrow">Test de niveau</string>
+    <string name="course_test_progress">Question %1$d sur %2$d</string>
+    <string name="course_test_dont_know">Je ne sais pas</string>
+    <string name="course_test_result_title">Tu commences au niveau %1$s</string>
+    <string name="course_test_result_body">Le cours s’ouvre au niveau %1$s, unité 1. Tu peux refaire le test depuis Leçons.</string>
+    <string name="course_test_result_below">Les unités des niveaux précédents restent ouvertes, elles aussi.</string>
+    <string name="course_test_start">Commencer au niveau %1$s</string>
+    <string name="course_test_take">Passer le test de niveau</string>
+    <string name="course_news_title">Glosso est maintenant un cours d’anglais guidé</string>
+</resources>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="exam_title">امتحان المستوى %1$s</string>
+    <string name="exam_intro_body">اختبار على المستوى كله: عدد الأسئلة %1$d من جميع الوحدات، والمدة نحو %2$d دقيقة. لا تصحيح قبل النهاية. بعدها ترى ما أتقنته وما يحسن أن تراجعه. المستوى التالي يبقى مفتوحًا مهما كانت النتيجة.</string>
+    <string name="exam_start">ابدأ الامتحان</string>
+    <string name="exam_again">أعد الامتحان</string>
+    <string name="exam_see_latest">اعرض آخر نتيجة</string>
+    <string name="exam_results">نتائجك</string>
+    <string name="exam_latest_best">الأخيرة: %1$d من %2$d · الأفضل: %3$d من %4$d</string>
+    <string name="exam_map_hint">المستوى كله في عشر إلى خمس عشرة دقيقة</string>
+    <string name="exam_done_title">اكتمل المستوى %1$s</string>
+    <string name="exam_score">إجاباتك الصحيحة: %1$d من %2$d</string>
+    <string name="exam_best">أفضل نتيجة لك: %1$d من %2$d</string>
+    <string name="exam_all_held">أتقنت كل ما سأل عنه الامتحان. مستوى كامل من الإنجليزية صار خلفك.</string>
+    <string name="exam_some_missed">أنهيت المستوى كله. في الأسفل ما يحسن أن تراجعه وما أتقنته، وحدةً وحدة. ما أخطأت فيه يعود في مراجعتك ابتداءً من الغد.</string>
+    <string name="exam_go_over">للمراجعة</string>
+    <string name="exam_held">ما أتقنته</string>
+    <string name="exam_unit_score">الوحدة %1$d · الصحيح %2$d من %3$d</string>
+    <string name="exam_open_unit">راجع هذه الوحدة</string>
+    <string name="exam_continue">انتقل إلى المستوى %1$s</string>
+    <string name="exam_back_course">العودة إلى الدورة</string>
+    <string name="exam_take">أجرِ امتحان المستوى %1$s</string>
+    <string name="exam_offer">كانت هذه آخر وحدة في المستوى %1$s. الامتحان يمرّ على المستوى كله ويبيّن لك ما يحسن أن تراجعه. يستغرق من عشر إلى خمس عشرة دقيقة، والمستوى التالي مفتوح في كل الأحوال.</string>
+    <string name="grammar_title">القواعد</string>
+    <string name="grammar_subtitle">كل قواعد الدورة للرجوع إليها</string>
+    <string name="grammar_search">ابحث في القواعد</string>
+    <string name="grammar_no_match">لا توجد قاعدة مطابقة.</string>
+    <string name="grammar_partial">يقرأ البحث الشرح كاملًا في الوحدات المحفوظة على هذا الجهاز (%1$d)، وفي البقية (%2$d) العنوان ونقاط القواعد فقط. نزّل مستوى للبحث في كل شيء.</string>
+    <string name="grammar_practice">تمرّن على هذه القاعدة</string>
+    <string name="grammar_all">كل القواعد</string>
+    <string name="report_action">أبلغ عن خطأ</string>
+    <string name="report_privacy">هذه الرسالة هي كل ما يُرسَل، من حساب بريدك أنت. احذف ما لا تريد مشاركته.</string>
+    <string name="report_prompt">ما الخطأ؟ اكتبه في الأسفل بلغتك:</string>
+    <string name="report_no_mail_title">لم يُعثر على تطبيق بريد</string>
+    <string name="report_no_mail_body">انسخ البلاغ وأرسله إلى %1$s من حيث تكتب بريدك.</string>
+    <string name="report_copy">انسخ النص</string>
+    <string name="fluency_flowing">الطلاقة: خرجت الجملة دفعة واحدة.</string>
+    <string name="fluency_steady">الطلاقة: الجملة متماسكة.</string>
+    <string name="fluency_halting">الطلاقة: ما زالت الجملة تخرج متقطّعة.</string>
+    <string name="fluency_pause_word">توقّفت داخل «%1$s»: حاول أن تنطق هذه الكلمة دفعة واحدة.</string>
+    <string name="fluency_pause_after">توقّفت بعد «%1$s»: حاول أن تواصل إلى الكلمة التالية دون توقّف.</string>
+    <string name="fluency_pause_group">توقّفت في وسط مجموعة كلمات: حاول أن تصلها ببعضها.</string>
+    <string name="fluency_slower_than_model">إيقاعك أبطأ من التسجيل: استمع إليه مرة أخرى وحاول أن تجاريه.</string>
+    <string name="fluency_slow">إيقاعك بطيء: حين تطمئنّ إلى الكلمات، قل الجملة أسرع قليلًا.</string>
+    <string name="fluency_pitch_rise">في التسجيل يرتفع الصوت في النهاية، أما صوتك فانخفض.</string>
+    <string name="fluency_pitch_fall">في التسجيل ينخفض الصوت في النهاية، أما صوتك فارتفع.</string>
+</resources>

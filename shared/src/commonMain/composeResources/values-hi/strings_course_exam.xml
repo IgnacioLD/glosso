@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="exam_title">लेवल %1$s की परीक्षा</string>
+    <string name="exam_intro_body">पूरे लेवल का टेस्ट: सभी यूनिटों से %1$d सवाल, लगभग %2$d मिनट। आख़िर तक कोई जवाब जाँचा नहीं जाता। फिर आप देखते हैं कि क्या पक्का है और क्या दोहराना चाहिए। नतीजा जो भी हो, अगला लेवल खुला रहता है।</string>
+    <string name="exam_start">परीक्षा शुरू करें</string>
+    <string name="exam_again">परीक्षा फिर से दें</string>
+    <string name="exam_see_latest">पिछला नतीजा देखें</string>
+    <string name="exam_results">आपके नतीजे</string>
+    <string name="exam_latest_best">पिछला: %2$d में से %1$d · सबसे अच्छा: %4$d में से %3$d</string>
+    <string name="exam_map_hint">पूरा लेवल, दस से पंद्रह मिनट में</string>
+    <string name="exam_done_title">लेवल %1$s पूरा हुआ</string>
+    <string name="exam_score">%2$d में से %1$d सही</string>
+    <string name="exam_best">आपका सबसे अच्छा नतीजा: %2$d में से %1$d</string>
+    <string name="exam_all_held">परीक्षा में जो भी पूछा गया, वह आपको आता है। अंग्रेज़ी का एक पूरा लेवल आपने पार कर लिया।</string>
+    <string name="exam_some_missed">आपने पूरा लेवल तय कर लिया। नीचे यूनिट-दर-यूनिट देखिए कि क्या दोहराना चाहिए और क्या पक्का है। जो गलत हुए, वे कल से आपके दोहराव में फिर आएँगे।</string>
+    <string name="exam_go_over">दोहराने के लिए</string>
+    <string name="exam_held">जो पक्का है</string>
+    <string name="exam_unit_score">यूनिट %1$d · %3$d में से %2$d सही</string>
+    <string name="exam_open_unit">यह यूनिट दोहराएँ</string>
+    <string name="exam_continue">लेवल %1$s पर आगे बढ़ें</string>
+    <string name="exam_back_course">कोर्स पर वापस</string>
+    <string name="exam_take">लेवल %1$s की परीक्षा दें</string>
+    <string name="exam_offer">यह लेवल %1$s की आख़िरी यूनिट थी। परीक्षा पूरे लेवल को दोहराती है और बताती है कि क्या फिर से देखना चाहिए। इसमें दस से पंद्रह मिनट लगते हैं, और अगला लेवल हर हाल में खुला है।</string>
+    <string name="grammar_title">व्याकरण</string>
+    <string name="grammar_subtitle">कोर्स के सारे नियम, जब चाहें देखने के लिए</string>
+    <string name="grammar_search">नियमों में खोजें</string>
+    <string name="grammar_no_match">कोई नियम नहीं मिला।</string>
+    <string name="grammar_partial">खोज इस डिवाइस पर सेव यूनिटों (%1$d) की पूरी व्याख्या पढ़ती है, और बाकी (%2$d) का सिर्फ़ शीर्षक और व्याकरण के बिंदु। हर जगह खोजने के लिए कोई लेवल डाउनलोड करें।</string>
+    <string name="grammar_practice">इस नियम का अभ्यास करें</string>
+    <string name="grammar_all">सारे नियम</string>
+    <string name="report_action">गलती बताएँ</string>
+    <string name="report_privacy">सिर्फ़ यही संदेश भेजा जाता है, आपके अपने ईमेल खाते से। जो आप साझा नहीं करना चाहते, उसे हटा दें।</string>
+    <string name="report_prompt">क्या गलत है? नीचे अपनी भाषा में लिखें:</string>
+    <string name="report_no_mail_title">कोई ईमेल ऐप नहीं मिला</string>
+    <string name="report_no_mail_body">रिपोर्ट कॉपी करें और जहाँ से आप ईमेल लिखते हैं, वहाँ से %1$s पर भेज दें।</string>
+    <string name="report_copy">टेक्स्ट कॉपी करें</string>
+    <string name="fluency_flowing">रवानी: पूरा वाक्य एक ही बार में निकला।</string>
+    <string name="fluency_steady">रवानी: वाक्य ठीक-ठाक जुड़ा रहा।</string>
+    <string name="fluency_halting">रवानी: वाक्य अभी टुकड़ों में निकल रहा है।</string>
+    <string name="fluency_pause_word">“%1$s” के बीच में आप रुके: इस शब्द को एक ही बार में बोलकर देखें।</string>
+    <string name="fluency_pause_after">“%1$s” के बाद आप रुके: बिना रुके अगले शब्द तक जाकर देखें।</string>
+    <string name="fluency_pause_group">शब्दों के एक समूह के बीच में आप रुके: उन्हें जोड़कर बोलकर देखें।</string>
+    <string name="fluency_slower_than_model">आपकी रफ़्तार रिकॉर्डिंग से धीमी थी: उसे एक बार और सुनें और उसके साथ चलने की कोशिश करें।</string>
+    <string name="fluency_slow">आपकी रफ़्तार धीमी थी: जब शब्द पक्के लगें, तो वाक्य थोड़ा तेज़ बोलें।</string>
+    <string name="fluency_pitch_rise">रिकॉर्डिंग में आख़िर में आवाज़ ऊपर जाती है; आपकी नीचे गई।</string>
+    <string name="fluency_pitch_fall">रिकॉर्डिंग में आख़िर में आवाज़ नीचे जाती है; आपकी ऊपर गई।</string>
+</resources>

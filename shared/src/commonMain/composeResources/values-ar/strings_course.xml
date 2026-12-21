@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="course_step_episode">الحلقة</string>
+    <string name="course_step_discover">اكتشف</string>
+    <string name="course_step_explanation">القاعدة</string>
+    <string name="course_step_practice">التمارين</string>
+    <string name="course_step_sound">الصوت</string>
+    <string name="course_step_rehearsal">تدريب على الحوار</string>
+    <string name="course_step_task">المحادثة</string>
+    <string name="course_step_fluency">الطلاقة</string>
+    <string name="course_help_episode">استمع إلى مشهد من القصة وتابعه</string>
+    <string name="course_help_discover">انظر إلى بعض الأمثلة واستنتج القاعدة</string>
+    <string name="course_help_explanation">لماذا تعمل هكذا، مع رسوم توضيحية</string>
+    <string name="course_help_practice">تمارين قصيرة، من الفهم إلى الكلام</string>
+    <string name="course_help_sound">صوت واحد تسمعه وتنطقه جيدًا</string>
+    <string name="course_help_rehearsal">قل دورك في حوار بصوت عالٍ</string>
+    <string name="course_help_task">قل دورك بصوت عالٍ. المدرّس قريبًا</string>
+    <string name="course_help_fluency">أجب بسرعة، دون تفكير</string>
+
+    <string name="course_level_a1">الأساسيات: التعريف بنفسك والتسوّق والتنقّل</string>
+    <string name="course_level_a2">حياتك اليومية: الخطط والذكريات والمعاملات</string>
+    <string name="course_level_b1">تتدبّر أمرك: إبداء الرأي والسرد وحلّ المشكلات</string>
+    <string name="course_level_b2">بسلاسة: النقاش وتدقيق المعنى والإقناع</string>
+    <string name="course_level_c1">بدقّة: مستوى اللغة والسخرية والتحدّث أمام الجمهور</string>
+    <string name="course_count">%1$d من %2$d</string>
+    <string name="course_level_unit">المستوى %1$s · الوحدة %2$d</string>
+    <string name="course_unit_number">الوحدة %1$d</string>
+    <string name="course_unit_step">الوحدة %1$d · %2$s</string>
+    <string name="course_unit_locked">أنهِ الوحدة السابقة، أو اضغط للانتقال إلى هنا باختبار قصير</string>
+    <string name="course_unit_finished">مكتملة</string>
+    <string name="course_step_of">الخطوة %1$d من %2$d</string>
+    <string name="course_show_units">إظهار الوحدات</string>
+    <string name="course_hide_units">إخفاء الوحدات</string>
+    <string name="course_earlier_show">المستويات السابقة: %1$s</string>
+    <string name="course_earlier_hide">إخفاء المستويات السابقة</string>
+    <string name="course_all_done">أنهيت كل الوحدات. التمرين في المكتبة يحافظ على مستوى إنجليزيتك.</string>
+    <string name="course_loading">جارٍ تحميل الدورة</string>
+
+    <string name="course_today_kicker">دورتك</string>
+    <string name="course_today_unit">عرض الوحدة</string>
+
+    <string name="course_goals">في النهاية ستتمكّن من</string>
+    <string name="course_steps">الخطوات</string>
+    <string name="course_extras">إضافات اختيارية</string>
+    <string name="course_next_step">التالي: %1$s</string>
+    <string name="course_replay">استمع إلى الحلقة مجددًا</string>
+    <string name="course_readings">قراءات</string>
+    <string name="course_readings_hint">نصوص قصيرة بما تعرفه من قبل. اختر ما يعجبك منها.</string>
+    <string name="course_step_done">تمّ</string>
+
+    <string name="course_listen">استمع</string>
+    <string name="course_next">التالي</string>
+    <string name="course_finish">إنهاء</string>
+    <string name="course_check">تحقّق</string>
+    <string name="course_got_it">فهمت</string>
+    <string name="course_continue">متابعة</string>
+    <string name="course_start">ابدأ</string>
+    <string name="course_right">أحسنت!</string>
+    <string name="course_wrong">اقتربت</string>
+    <string name="course_for_example">مثلًا: %1$s</string>
+
+    <string name="course_episode_kicker">استمع</string>
+    <string name="course_episode_lines">عدد الجمل: %1$d</string>
+    <string name="course_play_episode">تشغيل الحلقة</string>
+    <string name="course_play_all">تشغيل الكل</string>
+    <string name="course_pause">إيقاف مؤقت</string>
+    <string name="course_resume">استئناف</string>
+    <string name="course_episode_first">استمع أولًا دون أن تقرأ. من الطبيعي ألّا تفهم كل شيء: تابع ما يحدث.</string>
+    <string name="course_toggle_text">النص</string>
+    <string name="course_toggle_translation">الترجمة</string>
+    <string name="course_toggle_slow">ببطء</string>
+    <string name="course_episode_focus">مميَّز: البنية الجديدة في الوحدة، %1$s.</string>
+    <string name="course_questions">أسئلة</string>
+
+    <string name="course_contrast_title">احذر الترجمة الحرفية</string>
+    <string name="course_role_subject">الفاعل</string>
+    <string name="course_role_verb">الفعل</string>
+    <string name="course_role_question">أداة الاستفهام</string>
+    <string name="course_role_auxiliary">الفعل المساعد</string>
+    <string name="course_role_negation">النفي</string>
+    <string name="course_role_rest">الباقي</string>
+
+    <string name="course_kind_interpret">افهم</string>
+    <string name="course_kind_discriminate">استمع جيدًا</string>
+    <string name="course_kind_dictation">إملاء</string>
+    <string name="course_kind_order">رتّب</string>
+    <string name="course_kind_gap">أكمل</string>
+    <string name="course_kind_transform">حوّل</string>
+    <string name="course_kind_find_error">صحّح الجملة</string>
+    <string name="course_kind_trap">ترجم</string>
+    <string name="course_kind_shadow">ردّد مع التسجيل</string>
+    <string name="course_kind_speak">أجب</string>
+    <string name="course_prompt_dictation">اكتب ما تسمعه</string>
+    <string name="course_prompt_order">كوّن الجملة</string>
+    <string name="course_prompt_gap">اكتب الكلمة الناقصة</string>
+    <string name="course_prompt_find_error">فيها خطأ: اكتب الجملة صحيحة</string>
+    <string name="course_prompt_trap">كيف تقولها بالإنجليزية؟</string>
+    <string name="course_prompt_shadow">استمع وقلها في الوقت نفسه</string>
+    <string name="course_prompt_transform">غيّرها كما هو مطلوب</string>
+    <string name="course_one_more">واحد آخر مثله</string>
+    <string name="course_voices_hint">صوت مختلف في كل مرة</string>
+    <string name="course_listen_again">استمع مجددًا</string>
+    <string name="course_type_english">اكتب بالإنجليزية</string>
+    <string name="course_order_hint">اضغط على الكلمات بالترتيب</string>
+    <string name="course_shadow_note">قلها بصوت عالٍ مع التسجيل. كرّر حتى تخرج دون تفكير.</string>
+    <string name="course_speak_note">أجب بصوت عالٍ، بجملة كاملة.</string>
+    <string name="course_compare_note">لا يصحّح Glosso الإجابات الحرّة بعد: قل إجابتك ثم قارنها بالمثال.</string>
+    <string name="course_said_it">قلتها</string>
+
+    <string name="course_syllables_prompt">كم مقطعًا تسمع؟</string>
+    <string name="course_syllables_answer">عدد المقاطع في «%1$s»: %2$d.</string>
+    <string name="course_heard">سمعت «%1$s».</string>
+    <string name="course_say_now">الآن دورك: استمع إلى كل جملة وقلها وسجّل صوتك لترى درجتك.</string>
+
+    <string name="course_you">أنت</string>
+    <string name="course_show_example">عرض مثال</string>
+
+    <string name="course_task_kicker">مهمّتك</string>
+    <string name="course_task_soon">المحادثات مع مدرّس قادمة قريبًا. إلى ذلك الحين، قل دورك بصوت عالٍ وسيقيّم Glosso نطقك.</string>
+    <string name="course_task_goals">ما سيتحقّق منه المدرّس</string>
+
+    <string name="course_repeat">كرّر</string>
+    <string name="course_fluency_heard">%1$d من %2$d · سمعت</string>
+    <string name="course_fluency_check">هل أجبت في الوقت المناسب؟ إن لم تفعل، فكرّرها.</string>
+
+    <string name="course_new_words">كلمات جديدة</string>
+    <string name="course_back_to_unit">العودة إلى الوحدة</string>
+
+    <string name="library_lessons_title">دروس حسب الموضوع</string>
+    <string name="library_lessons_subtitle">دروس Glosso حسب الموضوع، مع تمارين نطق</string>
+
+    <!-- Level test and the news card for learners from before the course -->
+    <string name="course_test_eyebrow">اختبار تحديد المستوى</string>
+    <string name="course_test_progress">السؤال %1$d من %2$d</string>
+    <string name="course_test_dont_know">لا أعرف</string>
+    <string name="course_test_result_title">تبدأ من المستوى %1$s</string>
+    <string name="course_test_result_body">تبدأ الدورة من المستوى %1$s، الوحدة 1. ويمكنك إعادة الاختبار من تبويب الدروس.</string>
+    <string name="course_test_result_below">وتبقى وحدات المستويات السابقة مفتوحة أيضًا.</string>
+    <string name="course_test_start">ابدأ من المستوى %1$s</string>
+    <string name="course_test_take">أجرِ اختبار تحديد المستوى</string>
+    <string name="course_news_title">أصبح Glosso دورة منظّمة لتعلّم الإنجليزية</string>
+</resources>

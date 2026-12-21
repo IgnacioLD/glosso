@@ -333,7 +333,7 @@ class AnalyticsV2Test {
         val routes = LibraryRoute.entries.map {
             ShellState(GlossoDestination.LIBRARY, it).screenName(lessonActive = false, storyReading = false)
         }
-        assertEquals(listOf("stories", "exercises", "practice", "offline", "settings"), routes)
+        assertEquals(listOf("stories", "exercises", "practice", "offline", "settings", "lessons"), routes)
     }
 
     @Test

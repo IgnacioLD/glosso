@@ -97,6 +97,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -121,6 +122,8 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun LessonsScreen(
     vm: LessonViewModel = lessonViewModel(),
+    /** Set when the lessons open from Library (the Lessons tab holds the course): a back arrow replaces the tab header. */
+    onBack: (() -> Unit)? = null,
 ) {
     val state by vm.state.collectAsState()
     val progress by ProgressStore.state.collectAsState()
@@ -169,23 +172,34 @@ fun LessonsScreen(
     val collapse = rememberCollapse(listState)
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
-            TopHeader(
-                title = stringResource(Res.string.lessons_title),
-                collapse = { collapse.value },
-                trailing = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        StreakChip(days = progress.shownDailyStreak())
-                        Spacer(Modifier.width(Space.x12))
-                        CourseSwitcher()
-                        Spacer(Modifier.width(Space.x12))
-                        LevelButton(
-                            level = state.level,
-                            pickable = state.levels.size > 1,
-                            onClick = { showLevelPicker = true },
-                        )
-                    }
-                },
-            )
+            val levelButton = @Composable {
+                LevelButton(
+                    level = state.level,
+                    pickable = state.levels.size > 1,
+                    onClick = { showLevelPicker = true },
+                )
+            }
+            if (onBack != null) {
+                SubHeader(
+                    title = stringResource(Res.string.library_lessons_title),
+                    onBack = onBack,
+                    trailing = { Row(Modifier.padding(end = Space.x12)) { levelButton() } },
+                )
+            } else {
+                TopHeader(
+                    title = stringResource(Res.string.lessons_title),
+                    collapse = { collapse.value },
+                    trailing = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            StreakChip(days = progress.shownDailyStreak())
+                            Spacer(Modifier.width(Space.x12))
+                            CourseSwitcher()
+                            Spacer(Modifier.width(Space.x12))
+                            levelButton()
+                        }
+                    },
+                )
+            }
             when {
                 state.loading && state.lessons.isEmpty() ->
                     LoadingState(Modifier.weight(1f))
@@ -452,13 +466,13 @@ private fun UnitHeader(title: String, done: Int, total: Int) {
 }
 
 /**
- * One stop on the course path: a rail runs down the left edge through every
+ * One stop on the course path: a rail runs down the start edge through every
  * lesson of a unit, and each lesson sits on a node that says its state - a
  * filled brass seal when done, a ring filling up while in progress, an open
  * circle still to do.
  */
 @Composable
-private fun PathRow(
+internal fun PathRow(
     first: Boolean,
     last: Boolean,
     finished: Boolean,
@@ -473,7 +487,8 @@ private fun PathRow(
                 .width(36.dp)
                 .fillMaxHeight()
                 .drawBehind {
-                    val x = 14.dp.toPx()
+                    // Drawing is not mirrored: in right to left the node sits at the box's other edge.
+                    val x = if (layoutDirection == LayoutDirection.Rtl) size.width - 14.dp.toPx() else 14.dp.toPx()
                     val y = nodeTop.toPx()
                     val top = if (first) y else 0f
                     val bottom = if (last) y else size.height
@@ -496,7 +511,7 @@ private fun PathRow(
 }
 
 @Composable
-private fun PathNode(finished: Boolean, stepFraction: Float?) {
+internal fun PathNode(finished: Boolean, stepFraction: Float?) {
     val bg = MaterialTheme.colorScheme.background
     val outline = MaterialTheme.colorScheme.outline
     val primary = MaterialTheme.colorScheme.primary
@@ -648,15 +663,17 @@ private fun LessonRow(
     }
 }
 
+@Composable
+private fun DownloadButton(lessonId: String, offline: OfflineState, onClick: () -> Unit) =
+    DownloadStateButton(offline.downloadingId == lessonId, lessonId in offline.downloadedIds, offline.progress, onClick)
+
 /** The download state at a glance: empty, in progress, or held on device. */
 @Composable
-private fun DownloadButton(lessonId: String, offline: OfflineState, onClick: () -> Unit) {
-    val downloading = offline.downloadingId == lessonId
-    val downloaded = lessonId in offline.downloadedIds
+internal fun DownloadStateButton(downloading: Boolean, downloaded: Boolean, progress: Float, onClick: () -> Unit) {
     IconButton(onClick = onClick) {
         when {
             downloading -> CircularProgressIndicator(
-                progress = { offline.progress },
+                progress = { progress },
                 strokeWidth = 2.dp,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(22.dp),

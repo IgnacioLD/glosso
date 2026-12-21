@@ -3008,6 +3008,19 @@
       "notice": null
     },
     {
+      "id": "io.zonky.test.postgres:embedded-postgres-binaries-linux-arm64v8",
+      "name": "embedded-postgres-binaries-linux-arm64v8",
+      "author": "io.zonky.test.postgres",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+      "usage": "Build-time or catalog-only dependency; not shipped in the app.",
+      "distribution": "build",
+      "license": "Apache-2.0",
+      "licenseName": "Apache License 2.0",
+      "licenseText": "Apache-2.0",
+      "licenseTextUrl": null,
+      "notice": null
+    },
+    {
       "id": "io.zonky.test:embedded-postgres",
       "name": "Embedded PostgreSQL",
       "author": "Tomas Vanek",

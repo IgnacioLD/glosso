@@ -84,6 +84,11 @@ data class PronunciationFeedback(
      * (`GLOSSO_MULTI_ACCENT`). Null in the default single-reference scoring.
      */
     val accentMatch: AccentMatchModel? = null,
+    /**
+     * Whether the sentence flowed, judged for the unit's level (`SentenceFluency`). Null unless
+     * the request named a level and audio was scored; a server from before the field never sends it.
+     */
+    val sentenceFluency: SentenceFluencyModel? = null,
 )
 
 /**

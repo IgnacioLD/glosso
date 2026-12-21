@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_title">Révision</string>
+    <string name="review_due">%1$d pour aujourd’hui</string>
+    <string name="review_none">Rien à réviser aujourd’hui.</string>
+    <string name="review_next">La suite arrive %1$s.</string>
+    <string name="review_when_tomorrow">demain</string>
+    <string name="review_when_today">aujourd’hui</string>
+    <plurals name="review_when_days">
+        <item quantity="one">dans %1$d jour</item>
+        <item quantity="many">dans %1$d jours</item>
+        <item quantity="other">dans %1$d jours</item>
+    </plurals>
+    <string name="review_kind_word">Mot</string>
+    <string name="review_meaning_prompt">Qu’est-ce que ça veut dire ?</string>
+    <string name="review_done_title">Révision terminée</string>
+    <string name="review_done_score">Bonnes réponses : %1$d sur %2$d.</string>
+    <string name="review_done_missed">Ce que tu as raté revient demain.</string>
+    <string name="review_more">Encore à réviser aujourd’hui : %1$d</string>
+    <string name="review_another">Encore une série</string>
+    <string name="review_caught_up">C’est tout pour aujourd’hui.</string>
+    <string name="review_unit_words">Les mots de cette unité reviendront dans tes révisions, quelques-uns chaque jour.</string>
+
+    <string name="vocab_title">Vocabulaire</string>
+    <string name="vocab_met">Mots vus : %1$d</string>
+    <string name="vocab_known">Acquis : %1$d</string>
+    <string name="vocab_states_help">Nouveaux : pas encore révisés. En révision : ils reviennent dans tes révisions. Acquis : tu t’en es souvenu après une semaine ou plus.</string>
+    <string name="vocab_search">Chercher un mot</string>
+    <string name="vocab_no_match">Aucun mot ne correspond.</string>
+    <string name="vocab_empty">Les mots de chaque unité que tu termines se rassemblent ici et reviennent dans tes révisions.</string>
+    <string name="vocab_no_meanings">Les mots de ce cours n’ont pas encore de traduction dans ta langue, ils ne sont donc pas révisés.</string>
+    <string name="vocab_state_new">Nouveaux</string>
+    <string name="vocab_state_learning">En révision</string>
+    <string name="vocab_state_known">Acquis</string>
+    <string name="vocab_next_review">Prochaine révision : %1$s</string>
+    <string name="vocab_retired">Il ne revient plus dans tes révisions.</string>
+    <string name="vocab_mark_known">Je le connais déjà</string>
+    <string name="vocab_bring_back">Le réviser à nouveau</string>
+
+    <string name="learn_title">Comment apprendre pour de bon</string>
+    <string name="learn_lead">Glosso seul ne t’apprendra pas l’anglais. Aucune appli ne le fera.</string>
+    <string name="learn_what">Une langue s’apprend en l’écoutant et en la lisant beaucoup, dans des choses que tu comprends presque entièrement et qui te plaisent. On appelle ça l’input compréhensible : tu suis ce qui se passe, et les mots nouveaux finissent par rester.</string>
+    <string name="learn_how">Alors, en dehors de Glosso, un peu chaque jour :</string>
+    <string name="learn_series">Des séries et des films en anglais, avec les sous-titres en anglais aussi</string>
+    <string name="learn_podcasts">Des podcasts faits pour les apprenants, au débit lent</string>
+    <string name="learn_readers">Des lectures graduées : de petits livres écrits pour ton niveau</string>
+    <string name="learn_music">Des chansons, avec les paroles sous les yeux</string>
+    <string name="learn_close">Quinze minutes par jour font plus que deux heures le dimanche. Glosso t’apporte la structure, l’entraînement et l’élan pour le dire à voix haute ; les heures d’anglais, c’est toi qui les ajoutes.</string>
+    <string name="learn_c1">Tu as fait beaucoup de chemin. À partir du B2, une langue s’apprend surtout en l’utilisant. Au niveau C1, ce cours t’apporte la structure, la précision et les finesses (registre, nuances, expressions figées, prononciation), mais ce n’est qu’une petite partie du chemin : le reste, ce sont des heures avec l’anglais réel.</string>
+    <string name="learn_c1_do">Des livres et de longs articles, des films et des séries sans sous-titres pour apprenants, des podcasts et des conférences faits pour les natifs, des conversations, et écrire régulièrement, sur des sujets qui comptent pour toi.</string>
+</resources>

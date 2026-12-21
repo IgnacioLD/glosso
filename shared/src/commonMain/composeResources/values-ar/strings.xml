@@ -622,13 +622,9 @@
     <string name="settings_account">الحساب</string>
     <string name="settings_recovery">تغيير الهاتف</string>
     <string name="settings_recovery_subtitle">انقل حسابك معك إلى هاتف جديد</string>
-    <string name="recovery_title">تغيير الهاتف</string>
     <string name="recovery_intro">اربط حسابك بحساب Google لينتقل معك إلى هاتف جديد.</string>
-    <string name="google_section">باستخدام حساب Google</string>
-    <string name="google_desc">اختر أحد حسابات Google الموجودة على هذا الهاتف، بلا كلمات مرور. وعلى الهاتف الجديد، كرّر الخطوة بالحساب نفسه.</string>
     <string name="google_linked">مرتبط بالحساب %1$s. على الهاتف الجديد، سجّل الدخول بالحساب نفسه.</string>
     <string name="google_continue">المتابعة باستخدام Google</string>
-    <string name="google_privacy">نحتفظ فقط بالمعرّف الذي يخصصه Google لحسابك، لا ببريدك الإلكتروني ولا باسمك. ولا نصل إلى Gmail أو Drive.</string>
     <string name="google_success">تم. أصبح حسابك مرتبطًا بحساب Google.</string>
     <string name="google_error_no_account">لا يوجد حساب Google على هذا الهاتف. أضف حسابًا من إعدادات النظام.</string>
     <string name="google_error_failed">تعذّر تسجيل الدخول باستخدام Google. حاول مرة أخرى.</string>
@@ -671,7 +667,6 @@
     <string name="usage_consent_decline">رفض</string>
     <string name="settings_account_delete">حذف حسابي وبياناتي</string>
     <string name="settings_account_delete_title">هل تريد حذف حسابك؟</string>
-    <string name="settings_account_delete_body">سيؤدي هذا إلى حذف حسابك وربطك بحساب Google وملفك الشخصي والمزايا المرتبطة بالحساب وبيانات استخدامك من خوادمنا نهائيًا. لا يمكن التراجع عن ذلك. تبقى الدروس والتقدّم المحفوظة على هذا الهاتف إلى أن تزيل التطبيق.</string>
     <string name="settings_account_delete_confirm">حذف</string>
     <string name="settings_account_delete_cancel">إلغاء</string>
     <string name="settings_account_deleted">تم حذف حسابك وبياناتك.</string>
@@ -687,4 +682,18 @@
     <string name="reminder_settings_toggle">إشعار يومي</string>
     <string name="reminder_settings_time">الوقت</string>
     <string name="reminder_time_ok">تم</string>
+
+    <!-- Onboarding for the English course -->
+    <string name="onboarding_course_title">الإنجليزية من A1 إلى C1، مع التحدّث من الوحدة الأولى.</string>
+    <string name="onboarding_course_body">دورة مجانية ومفتوحة المصدر من A1 إلى C1. كل وحدة حلقة تستمع إليها وتفهمها ثم تقولها بصوت عالٍ، ويريك Glosso الأصوات التي تحتاج إلى تحسينها.</string>
+    <string name="onboarding_course_how_body">كل وحدة تروي جزءًا من عام في بريستول، وتسير دائمًا بالخطوات نفسها.</string>
+    <string name="onboarding_course_how_listen_title">استمع إلى الحلقة</string>
+    <string name="onboarding_course_how_listen_detail">مشهد قصير بالإنجليزية، مع ترجمته عند الحاجة.</string>
+    <string name="onboarding_course_how_practice_title">افهم وتدرّب</string>
+    <string name="onboarding_course_how_practice_detail">اكتشف القاعدة في الأمثلة، ثم ثبّتها بتمارين سريعة.</string>
+    <string name="onboarding_course_how_speak_title">قلها بصوت عالٍ</string>
+    <string name="onboarding_course_how_speak_detail">تتدرّب على أداء المشهد، ويريك Glosso الصوت الذي تحتاج إلى تحسينه.</string>
+    <string name="onboarding_place_title">من أين تبدأ؟</string>
+    <string name="onboarding_place_body">اختبار قصير من نحو 12 سؤالًا (5 دقائق) يبدأ بك الدورة من مستواك. ويمكنك إعادته لاحقًا من تبويب الدروس.</string>
+    <string name="onboarding_place_zero">أبدأ من الصفر</string>
 </resources>

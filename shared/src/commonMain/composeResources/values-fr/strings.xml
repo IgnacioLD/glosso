@@ -595,13 +595,9 @@
     <string name="settings_account">Compte</string>
     <string name="settings_recovery">Changer de téléphone</string>
     <string name="settings_recovery_subtitle">Emporte ton compte sur un nouveau téléphone</string>
-    <string name="recovery_title">Changer de téléphone</string>
     <string name="recovery_intro">Associe ton compte à Google pour l'emporter sur un nouveau téléphone.</string>
-    <string name="google_section">Avec ton compte Google</string>
-    <string name="google_desc">Choisis un des comptes Google de ce téléphone, sans mot de passe. Sur le nouveau téléphone, fais pareil avec le même compte.</string>
     <string name="google_linked">Lié à %1$s. Sur le nouveau téléphone, connecte-toi avec ce même compte.</string>
     <string name="google_continue">Continuer avec Google</string>
-    <string name="google_privacy">On garde seulement l'identifiant que Google attribue à ton compte, ni ton e-mail ni ton nom. Aucun accès à Gmail ni à Drive.</string>
     <string name="google_success">C'est fait. Ton compte suit maintenant ton compte Google.</string>
     <string name="google_error_no_account">Aucun compte Google sur ce téléphone. Ajoutes-en un dans les réglages du système.</string>
     <string name="google_error_failed">Impossible de se connecter avec Google. Réessaie.</string>
@@ -643,7 +639,6 @@
     <string name="usage_consent_body_linked">Si vous acceptez, Glosso envoie des statistiques d'utilisation, comme les leçons terminées, les tranches de score et les rapports techniques de plantage, à nos propres serveurs, liées à un identifiant d'installation aléatoire, pour améliorer le cours. Pas d'audio, pas de publicité. L'application fonctionne de la même façon si vous refusez, et vous pouvez changer ce choix à tout moment dans les Réglages. Si vous avez moins de 16 ans, appuyez sur Refuser.</string>
     <string name="settings_account_delete">Supprimer mon compte et mes données</string>
     <string name="settings_account_delete_title">Supprimer votre compte ?</string>
-    <string name="settings_account_delete_body">Cela efface définitivement de nos serveurs votre compte, votre lien Google, votre profil, les avantages liés au compte et vos données d'utilisation. Cette action est irréversible. Les leçons et la progression enregistrées sur ce téléphone restent jusqu'à la désinstallation de l'application.</string>
     <string name="settings_account_delete_confirm">Supprimer</string>
     <string name="settings_account_delete_cancel">Annuler</string>
     <string name="settings_account_deleted">Votre compte et vos données ont été supprimés.</string>
@@ -660,4 +655,18 @@
     <string name="reminder_settings_toggle">Notification quotidienne</string>
     <string name="reminder_settings_time">Heure</string>
     <string name="reminder_time_ok">OK</string>
+
+    <!-- Onboarding for the English course -->
+    <string name="onboarding_course_title">L’anglais de A1 à C1, en parlant dès la première unité.</string>
+    <string name="onboarding_course_body">Un cours gratuit et open source, de A1 à C1. Chaque unité est un épisode que tu écoutes, comprends puis dis à voix haute, et Glosso t’indique les sons à travailler.</string>
+    <string name="onboarding_course_how_body">Chaque unité suit une année à Bristol, toujours avec les mêmes étapes.</string>
+    <string name="onboarding_course_how_listen_title">Écoute l’épisode</string>
+    <string name="onboarding_course_how_listen_detail">Une courte scène en anglais, avec sa traduction quand tu en as besoin.</string>
+    <string name="onboarding_course_how_practice_title">Comprends et entraîne-toi</string>
+    <string name="onboarding_course_how_practice_detail">Trouve la règle dans les exemples, puis fixe-la avec des exercices rapides.</string>
+    <string name="onboarding_course_how_speak_title">Dis-le à voix haute</string>
+    <string name="onboarding_course_how_speak_detail">Tu répètes la scène et Glosso t’indique le son à travailler.</string>
+    <string name="onboarding_place_title">Par où commencer ?</string>
+    <string name="onboarding_place_body">Un court test d’environ 12 questions (5 minutes) fait commencer le cours à ton niveau. Tu pourras le refaire plus tard depuis Leçons.</string>
+    <string name="onboarding_place_zero">Je pars de zéro</string>
 </resources>

@@ -333,7 +333,7 @@ class LessonViewModel(private val services: AppServices) : ViewModel() {
         // language re-points the whole content bank). The signal emits the
         // current pair immediately, so this is also the first load.
         viewModelScope.launch {
-            contentReloadSignal(LanguagePreferences.code, UiLanguage.current).collect {
+            onContentReload(drop = { _state.value = _state.value.copy(lessons = emptyList()) }) {
                 profiles.setLanguage(LanguagePreferences.code.value)
                 refresh()
             }

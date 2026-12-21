@@ -1,5 +1,12 @@
 package com.glosso.app
 
+import com.glosso.app.course.CourseRoute
+import com.glosso.app.course.CourseTab
+import com.glosso.app.course.FROM_ZERO
+import com.glosso.app.course.courseFor
+import com.glosso.app.course.CourseProgress
+import com.glosso.app.course.CourseTodayCard
+import com.glosso.app.course.courseViewModel
 import com.glosso.app.download.DownloadIds
 import com.glosso.app.download.LocalDownloader
 import com.glosso.app.platform.currentPlatformContext
@@ -44,6 +51,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.DownloadForOffline
 import androidx.compose.material.icons.outlined.Mic
@@ -92,8 +100,11 @@ import com.glosso.engine.model.displayPhonetic
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
-/** The free modes and settings that live under the Library tab. */
-enum class LibraryRoute { STORIES, EXERCISES, PRACTICE, OFFLINE, SETTINGS }
+/**
+ * The free modes and settings that live under the Library tab. [LESSONS] is Glosso's
+ * themed lessons, there as practice when the Lessons tab holds a course.
+ */
+enum class LibraryRoute { STORIES, EXERCISES, PRACTICE, OFFLINE, SETTINGS, LESSONS }
 
 /**
  * The shell's own navigation: which top-level tab is shown and which Library
@@ -180,8 +191,9 @@ internal fun ShellState.showsBottomBar(lessonActive: Boolean, storyReading: Bool
  * clearing is not cosmetic, because a stale route keeps the bottom bar hidden
  * once the lesson player closes and the lesson list has no back arrow of its own.
  */
-internal fun ShellState.openLessons(): ShellState =
-    copy(destination = GlossoDestination.LESSONS, route = null)
+internal fun ShellState.openLessons(course: Boolean = false): ShellState =
+    if (course) copy(destination = GlossoDestination.LIBRARY, route = LibraryRoute.LESSONS)
+    else copy(destination = GlossoDestination.LESSONS, route = null)
 
 /** The shell's own screen, as `screen_view` names it (server `ClientEvents.SCREENS`). */
 internal fun ShellState.screenName(lessonActive: Boolean, storyReading: Boolean): String = when {
@@ -194,6 +206,7 @@ internal fun ShellState.screenName(lessonActive: Boolean, storyReading: Boolean)
         LibraryRoute.PRACTICE -> "practice"
         LibraryRoute.OFFLINE -> "offline"
         LibraryRoute.SETTINGS -> "settings"
+        LibraryRoute.LESSONS -> "lessons"
     }
     else -> when (destination) {
         GlossoDestination.TODAY -> "today"
@@ -214,6 +227,12 @@ fun GlossoApp() {
     val storiesVm: StoriesViewModel = storiesViewModel()
     val lessonState by lessonVm.state.collectAsState()
     val storiesState by storiesVm.state.collectAsState()
+    // A language with a course is taught as the course; Glosso's themed lessons move to Library as practice.
+    // A server from before the course does not have it: the lessons stay where they were.
+    val courseVm = courseViewModel()
+    val courseState by courseVm.state.collectAsState()
+    val course = courseFor(LanguagePreferences.code.collectAsState().value, UiLanguage.current.collectAsState().value)
+    val courseMode = course != null && !(courseState.course == course && courseState.missing)
 
     // After a process death the ViewModels start empty while the shell comes
     // back saved: reopen the lesson or story it had open once the content is
@@ -276,6 +295,7 @@ fun GlossoApp() {
     LaunchedEffect(online) {
         if (online && !wasOnline) {
             lessonVm.refresh()
+            if (courseState.outline == null) courseVm.load()
             // Never pull the list out from under an open reader: only reload the
             // stories bank when none is being read.
             if (storiesState.reading == null) storiesVm.load()
@@ -303,10 +323,17 @@ fun GlossoApp() {
     // The lesson player, the story reader and every Library sub-screen (each
     // carries its own back arrow and, where it records, its own pinned footer)
     // own the whole window, so the bar shows only on the four top-level screens.
-    val isPlayingLesson = destination == GlossoDestination.LESSONS && lessonState.active != null
+    val lessonsHost = if (courseMode) {
+        destination == GlossoDestination.LIBRARY && route == LibraryRoute.LESSONS
+    } else {
+        destination == GlossoDestination.LESSONS
+    }
+    val isPlayingLesson = lessonsHost && lessonState.active != null
     val isReadingStory = destination == GlossoDestination.LIBRARY && route == LibraryRoute.STORIES && storiesState.reading != null
-    val showBar = shell.showsBottomBar(lessonActive = isPlayingLesson, storyReading = isReadingStory)
-    val baseScreen = shell.screenName(lessonActive = isPlayingLesson, storyReading = isReadingStory)
+    // A unit or step of the course owns the window like the lesson player does.
+    val inCourseUnit = courseMode && destination == GlossoDestination.LESSONS && courseState.route != CourseRoute.Map
+    val showBar = shell.showsBottomBar(lessonActive = isPlayingLesson || inCourseUnit, storyReading = isReadingStory)
+    val baseScreen = shell.screenName(lessonActive = isPlayingLesson || inCourseUnit, storyReading = isReadingStory)
     LaunchedEffect(baseScreen) { ScreenTracker.setBase(baseScreen) }
 
     // What is open goes into the saved shell, but only once a pending restore is
@@ -348,11 +375,26 @@ fun GlossoApp() {
         )
     }
     val startTodayLesson: () -> Unit = {
-        shell = shell.openLessons()
+        shell = shell.openLessons(courseMode)
         today.lesson?.let { lessonVm.openLesson(it) }
     }
     val browseLessons: () -> Unit = {
-        shell = shell.openLessons()
+        shell = shell.openLessons(courseMode)
+    }
+    // A review, the vocabulary or the notice opened from another tab closes back onto that tab, not onto the course map.
+    var courseOpenedFrom by remember { mutableStateOf<GlossoDestination?>(null) }
+    val openCourse: (CourseRoute) -> Unit = {
+        val aside = it == CourseRoute.Review || it == CourseRoute.Vocabulary || it == CourseRoute.Notice || it == CourseRoute.Grammar
+        courseOpenedFrom = destination.takeIf { from -> aside && from != GlossoDestination.LESSONS }
+        courseVm.open(it)
+        shell = shell.copy(destination = GlossoDestination.LESSONS, route = null)
+    }
+    LaunchedEffect(courseState.route) {
+        val from = courseOpenedFrom
+        if (courseState.route == CourseRoute.Map && from != null) {
+            courseOpenedFrom = null
+            if (destination == GlossoDestination.LESSONS) shell = shell.copy(destination = from)
+        }
     }
     val openTodayReview: () -> Unit = {
         shell = shell.copy(destination = GlossoDestination.LIBRARY, route = LibraryRoute.PRACTICE)
@@ -418,20 +460,33 @@ fun GlossoApp() {
                                 loading = lessonState.loading && lessonState.lessons.isEmpty(),
                                 hasLessons = lessonState.lessons.isNotEmpty(),
                                 offline = !online,
-                                onStartLesson = startTodayLesson,
+                                onStartLesson = if (courseMode) {
+                                    { openCourse(CourseRoute.Map) }
+                                } else {
+                                    startTodayLesson
+                                },
                                 onBrowseLessons = browseLessons,
                                 onReviewSounds = openTodayReview,
                                 onSettings = openTodaySettings,
                                 error = lessonState.error,
                                 onRetry = { lessonVm.refresh() },
+                                courseCard = if (courseMode) {
+                                    {
+                                        CourseTodayCard(courseVm, onOpen = openCourse)
+                                    }
+                                } else {
+                                    null
+                                },
                             )
 
-                            GlossoDestination.LESSONS -> LessonsScreen(vm = lessonVm)
+                            GlossoDestination.LESSONS ->
+                                if (courseMode) CourseTab(courseVm) else LessonsScreen(vm = lessonVm)
 
                             GlossoDestination.YOU -> YouScreen(
                                 onPractice = {
                                     shell = shell.copy(destination = GlossoDestination.LIBRARY, route = LibraryRoute.PRACTICE)
                                 },
+                                onCourse = openCourse.takeIf { courseMode },
                             )
 
                             GlossoDestination.LIBRARY -> LibraryRoutes(
@@ -440,10 +495,11 @@ fun GlossoApp() {
                                 lessonVm = lessonVm,
                                 onOpen = { shell = shell.copy(route = it) },
                                 onOpenLesson = { lesson ->
-                                    shell = shell.openLessons()
+                                    shell = shell.openLessons(courseMode)
                                     lessonVm.openLesson(lesson, LessonStep.BASE)
                                 },
                                 onBack = { shell = shell.copy(route = null) },
+                                lessonsInLibrary = courseMode,
                             )
                         }
                     }
@@ -496,7 +552,31 @@ fun GlossoApp() {
             contentAlignment = Alignment.TopCenter,
         ) {
             Box(Modifier.widthIn(max = Sizes.contentMaxWidth)) {
-                OnboardingScreen(onFinish = { OnboardingStore.complete() })
+                OnboardingScreen(onFinish = {
+                    // A learner who skipped the level test starts from the beginning.
+                    if (CourseProgress.start.value == null) CourseProgress.place(FROM_ZERO, chosen = false)
+                    OnboardingStore.complete()
+                })
+            }
+        }
+    }
+
+    // A learner from before the course gets the changes explained once, full screen.
+    if (onboardingDone && courseMode && CourseProgress.news.collectAsState().value) {
+        Box(
+            Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            Box(Modifier.widthIn(max = Sizes.contentMaxWidth)) {
+                CourseUpdateScreen(
+                    course = courseState.course,
+                    level = CourseProgress.start.collectAsState().value ?: FROM_ZERO,
+                    onTest = {
+                        CourseProgress.dismissNews()
+                        openCourse(CourseRoute.LevelTest)
+                    },
+                    onStay = { CourseProgress.dismissNews() },
+                )
             }
         }
     }
@@ -535,6 +615,7 @@ private fun LibraryRoutes(
     onOpen: (LibraryRoute) -> Unit,
     onOpenLesson: (LessonModel) -> Unit,
     onBack: () -> Unit,
+    lessonsInLibrary: Boolean,
 ) {
     AnimatedContent(
         targetState = route,
@@ -551,7 +632,7 @@ private fun LibraryRoutes(
         label = "libraryRoute",
     ) { r ->
         when (r) {
-            null -> LibraryScreen(onOpen = onOpen)
+            null -> LibraryScreen(onOpen = onOpen, lessons = lessonsInLibrary)
 
             LibraryRoute.STORIES -> StoriesScreen(vm = storiesVm, onBack = onBack)
 
@@ -573,12 +654,14 @@ private fun LibraryRoutes(
             LibraryRoute.OFFLINE -> OfflineScreen(vm = lessonVm, onBack = onBack)
 
             LibraryRoute.SETTINGS -> SettingsScreen(onBack = onBack)
+
+            LibraryRoute.LESSONS -> LessonsScreen(vm = lessonVm, onBack = onBack)
         }
     }
 }
 
 @Composable
-private fun LibraryScreen(onOpen: (LibraryRoute) -> Unit) {
+private fun LibraryScreen(onOpen: (LibraryRoute) -> Unit, lessons: Boolean) {
     val scroll = rememberScrollState()
     val collapse = rememberCollapse(scroll)
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
@@ -601,6 +684,15 @@ private fun LibraryScreen(onOpen: (LibraryRoute) -> Unit) {
                 onClick = { onOpen(LibraryRoute.PRACTICE) },
             )
             Spacer(Modifier.height(Space.x12))
+            if (lessons) {
+                HubRow(
+                    icon = Icons.AutoMirrored.Outlined.MenuBook,
+                    title = stringResource(Res.string.library_lessons_title),
+                    subtitle = stringResource(Res.string.library_lessons_subtitle),
+                    onClick = { onOpen(LibraryRoute.LESSONS) },
+                )
+                Hairline()
+            }
             HubRow(
                 icon = Icons.Outlined.AutoStories,
                 title = stringResource(Res.string.library_stories_title),

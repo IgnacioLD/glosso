@@ -160,7 +160,8 @@ class PracticeEngine(
      * item's reference clip at normal speed (see [referenceAudioPath]), used only
      * for the optional rhythm-and-intonation bonus. [accentIpa] is the item's
      * published references per accent, which the scorer accepts next to
-     * [expectedIpa] when multi-accent scoring is on.
+     * [expectedIpa] when multi-accent scoring is on. [level] is the level of the
+     * course unit a sentence belongs to: with it the scorer also says how the sentence flowed.
      */
     fun toggle(
         text: String,
@@ -168,12 +169,13 @@ class PracticeEngine(
         expectedVariants: List<List<String>> = emptyList(),
         referenceAudio: String? = null,
         accentIpa: Map<String, String> = emptyMap(),
+        level: String? = null,
     ) {
         if (_state.value.scoring) return
         if (_state.value.recording) {
-            stopAndScore(text, expectedIpa, expectedVariants, referenceAudio, accentIpa)
+            stopAndScore(text, expectedIpa, expectedVariants, referenceAudio, accentIpa, level)
         } else {
-            start { stopAndScore(text, expectedIpa, expectedVariants, referenceAudio, accentIpa) }
+            start { stopAndScore(text, expectedIpa, expectedVariants, referenceAudio, accentIpa, level) }
         }
     }
 
@@ -235,6 +237,7 @@ class PracticeEngine(
         expectedVariants: List<List<String>>,
         referenceAudio: String?,
         accentIpa: Map<String, String>,
+        level: String?,
     ) {
         stopLevelLoop()
         val wav = runCatching { recorder.stop() }.getOrElse { e ->
@@ -243,7 +246,7 @@ class PracticeEngine(
             UsageEvents.appError("mic_failed", screen, e)
             return
         }
-        scoreTake(wav, text, expectedIpa, expectedVariants, referenceAudio, accentIpa)
+        scoreTake(wav, text, expectedIpa, expectedVariants, referenceAudio, accentIpa, level)
     }
 
     /**
@@ -258,9 +261,10 @@ class PracticeEngine(
         expectedVariants: List<List<String>>,
         referenceAudio: String?,
         accentIpa: Map<String, String> = emptyMap(),
+        level: String? = null,
     ) {
         if (!debugTools || _state.value.recording || _state.value.scoring) return
-        scoreTake(wav, text, expectedIpa, expectedVariants, referenceAudio, accentIpa)
+        scoreTake(wav, text, expectedIpa, expectedVariants, referenceAudio, accentIpa, level)
     }
 
     private fun scoreTake(
@@ -270,6 +274,7 @@ class PracticeEngine(
         expectedVariants: List<List<String>>,
         referenceAudio: String?,
         accentIpa: Map<String, String>,
+        level: String?,
     ) {
         _state.value = _state.value.copy(recording = false, scoring = true, error = null)
         val saved = runCatching { files.fileSystem.write(takeFile) { write(wav) }; takeFile.toString() }.getOrNull()
@@ -294,6 +299,7 @@ class PracticeEngine(
                         profile = profiles.current,
                         accent = VoicePreferences.accent,
                         accentIpa = accentIpa,
+                        level = level,
                     )
                     val feedback = score(request, expectedVariants, referenceAudio)
                     if (feedback.evaluated && judgesSounds(feedback)) {

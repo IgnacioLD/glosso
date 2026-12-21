@@ -595,13 +595,9 @@
     <string name="settings_account">Cuenta</string>
     <string name="settings_recovery">Cambiar de móvil</string>
     <string name="settings_recovery_subtitle">Llévate tu cuenta a un móvil nuevo</string>
-    <string name="recovery_title">Cambiar de móvil</string>
     <string name="recovery_intro">Vincula tu cuenta a Google para llevarla contigo a un móvil nuevo.</string>
-    <string name="google_section">Con tu cuenta de Google</string>
-    <string name="google_desc">Elige una de las cuentas de Google de este móvil, sin contraseñas. En el móvil nuevo, haz lo mismo con la misma cuenta.</string>
     <string name="google_linked">Vinculada a %1$s. En el móvil nuevo, entra con esta misma cuenta.</string>
     <string name="google_continue">Entrar con Google</string>
-    <string name="google_privacy">Solo guardamos el identificador que Google asigna a tu cuenta, no tu correo ni tu nombre. Sin acceso a Gmail ni a Drive.</string>
     <string name="google_success">Listo. Tu cuenta ya va con tu cuenta de Google.</string>
     <string name="google_error_no_account">No hay ninguna cuenta de Google en este móvil. Añádela en los ajustes del sistema.</string>
     <string name="google_error_failed">No se ha podido entrar con Google. Inténtalo de nuevo.</string>
@@ -643,7 +639,6 @@
     <string name="usage_consent_body_linked">Si aceptas, Glosso envía estadísticas de uso, como lecciones terminadas, franjas de puntuación e informes técnicos de cierres, a nuestros propios servidores, ligadas a un identificador de instalación aleatorio, para mejorar el curso. Sin audio y sin anuncios. La app funciona igual si rechazas, y puedes cambiarlo cuando quieras en Ajustes. Si tienes menos de 16 años, pulsa Rechazar.</string>
     <string name="settings_account_delete">Borrar mi cuenta y mis datos</string>
     <string name="settings_account_delete_title">¿Borrar tu cuenta?</string>
-    <string name="settings_account_delete_body">Se borrarán para siempre de nuestros servidores tu cuenta, tu vínculo con Google, tu perfil, las ventajas ligadas a la cuenta y tus datos de uso. No se puede deshacer. Las lecciones y el progreso guardados en este móvil seguirán ahí hasta que desinstales la app.</string>
     <string name="settings_account_delete_confirm">Borrar</string>
     <string name="settings_account_delete_cancel">Cancelar</string>
     <string name="settings_account_deleted">Tu cuenta y tus datos se han borrado.</string>
@@ -660,4 +655,18 @@
     <string name="reminder_settings_toggle">Notificación diaria</string>
     <string name="reminder_settings_time">Hora</string>
     <string name="reminder_time_ok">Hecho</string>
+
+    <!-- Onboarding for the English course -->
+    <string name="onboarding_course_title">Inglés de A1 a C1, hablando desde la primera unidad.</string>
+    <string name="onboarding_course_body">Un curso gratuito y de código abierto, de A1 a C1. Cada unidad es un episodio que escuchas, entiendes y dices en voz alta, y Glosso te indica qué sonidos mejorar.</string>
+    <string name="onboarding_course_how_body">Cada unidad sigue un año en Bristol, siempre con los mismos pasos.</string>
+    <string name="onboarding_course_how_listen_title">Escucha el episodio</string>
+    <string name="onboarding_course_how_listen_detail">Una escena corta en inglés, con su traducción cuando la necesites.</string>
+    <string name="onboarding_course_how_practice_title">Entiende y practica</string>
+    <string name="onboarding_course_how_practice_detail">Descubre la regla en los ejemplos y fíjala con ejercicios rápidos.</string>
+    <string name="onboarding_course_how_speak_title">Dilo en voz alta</string>
+    <string name="onboarding_course_how_speak_detail">Ensayas la escena y Glosso te indica qué sonido mejorar.</string>
+    <string name="onboarding_place_title">¿Por dónde empiezas?</string>
+    <string name="onboarding_place_body">Con una prueba corta, de unas 12 preguntas (5 minutos), el curso empieza en tu nivel. Puedes repetirla más tarde desde Lecciones.</string>
+    <string name="onboarding_place_zero">Empiezo desde cero</string>
 </resources>

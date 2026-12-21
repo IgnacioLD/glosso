@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="course_step_episode">Эпизод</string>
+    <string name="course_step_discover">Догадайтесь</string>
+    <string name="course_step_explanation">Правило</string>
+    <string name="course_step_practice">Практика</string>
+    <string name="course_step_sound">Звук</string>
+    <string name="course_step_rehearsal">Репетиция</string>
+    <string name="course_step_task">Разговор</string>
+    <string name="course_step_fluency">Беглость</string>
+    <string name="course_help_episode">Послушайте сцену из истории и следите за сюжетом</string>
+    <string name="course_help_discover">Посмотрите на примеры и угадайте правило</string>
+    <string name="course_help_explanation">Почему это так устроено, со схемами</string>
+    <string name="course_help_practice">Короткие упражнения: от понимания до речи</string>
+    <string name="course_help_sound">Один звук: услышать и произнести правильно</string>
+    <string name="course_help_rehearsal">Произнесите вслух свою роль в разговоре</string>
+    <string name="course_help_task">Произнесите свои реплики вслух. Репетитор скоро появится</string>
+    <string name="course_help_fluency">Отвечайте быстро, не задумываясь</string>
+
+    <string name="course_level_a1">Основы: представиться, сделать покупки, сориентироваться</string>
+    <string name="course_level_a2">Повседневная жизнь: планы, воспоминания и дела</string>
+    <string name="course_level_b1">Уверенно: мнения, рассказы, решение проблем</string>
+    <string name="course_level_b2">Свободно: спорить, передавать оттенки и убеждать</string>
+    <string name="course_level_c1">Тонко: стиль, ирония и публичные выступления</string>
+    <string name="course_count">%1$d из %2$d</string>
+    <string name="course_level_unit">Уровень %1$s · Раздел %2$d</string>
+    <string name="course_unit_number">Раздел %1$d</string>
+    <string name="course_unit_step">Раздел %1$d · %2$s</string>
+    <string name="course_unit_locked">Закончите предыдущий или нажмите, чтобы перейти сюда после короткого теста</string>
+    <string name="course_unit_finished">Пройден</string>
+    <string name="course_step_of">Шаг %1$d из %2$d</string>
+    <string name="course_show_units">Показать разделы</string>
+    <string name="course_hide_units">Скрыть разделы</string>
+    <string name="course_earlier_show">Предыдущие уровни: %1$s</string>
+    <string name="course_earlier_hide">Скрыть предыдущие уровни</string>
+    <string name="course_all_done">Вы прошли все разделы. Практика в Библиотеке поможет поддерживать английский в форме.</string>
+    <string name="course_loading">Загружаем курс</string>
+
+    <string name="course_today_kicker">Ваш курс</string>
+    <string name="course_today_unit">Открыть раздел</string>
+
+    <string name="course_goals">В конце вы сможете</string>
+    <string name="course_steps">Шаги</string>
+    <string name="course_extras">Дополнительно, по желанию</string>
+    <string name="course_next_step">Дальше: %1$s</string>
+    <string name="course_replay">Послушать эпизод ещё раз</string>
+    <string name="course_readings">Чтение</string>
+    <string name="course_readings_hint">Короткие тексты на основе того, что вы уже знаете. Выберите те, что нравятся.</string>
+    <string name="course_step_done">Готово</string>
+
+    <string name="course_listen">Слушать</string>
+    <string name="course_next">Дальше</string>
+    <string name="course_finish">Завершить</string>
+    <string name="course_check">Проверить</string>
+    <string name="course_got_it">Понятно</string>
+    <string name="course_continue">Продолжить</string>
+    <string name="course_start">Начать</string>
+    <string name="course_right">Отлично!</string>
+    <string name="course_wrong">Почти</string>
+    <string name="course_for_example">Например: %1$s</string>
+
+    <string name="course_episode_kicker">Слушайте</string>
+    <string name="course_episode_lines">Реплик: %1$d</string>
+    <string name="course_play_episode">Слушать эпизод</string>
+    <string name="course_play_all">Слушать всё</string>
+    <string name="course_pause">Пауза</string>
+    <string name="course_resume">Продолжить</string>
+    <string name="course_episode_first">Сначала слушайте, не читая. Ничего страшного, если понятно не всё: следите за тем, что происходит.</string>
+    <string name="course_toggle_text">Текст</string>
+    <string name="course_toggle_translation">Перевод</string>
+    <string name="course_toggle_slow">Медленно</string>
+    <string name="course_episode_focus">Выделено: новая конструкция раздела, %1$s.</string>
+    <string name="course_questions">Вопросы</string>
+
+    <string name="course_contrast_title">Осторожно с дословным переводом</string>
+    <string name="course_role_subject">подлежащее</string>
+    <string name="course_role_verb">глагол</string>
+    <string name="course_role_question">вопросительное слово</string>
+    <string name="course_role_auxiliary">вспом. глагол</string>
+    <string name="course_role_negation">отрицание</string>
+    <string name="course_role_rest">остальное</string>
+
+    <string name="course_kind_interpret">Понимание</string>
+    <string name="course_kind_discriminate">Слушайте внимательно</string>
+    <string name="course_kind_dictation">Диктант</string>
+    <string name="course_kind_order">Порядок слов</string>
+    <string name="course_kind_gap">Заполните пропуск</string>
+    <string name="course_kind_transform">Измените</string>
+    <string name="course_kind_find_error">Исправьте фразу</string>
+    <string name="course_kind_trap">Переведите</string>
+    <string name="course_kind_shadow">Говорите вместе с записью</string>
+    <string name="course_kind_speak">Ответьте</string>
+    <string name="course_prompt_dictation">Напишите, что слышите</string>
+    <string name="course_prompt_order">Составьте фразу</string>
+    <string name="course_prompt_gap">Напишите пропущенное слово</string>
+    <string name="course_prompt_find_error">Здесь есть ошибка: напишите фразу правильно</string>
+    <string name="course_prompt_trap">Как это сказать по-английски?</string>
+    <string name="course_prompt_shadow">Слушайте и говорите одновременно</string>
+    <string name="course_prompt_transform">Измените фразу, как сказано</string>
+    <string name="course_one_more">Ещё одно такое же</string>
+    <string name="course_voices_hint">Каждый раз другой голос</string>
+    <string name="course_listen_again">Послушать ещё раз</string>
+    <string name="course_type_english">Пишите по-английски</string>
+    <string name="course_order_hint">Нажимайте на слова по порядку</string>
+    <string name="course_shadow_note">Произносите вслух одновременно с записью. Повторяйте, пока не начнёт получаться без раздумий.</string>
+    <string name="course_speak_note">Ответьте вслух, полной фразой.</string>
+    <string name="course_compare_note">Glosso пока не проверяет свободные ответы: скажите свой и сравните его с примером.</string>
+    <string name="course_said_it">Сказано</string>
+
+    <string name="course_syllables_prompt">Сколько слогов вы слышите?</string>
+    <string name="course_syllables_answer">Слогов в «%1$s»: %2$d.</string>
+    <string name="course_heard">Прозвучало: «%1$s».</string>
+    <string name="course_say_now">Теперь вы: прослушайте каждую фразу, произнесите её и запишите себя, чтобы увидеть оценку.</string>
+
+    <string name="course_you">Вы</string>
+    <string name="course_show_example">Показать пример</string>
+
+    <string name="course_task_kicker">Ваше задание</string>
+    <string name="course_task_soon">Разговоры с репетитором скоро появятся. А пока произносите свои реплики вслух, и Glosso оценит ваше произношение.</string>
+    <string name="course_task_goals">Что проверит репетитор</string>
+
+    <string name="course_repeat">Повторить</string>
+    <string name="course_fluency_heard">%1$d из %2$d · Прозвучало</string>
+    <string name="course_fluency_check">Успели ответить? Если нет, повторите.</string>
+
+    <string name="course_new_words">Новые слова</string>
+    <string name="course_back_to_unit">Вернуться к разделу</string>
+
+    <string name="library_lessons_title">Уроки по темам</string>
+    <string name="library_lessons_subtitle">Уроки Glosso по темам с упражнениями на произношение</string>
+
+    <!-- Level test and the news card for learners from before the course -->
+    <string name="course_test_eyebrow">Тест на уровень</string>
+    <string name="course_test_progress">Вопрос %1$d из %2$d</string>
+    <string name="course_test_dont_know">Не знаю</string>
+    <string name="course_test_result_title">Вы начинаете с уровня %1$s</string>
+    <string name="course_test_result_body">Курс откроется на уровне %1$s, раздел 1. Пройти тест заново можно в «Уроках».</string>
+    <string name="course_test_result_below">Разделы предыдущих уровней тоже останутся открытыми.</string>
+    <string name="course_test_start">Начать с уровня %1$s</string>
+    <string name="course_test_take">Пройти тест на уровень</string>
+    <string name="course_news_title">Glosso теперь пошаговый курс английского</string>
+</resources>

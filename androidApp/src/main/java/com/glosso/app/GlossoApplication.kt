@@ -89,6 +89,7 @@ class GlossoApplication : Application(), SingletonImageLoader.Factory {
                 prosodyBonus = BuildConfig.PROSODY_BONUS,
                 versionName = BuildConfig.VERSION_NAME,
                 versionCode = BuildConfig.VERSION_CODE,
+                flavor = BuildConfig.FLAVOR,
             ),
             connectivity = platformConnectivity(this),
             onDevice = OnDeviceScorer,

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_title">Повторение</string>
+    <string name="review_due">На сегодня: %1$d</string>
+    <string name="review_none">Сегодня повторять нечего.</string>
+    <string name="review_next">Следующее появится %1$s.</string>
+    <string name="review_when_tomorrow">завтра</string>
+    <string name="review_when_today">сегодня</string>
+    <plurals name="review_when_days">
+        <item quantity="one">через %1$d день</item>
+        <item quantity="few">через %1$d дня</item>
+        <item quantity="many">через %1$d дней</item>
+        <item quantity="other">через %1$d дня</item>
+    </plurals>
+    <string name="review_kind_word">Слово</string>
+    <string name="review_meaning_prompt">Что это значит?</string>
+    <string name="review_done_title">Повторение закончено</string>
+    <string name="review_done_score">Правильных ответов: %1$d из %2$d.</string>
+    <string name="review_done_missed">То, в чём вы ошиблись, вернётся завтра.</string>
+    <string name="review_more">Осталось на сегодня: %1$d</string>
+    <string name="review_another">Ещё один подход</string>
+    <string name="review_caught_up">На сегодня всё.</string>
+    <string name="review_unit_words">Слова этого раздела будут возвращаться в повторениях, по несколько в день.</string>
+
+    <string name="vocab_title">Словарь</string>
+    <string name="vocab_met">Встретилось слов: %1$d</string>
+    <string name="vocab_known">Выучено: %1$d</string>
+    <string name="vocab_states_help">Новые: ещё не повторялись. Повторяются: возвращаются в ваших повторениях. Выученные: вы вспомнили их через неделю или больше.</string>
+    <string name="vocab_search">Найти слово</string>
+    <string name="vocab_no_match">Ничего не найдено.</string>
+    <string name="vocab_empty">Здесь собираются слова каждого раздела, который вы прошли, и они возвращаются в повторениях.</string>
+    <string name="vocab_no_meanings">У слов этого курса пока нет перевода на ваш язык, поэтому они не повторяются.</string>
+    <string name="vocab_state_new">Новые</string>
+    <string name="vocab_state_learning">Повторяются</string>
+    <string name="vocab_state_known">Выученные</string>
+    <string name="vocab_next_review">Следующее повторение: %1$s</string>
+    <string name="vocab_retired">Оно больше не появляется в повторениях.</string>
+    <string name="vocab_mark_known">Я уже знаю это слово</string>
+    <string name="vocab_bring_back">Повторять снова</string>
+
+    <string name="learn_title">Как выучить язык по-настоящему</string>
+    <string name="learn_lead">Одного Glosso мало, чтобы выучить английский. Как и любого другого приложения.</string>
+    <string name="learn_what">Язык усваивается, когда вы много слушаете и читаете то, что почти полностью понимаете и что вам нравится. Это называют понятным входным материалом: вы следите за происходящим, а новые слова постепенно запоминаются.</string>
+    <string name="learn_how">Поэтому вне Glosso, понемногу каждый день:</string>
+    <string name="learn_series">Сериалы и фильмы на английском, с английскими же субтитрами</string>
+    <string name="learn_podcasts">Подкасты для изучающих язык, в медленном темпе</string>
+    <string name="learn_readers">Адаптированные книги: короткие тексты для вашего уровня</string>
+    <string name="learn_music">Песни, с текстом перед глазами</string>
+    <string name="learn_close">Пятнадцать минут в день дают больше, чем два часа в воскресенье. Glosso даёт структуру, практику и повод говорить вслух, а часы английского добавляете вы.</string>
+    <string name="learn_c1">Вы прошли большой путь. Начиная с B2 язык осваивают в основном тогда, когда им пользуются. На уровне C1 этот курс даёт структуру, точность и тонкости (стиль речи, оттенки значения, устойчивые выражения, произношение), но это лишь малая часть пути: остальное - часы с настоящим английским.</string>
+    <string name="learn_c1_do">Книги и длинные статьи, фильмы и сериалы без учебных субтитров, подкасты и выступления для носителей языка, разговоры и регулярное письмо, о том, что вам важно.</string>
+</resources>

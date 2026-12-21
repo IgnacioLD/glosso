@@ -31,6 +31,7 @@ import io.ktor.server.request.receive
 import io.ktor.server.request.receiveText
 import io.ktor.server.response.header
 import io.ktor.server.response.respond
+import io.ktor.server.response.respondBytes
 import io.ktor.server.response.respondOutputStream
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.delete
@@ -91,6 +92,7 @@ import com.glosso.engine.phonetics.PhonemeRecognizer
 import com.glosso.engine.phonetics.cheap.CheapScorer
 import com.glosso.engine.phonetics.PhoneticComparator
 import com.glosso.engine.phonetics.PhoneticProfile
+import com.glosso.engine.phonetics.SentenceFluency
 import com.glosso.engine.phonetics.StressAnalyzer
 import com.glosso.engine.phonetics.Wav2Vec2PhonemeRecognizer
 import com.glosso.server.analytics.AnalyticsEvent
@@ -113,8 +115,13 @@ import com.glosso.server.product.AccountService
 import com.glosso.server.product.AccountStore
 import com.glosso.server.product.GoogleIdTokenVerifier
 import com.glosso.server.product.GoogleSignInConfig
-import com.glosso.server.product.GoogleSignInResult
+import com.glosso.server.product.SignInResult
 import com.glosso.server.product.JdbcAccountStore
+import com.glosso.server.product.JdbcSyncStore
+import com.glosso.server.product.OidcSignIn
+import com.glosso.server.product.SyncStore
+import com.glosso.server.product.sessionOrNull
+import com.glosso.server.product.syncRoutes
 import com.glosso.server.product.ProductConfig
 import com.glosso.server.product.toResponse
 import com.glosso.server.content.ContentDb
@@ -178,6 +185,16 @@ import com.glosso.server.generation.ProfileSyncInput
 import com.glosso.server.generation.PublishedContentCatalog
 import com.glosso.server.generation.SchedulerConfig
 import com.glosso.server.generation.UserNeed
+import com.glosso.server.tutor.PlayRedeemRequest
+import com.glosso.server.tutor.TutorChat
+import com.glosso.server.tutor.TutorVoiceRequest
+import com.glosso.server.tutor.TutorVoiceTurn
+import com.glosso.server.tutor.VoiceResult
+import com.glosso.server.tutor.TutorChatRequest
+import com.glosso.server.tutor.TutorConfig
+import com.glosso.server.tutor.TutorError
+import com.glosso.server.tutor.TutorResult
+import com.glosso.server.tutor.tutorPrompt
 
 const val SERVER_VERSION = "0.11.0"
 
@@ -259,6 +276,8 @@ internal fun Application.installCors(origins: List<Pair<String, String>>) {
         allowHeader(API_KEY_HEADER)
         allowHeader(INGEST_TOKEN_HEADER)
         allowHeader("X-Device-Id")
+        allowHeader(TUTOR_PATRON_HEADER)
+        exposeHeader(TUTOR_TURN_HEADER)
         allowHeader("X-Analytics")
         exposeHeader(HttpHeaders.ETag)
     }
@@ -273,6 +292,12 @@ private const val API_KEY_HEADER = "X-Api-Key"
  * leftmost XFF value is whatever the caller sent.
  */
 private const val EDGE_CLIENT_IP_HEADER = "X-Real-Client-IP"
+
+/** A supporter's patron code for the tutor; see `GLOSSO_TUTOR_PATRON_SECRET`. */
+private const val TUTOR_PATRON_HEADER = "X-Tutor-Patron"
+
+/** The text of a voice turn (base64url JSON), beside its audio body. */
+private const val TUTOR_TURN_HEADER = "X-Tutor-Turn"
 
 /** Service credential header for the profile ingest; see `GLOSSO_INGEST_TOKEN`. */
 private const val INGEST_TOKEN_HEADER = "X-Ingest-Token"
@@ -647,6 +672,9 @@ fun Application.module(assetsDir: File) {
         accountStore = database?.let { JdbcAccountStore(it.dataSource) },
         accountSecret = AccountSecret.fromEnv(),
         googleVerifier = GoogleSignInConfig.verifierFromEnv(),
+        tutor = TutorChat.fromEnv(assetsDir),
+        syncStore = database?.let { JdbcSyncStore(it.dataSource) },
+        oidc = OidcSignIn.fromEnv(parseCorsOrigins(System.getenv("GLOSSO_CORS_ORIGINS"))),
     )
 }
 
@@ -682,6 +710,12 @@ fun Application.module(assetsDir: File) {
  *   developer's environment) disables Sign in with Google with a 503.
  * @param googleVerifier Google ID token verification; production reads
  *   `GLOSSO_GOOGLE_CLIENT_ID`. Null disables Sign in with Google with a 503.
+ * @param tutor the conversation tutor; production builds it when `GLOSSO_TUTOR_CHAT=1`
+ *   and `OPENROUTER_API_KEY` are set. Null answers 503 on `/v1/tutor` and `/v1/tutor/chat`.
+ * @param syncStore sessions and synced state of signed-in learners; production uses
+ *   the control plane's PostgreSQL. Null signs in without a session and answers 503 on `/v1/sync`.
+ * @param oidc browser sign-in with OpenID Connect providers; production reads
+ *   `GLOSSO_OIDC_PROVIDERS`. Null offers none.
  */
 fun Application.module(
     assetsDir: File,
@@ -702,8 +736,12 @@ fun Application.module(
     voiceIngest: VoiceIngestService? = null,
     accountSecret: AccountSecret? = null,
     googleVerifier: GoogleIdTokenVerifier? = null,
+    tutor: TutorChat? = null,
+    syncStore: SyncStore? = null,
+    oidc: OidcSignIn? = null,
 ) {
     val state = AssetState()
+    logger.info { "Tutor chat: ${if (tutor != null) "on" else "off"}; patron codes: ${if (tutor?.patronCodes != null) "on" else "off"}; cloud voice: ${if (tutor?.voice != null) "on" else "off"}" }
     val voices = voiceIngest ?: VoiceIngestService(
         VoiceRegistry.fromEnv(assetsDir),
         VoiceAudioFetchers.fromEnv { message -> logger.warn { message } },
@@ -715,10 +753,12 @@ fun Application.module(
             it,
             accountSecret = accountSecret,
             googleVerifier = googleVerifier,
+            sync = syncStore,
         )
     }
     logger.info {
-        "Google sign-in: ${if (accountSecret != null && googleVerifier != null) "on" else "off"}"
+        "Google sign-in: ${if (accountSecret != null && googleVerifier != null) "on" else "off"}; " +
+            "browser sign-in: ${oidc?.providers?.joinToString { it.first } ?: "off"}; sync: ${if (syncStore != null) "on" else "off"}"
     }
 
     // Inference is CPU-bound and parallel runs thrash the CPU (measured: two
@@ -973,8 +1013,20 @@ fun Application.module(
             rateLimiter(limit = 10, refillPeriod = 60.seconds)
             requestKey { call -> call.clientLimitKey() }
         }
+        // A signed-in app syncs at start and a few seconds after the learner
+        // stops; a family behind one address still fits.
+        register(RateLimitName("sync")) {
+            rateLimiter(limit = 60, refillPeriod = 60.seconds)
+            requestKey { call -> call.clientLimitKey() }
+        }
         // Content is read-heavy and cacheable; a modest per-IP budget stops a
         // single client scraping the catalogue page by page (SEC-13).
+        // A tutor turn is a model call: a learner speaks every few seconds at most,
+        // and a classroom behind one address still fits.
+        register(RateLimitName("tutor")) {
+            rateLimiter(limit = 20, refillPeriod = 60.seconds)
+            requestKey { call -> call.clientLimitKey() }
+        }
         register(RateLimitName("content")) {
             rateLimiter(limit = 240, refillPeriod = 60.seconds)
             requestKey { call -> call.clientLimitKey() }
@@ -1096,7 +1148,7 @@ fun Application.module(
                             HttpStatusCode.BadRequest,
                             ErrorResponse("X-Device-Id is required"),
                         )
-                    val me = withContext(Dispatchers.IO) { service.me(deviceId) }
+                    val me = withContext(Dispatchers.IO) { service.me(deviceId, call.sessionOrNull()) }
                     call.response.header(HttpHeaders.CacheControl, "no-store")
                     call.respond(me.toResponse())
                 }
@@ -1106,6 +1158,150 @@ fun Application.module(
             // personal data: `auth/google` signs in with a Google account
             // chosen on the device and moves the account here, so the learner's
             // profile follows the person.
+            // The conversation tutor (docs/TUTOR-CHAT-CONTRACT.md). Every turn is a
+            // model call, so it needs the client key, an install id and a place in
+            // the daily budgets; unless enabled it is off (503) and the app hides it.
+            route("/tutor") {
+                rateLimit(RateLimitName("product")) {
+                    get {
+                        if (!call.apiKeyAuthorized(apiKey)) {
+                            return@get call.respond(HttpStatusCode.Unauthorized, ErrorResponse("Unauthorized"))
+                        }
+                        val chat = tutor ?: return@get call.respond(
+                            HttpStatusCode.ServiceUnavailable,
+                            TutorError("The tutor is not configured", "tutor_off"),
+                        )
+                        val device = call.deviceIdOrNull() ?: return@get call.respond(
+                            HttpStatusCode.BadRequest,
+                            TutorError("X-Device-Id is required", "bad_request"),
+                        )
+                        call.response.header(HttpHeaders.CacheControl, "no-store")
+                        call.respond(
+                            chat.status(
+                                device,
+                                call.request.queryParameters["goals"]?.toIntOrNull() ?: 0,
+                                call.request.headers[TUTOR_PATRON_HEADER],
+                            ),
+                        )
+                    }
+                    // The instructions alone, for a learner whose own key pays: no model
+                    // call and nothing secret, so it is served even with the tutor off.
+                    get("/prompt") {
+                        if (!call.apiKeyAuthorized(apiKey)) {
+                            return@get call.respond(HttpStatusCode.Unauthorized, ErrorResponse("Unauthorized"))
+                        }
+                        val query = call.request.queryParameters
+                        val prompt = tutorPrompt(
+                            assetsDir,
+                            tutor?.config ?: TutorConfig(),
+                            query["course"].orEmpty(),
+                            query["native"].orEmpty(),
+                            query["unit"].orEmpty(),
+                        ) ?: return@get call.respond(HttpStatusCode.NotFound, TutorError("No such unit", "unknown_unit"))
+                        call.respond(prompt)
+                    }
+                }
+                rateLimit(RateLimitName("tutor")) {
+                    post("/chat") {
+                        if (!call.apiKeyAuthorized(apiKey)) {
+                            return@post call.respond(HttpStatusCode.Unauthorized, ErrorResponse("Unauthorized"))
+                        }
+                        val chat = tutor ?: return@post call.respond(
+                            HttpStatusCode.ServiceUnavailable,
+                            TutorError("The tutor is not configured", "tutor_off"),
+                        )
+                        val device = call.deviceIdOrNull() ?: return@post call.respond(
+                            HttpStatusCode.BadRequest,
+                            TutorError("X-Device-Id is required", "bad_request"),
+                        )
+                        val request = runCatching { call.receive<TutorChatRequest>() }.getOrNull()
+                            ?: return@post call.respond(HttpStatusCode.BadRequest, TutorError("Malformed request", "bad_request"))
+                        val ip = call.clientLimitKey()
+                        val patronCode = call.request.headers[TUTOR_PATRON_HEADER]
+                        val result = withContext(Dispatchers.IO) { chat.chat(device, ip, request, patronCode) }
+                        call.response.header(HttpHeaders.CacheControl, "no-store")
+                        when (result) {
+                            is TutorResult.Ok -> call.respond(result.response)
+                            is TutorResult.Refused -> call.respond(HttpStatusCode.fromValue(result.status), result.error)
+                            is TutorResult.Patron -> call.respond(result.response)
+                        }
+                    }
+                    // The optional cloud voice: one request hears the learner, asks the tutor and
+                    // answers the reply's audio as it is made. Off (503 `voice_off`) unless GLOSSO_TUTOR_VOICE=1.
+                    post("/voice") {
+                        if (!call.apiKeyAuthorized(apiKey)) {
+                            return@post call.respond(HttpStatusCode.Unauthorized, ErrorResponse("Unauthorized"))
+                        }
+                        val chat = tutor ?: return@post call.respond(
+                            HttpStatusCode.ServiceUnavailable,
+                            TutorError("The tutor is not configured", "tutor_off"),
+                        )
+                        val voice = chat.voice ?: return@post call.respond(
+                            HttpStatusCode.ServiceUnavailable,
+                            TutorError("The cloud voice is not configured", "voice_off"),
+                        )
+                        val device = call.deviceIdOrNull() ?: return@post call.respond(
+                            HttpStatusCode.BadRequest,
+                            TutorError("X-Device-Id is required", "bad_request"),
+                        )
+                        val request = runCatching { call.receive<TutorVoiceRequest>() }.getOrNull()
+                            ?: return@post call.respond(HttpStatusCode.BadRequest, TutorError("Malformed request", "bad_request"))
+                        val ip = call.clientLimitKey()
+                        val patronCode = call.request.headers[TUTOR_PATRON_HEADER]
+                        val result = withContext(Dispatchers.IO) { voice.turn(chat, device, ip, request, patronCode) }
+                        call.response.header(HttpHeaders.CacheControl, "no-store")
+                        when (result) {
+                            is VoiceResult.Refused -> call.respond(HttpStatusCode.fromValue(result.status), result.error)
+                            is VoiceResult.Ok -> {
+                                // The turn's text travels in a header so the body can be the audio alone, playable as it arrives.
+                                val turn = Json.encodeToString(TutorVoiceTurn.serializer(), result.turn)
+                                call.response.header(TUTOR_TURN_HEADER, java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(turn.toByteArray()))
+                                val audio = result.audio
+                                if (audio == null) {
+                                    call.respondBytes(ByteArray(0), ContentType.Audio.MPEG)
+                                } else {
+                                    call.respondOutputStream(ContentType.Audio.MPEG) {
+                                        audio.use { input ->
+                                            val buffer = ByteArray(4096)
+                                            while (true) {
+                                                val read = input.read(buffer)
+                                                if (read < 0) break
+                                                write(buffer, 0, read)
+                                                flush()
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                // A patron pass bought through Google Play becomes a patron code. Google is
+                // asked each time, so the tight account budget keeps it from being hammered.
+                rateLimit(RateLimitName("account")) {
+                    post("/patron/play") {
+                        if (!call.apiKeyAuthorized(apiKey)) {
+                            return@post call.respond(HttpStatusCode.Unauthorized, ErrorResponse("Unauthorized"))
+                        }
+                        val chat = tutor ?: return@post call.respond(
+                            HttpStatusCode.ServiceUnavailable,
+                            TutorError("The tutor is not configured", "tutor_off"),
+                        )
+                        val request = runCatching { call.receive<PlayRedeemRequest>() }.getOrNull()
+                            ?: return@post call.respond(HttpStatusCode.BadRequest, TutorError("Malformed request", "bad_request"))
+                        val result = withContext(Dispatchers.IO) { chat.redeemPlay(request) }
+                        call.response.header(HttpHeaders.CacheControl, "no-store")
+                        when (result) {
+                            is TutorResult.Patron -> call.respond(result.response)
+                            is TutorResult.Refused -> call.respond(HttpStatusCode.fromValue(result.status), result.error)
+                            is TutorResult.Ok -> call.respond(result.response)
+                        }
+                    }
+                }
+            }
+
+            syncRoutes(accountService, syncStore, oidc)
+
             rateLimit(RateLimitName("account")) {
                 post("/auth/google/nonce") {
                     val service = accountService?.takeIf { it.googleSignInEnabled }
@@ -1143,12 +1339,12 @@ fun Application.module(
                     val result = withContext(Dispatchers.IO) { service.signInWithGoogle(deviceId, idToken) }
                     call.response.header(HttpHeaders.CacheControl, "no-store")
                     when (result) {
-                        is GoogleSignInResult.SignedIn -> call.respond(result.me.toResponse())
-                        GoogleSignInResult.InvalidToken -> call.respond(
+                        is SignInResult.SignedIn -> call.respond(result.toResponse())
+                        SignInResult.InvalidToken -> call.respond(
                             HttpStatusCode.Unauthorized,
                             ErrorResponse("Invalid Google sign-in"),
                         )
-                        GoogleSignInResult.Conflict -> call.respond(
+                        SignInResult.Conflict -> call.respond(
                             HttpStatusCode.Conflict,
                             ErrorResponse("This device is linked to another Google account"),
                         )
@@ -1171,6 +1367,9 @@ fun Application.module(
                         withContext(Dispatchers.IO) {
                             mirror?.erase(deviceId)
                             analytics?.deleteDevice(deviceId)
+                            // The signed-in account may live on another device's row: it goes too,
+                            // with its sessions and synced progress, and signs every device out.
+                            accountService?.sessionUser(call.sessionOrNull())?.let { syncStore?.deleteAccount(it) }
                             store.deleteUser(deviceId)
                         }
                     } catch (e: Exception) {
@@ -1389,6 +1588,11 @@ fun Application.module(
                             timings,
                         )
                     }
+                    // Only a course sentence names its level; the level bands alone judge it, since
+                    // measuring the reference clip would mean fetching and aligning it on every take.
+                    val sentenceFluency = request.level?.let { level ->
+                        audioPcm?.let { SentenceFluency.assess(request.text, scoredIpa, timings, it, audioSampleRate, level, result.completeness) }
+                    }
                     val feedback = FeedbackAssembler.assemble(
                         text = request.text,
                         expectedIpa = scoredIpa,
@@ -1401,6 +1605,7 @@ fun Application.module(
                         fluency = cheap?.fluency,
                         acoustics = cheap?.acoustics.orEmpty(),
                         quality = quality,
+                        sentenceFluency = sentenceFluency,
                     ).copy(accentMatch = multi?.toModel(accentTarget))
                     scoreOk.increment()
 
@@ -2026,6 +2231,22 @@ fun Application.module(
                         ProfileSyncResponse(accepted = true, needs = derived.map { it.toRef() }),
                     )
                 }
+            }
+
+            // Admin: a patron code for a supporter, valid for `days` (default 31).
+            // Nothing is stored: the code carries its last day and a signature.
+            post("/admin/tutor/patron-codes") {
+                if (!call.adminAuthorized(adminToken)) {
+                    return@post call.respond(HttpStatusCode.Unauthorized, ErrorResponse("Unauthorized"))
+                }
+                val codes = tutor?.patronCodes ?: return@post call.respond(
+                    HttpStatusCode.ServiceUnavailable,
+                    ErrorResponse("Patron codes are not configured"),
+                )
+                val days = call.request.queryParameters["days"]?.toLongOrNull()?.coerceIn(1, 3660) ?: 31
+                val lastDay = java.time.LocalDate.now(java.time.ZoneOffset.UTC).plusDays(days)
+                call.response.header(HttpHeaders.CacheControl, "no-store")
+                call.respond(mapOf("code" to codes.issue(lastDay), "lastDay" to lastDay.toString()))
             }
 
             // Admin: run the Demand Aggregator now instead of waiting for the

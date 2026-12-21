@@ -621,13 +621,9 @@
     <string name="settings_account">Account</string>
     <string name="settings_recovery">Change phone</string>
     <string name="settings_recovery_subtitle">Take your account with you to a new phone</string>
-    <string name="recovery_title">Change phone</string>
     <string name="recovery_intro">Link your account to Google so it moves with you to a new phone.</string>
-    <string name="google_section">With your Google account</string>
-    <string name="google_desc">Pick one of the Google accounts on this phone, no passwords. On the new phone, do the same with the same account.</string>
     <string name="google_linked">Linked to %1$s. On the new phone, sign in with this same account.</string>
     <string name="google_continue">Continue with Google</string>
-    <string name="google_privacy">We only keep the ID Google assigns to your account, not your email or name. No access to Gmail or Drive.</string>
     <string name="google_success">Done. Your account now goes with your Google account.</string>
     <string name="google_error_no_account">There is no Google account on this phone. Add one in the system settings.</string>
     <string name="google_error_failed">Could not sign in with Google. Try again.</string>
@@ -669,7 +665,6 @@
     <string name="usage_consent_body_linked">If you accept, Glosso sends usage statistics, such as finished lessons, score bands and technical crash reports, to our own servers, linked to a random installation id, to improve the course. No audio, no ads. The app works the same if you decline, and you can change this at any time in Settings. If you are under 16, please tap Decline.</string>
     <string name="settings_account_delete">Delete my account and data</string>
     <string name="settings_account_delete_title">Delete your account?</string>
-    <string name="settings_account_delete_body">This permanently erases from our servers your account, your Google link, your profile, any benefits tied to the account and your usage data. It cannot be undone. Lessons and progress stored on this phone stay until you uninstall the app.</string>
     <string name="settings_account_delete_confirm">Delete</string>
     <string name="settings_account_delete_cancel">Cancel</string>
     <string name="settings_account_deleted">Your account and data were deleted.</string>
@@ -686,4 +681,18 @@
     <string name="reminder_settings_toggle">Daily notification</string>
     <string name="reminder_settings_time">Time</string>
     <string name="reminder_time_ok">Done</string>
+
+    <!-- Onboarding for the English course -->
+    <string name="onboarding_course_title">English from A1 to C1, speaking from the first unit.</string>
+    <string name="onboarding_course_body">A free, open source course from A1 to C1. Each unit is an episode you listen to, understand and say out loud, and Glosso shows which sounds to work on.</string>
+    <string name="onboarding_course_how_body">Each unit follows a year in Bristol, always in the same steps.</string>
+    <string name="onboarding_course_how_listen_title">Listen to the episode</string>
+    <string name="onboarding_course_how_listen_detail">A short scene in English, with its translation when you need it.</string>
+    <string name="onboarding_course_how_practice_title">Understand and practice</string>
+    <string name="onboarding_course_how_practice_detail">Find the rule in the examples, then quick exercises that fix it.</string>
+    <string name="onboarding_course_how_speak_title">Say it out loud</string>
+    <string name="onboarding_course_how_speak_detail">You rehearse the scene and Glosso shows which sound to work on.</string>
+    <string name="onboarding_place_title">Where do you start?</string>
+    <string name="onboarding_place_body">A short test of about 12 questions (5 minutes) starts the course at your level. You can take it again later from Lessons.</string>
+    <string name="onboarding_place_zero">I'm starting from zero</string>
 </resources>

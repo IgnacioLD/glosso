@@ -1,18 +1,22 @@
-Glosso ist ein Sprachkurs, der deine Aussprache wirklich misst. Er hört jeden Versuch, erkennt die Laute, die du tatsächlich gesprochen hast, vergleicht sie mit den erwarteten und sagt dir genau, welchen Laut du verbessern solltest.
-
-Kurse: Englisch (britisch und amerikanisch, A1 bis B2), Russisch (A1 bis B2) und Spanisch (A1). Russisch und Spanisch sind noch experimentell.
+Glosso ist ein kostenloser Open-Source-Englischkurs, in dem du vom ersten Tag an sprichst. 72 Einheiten führen dich von A1 bis C1 durch ein Jahr in Bristol: Jede Einheit ist eine Folge, die du hörst, verstehst, übst und dann laut sprichst, mit Rückmeldung zu deiner Aussprache Laut für Laut.
 
 <b>Was du bekommst</b>
 <ul>
-<li>Lektionen mit Dialogen, Geschichten, Wortschatz und Übungen, mit Audio.</li>
+<li>Ein vollständiger Englischkurs von A1 bis C1: 72 Einheiten, jede eine Folge derselben Geschichte, mit aufgenommenem Audio.</li>
+<li>Jede Einheit in denselben Schritten: die Folge, Beispiele, an denen du die Regel selbst findest, eine kurze Erklärung mit Satzdiagrammen, Übungen, ein Laut zum Hören und Sprechen, eine Probe der Szene laut und eine schnelle Flüssigkeitsrunde.</li>
+<li>Erklärungen auf Deutsch, Englisch, Spanisch, Französisch, Russisch, Hindi oder Arabisch.</li>
+<li>Ein kurzer Einstufungstest (etwa 12 Fragen), um auf deinem Niveau zu beginnen, oder du fängst bei null an. Die Einheiten unter deinem Niveau bleiben offen.</li>
 <li>Rückmeldung zur Aussprache für jeden Laut: perfekt, knapp oder verfehlt, mit deinem Laut neben dem erwarteten.</li>
-<li>Verteilte Wiederholung der Wörter und Laute, die dir am schwersten fallen.</li>
+<li>Lektionen nach Thema, freies Üben und verteilte Wiederholung der Laute, die dir am schwersten fallen, in der Bibliothek.</li>
 <li>Optionale Offline-Bewertung für Englisch: Lade das Modell herunter (etwa 350 MB) oder importiere es aus einer Datei, dann wird jeder Versuch auf dem Handy mit derselben Engine bewertet, die auch der Server nutzt.</li>
-<li>Lektionen herunterladen und ohne Verbindung lernen.</li>
 </ul>
+
+Ein gesprochenes Gespräch mit einem Tutor am Ende jeder Einheit kommt bald; es ist noch nicht in der App.
+
+Außerdem in Glosso: Lektionen nach Thema auf Russisch (A1 bis B2) und Spanisch (A1), noch experimentell.
 
 <b>Kostenlos und Open Source</b>
 Glosso ist für alle kostenlos, ohne Bezahlversion und ohne Werbung. Die App und ihr Server sind freie Software unter der GNU AGPL v3 oder neuer. Unterstützung ist eine freiwillige Spende.
 
 <b>Netzwerk und Datenschutz</b>
-Die Lektionen und, ohne das Offline-Modell, die Bewertung der Aussprache kommen vom Glosso-Server, dessen Quellcode im selben Repository liegt und selbst gehostet werden kann. In dieser Version sind Nutzungsstatistiken aus, bis du sie in den Einstellungen einschaltest; dann gehen sie nur an den Glosso-Server, ohne SDKs von Dritten. Die F-Droid-Version enthält keine Google-Bibliotheken.
+Der Kurs, die Lektionen und, ohne das Offline-Modell, die Bewertung der Aussprache kommen vom Glosso-Server, dessen Quellcode im selben Repository liegt und selbst gehostet werden kann. Eine Einheit, die du einmal geöffnet hast, bleibt auf dem Handy. In dieser Version sind Nutzungsstatistiken aus, bis du sie in den Einstellungen einschaltest; dann gehen sie nur an den Glosso-Server, ohne SDKs von Dritten. Die F-Droid-Version enthält keine Google-Bibliotheken.

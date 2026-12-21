@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="course_jump_offer">यहाँ तक पहुँचने के लिए छोटा टेस्ट दें</string>
+    <string name="course_jump_locked">यह यूनिट पिछली यूनिट पूरी करने पर खुलती है। अगर आपको पहले का सब आता है, तो एक छोटे टेस्ट में दिखाइए और सीधे यहाँ आ जाइए।</string>
+    <string name="course_jump_eyebrow">आगे बढ़ने का टेस्ट</string>
+    <string name="course_jump_pass_title">यूनिट खुल गई</string>
+    <string name="course_jump_pass_body">आपके %1$d% जवाब सही हैं। पिछली यूनिटें वहीं हैं, जब चाहें दोहरा लें।</string>
+    <string name="course_jump_fail_title">अभी नहीं</string>
+    <string name="course_jump_fail_body">आपके %1$d% जवाब सही हैं, जबकि %2$d% चाहिए। पिछली यूनिटें जारी रखें या फिर से कोशिश करें।</string>
+    <string name="course_jump_open">यूनिट पर जाएँ</string>
+    <string name="course_jump_retry">फिर से कोशिश करें</string>
+    <string name="course_jump_back">यूनिट पर वापस</string>
+    <string name="course_jump_level">छोटा टेस्ट देकर %1$s से शुरू करें</string>
+    <string name="course_done_title">यूनिट पूरी हुई</string>
+    <string name="course_done_can">अब आप यह कर सकते हैं</string>
+    <string name="course_done_next">आगे: %1$s</string>
+    <string name="course_done_extras">इस यूनिट की अतिरिक्त सामग्री देखें</string>
+    <string name="course_task_say">अपना हिस्सा ज़ोर से बोलें (%2$d में से %1$d)</string>
+    <string name="course_jump_part_title">आप %1$s से शुरू करेंगे</string>
+    <string name="course_jump_part_body">आपने दिखा दिया कि %1$s से पहले का सब आपको आता है। %1$s में आपके %2$d% जवाब सही हैं, जबकि %3$d% चाहिए, इसलिए आप वहीं से आगे बढ़ेंगे।</string>
+</resources>

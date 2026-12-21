@@ -11,6 +11,7 @@ import com.glosso.engine.model.PhoneticProfileModel
 import com.glosso.engine.model.PronunciationFeedback
 import com.glosso.engine.model.PronunciationQualityModel
 import com.glosso.engine.model.ProsodyBonusModel
+import com.glosso.engine.model.SentenceFluencyModel
 import com.glosso.engine.model.StressReportModel
 import com.glosso.engine.model.WordFeedbackModel
 
@@ -40,6 +41,7 @@ object FeedbackAssembler {
         acoustics: List<PhoneAcousticsModel> = emptyList(),
         quality: PronunciationQualityModel? = null,
         prosody: ProsodyBonusModel? = null,
+        sentenceFluency: SentenceFluencyModel? = null,
     ): PronunciationFeedback {
         val letters = PhoneticComparator.generateLetterFeedback(
             text = text,
@@ -101,6 +103,7 @@ object FeedbackAssembler {
             acoustics = acoustics,
             quality = quality,
             prosody = prosody,
+            sentenceFluency = sentenceFluency,
             alignment = result.alignment.map { match ->
                 PhonemeMatchModel(
                     expected = match.expected,

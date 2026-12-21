@@ -70,6 +70,11 @@ data class ScoreRequest(
      * other server ignores the field.
      */
     val accentIpa: Map<String, String> = emptyMap(),
+    /**
+     * The level of the course unit the sentence belongs to: the scorer then also says how the
+     * sentence flowed (`PronunciationFeedback.sentenceFluency`). A server from before the field ignores it.
+     */
+    val level: String? = null,
 )
 
 /** Body of GET /v1/accents: only what the client needs from it. */
@@ -102,6 +107,47 @@ data class GoogleSignInNonceResponse(
 data class GoogleSignInRequest(
     val idToken: String,
 )
+
+/** A sign-in answer: the `/v1/me` snapshot, and the session this device syncs with (null from a server without sync). */
+@Serializable
+data class SignedIn(
+    val linkedAccounts: List<String>? = null,
+    val session: String? = null,
+)
+
+/** A sign-in the server offers in the browser (`GET /v1/auth/providers`); [name] goes on the button. */
+@Serializable
+data class SignInProvider(val id: String, val name: String)
+
+@Serializable
+private data class SignInProviders(val providers: List<SignInProvider> = emptyList())
+
+@Serializable
+private data class BrowserSignInStart(val challenge: String, val returnTo: String)
+
+@Serializable
+private data class BrowserSignInUrl(val url: String)
+
+@Serializable
+private data class BrowserSignInFinish(val code: String, val verifier: String)
+
+/** One synced record as the server holds it. */
+@Serializable
+data class RemoteRecord(val version: Long, val body: String)
+
+/** One record to store: [body] on top of the version [base] it was merged with (0: there was none). */
+@Serializable
+data class RecordPush(val base: Long, val body: String)
+
+@Serializable
+private data class SyncPull(val records: Map<String, RemoteRecord> = emptyMap())
+
+@Serializable
+private data class SyncPushBody(val records: Map<String, RecordPush>)
+
+/** The records another device changed meanwhile, as they are now: merge again and push again. */
+@Serializable
+data class SyncPushed(val conflicts: Map<String, RemoteRecord> = emptyMap())
 
 /**
  * One usage event for `POST /v1/events`. The device id travels in the header;
@@ -163,6 +209,8 @@ class GlossoApi(
     private val scope: ContentScope,
     /** The web's statistics: the server stores them with no install id (`X-Analytics: anonymous`). */
     private val anonymousAnalytics: Boolean = false,
+    /** The session of a signed-in learner, sent only on the account and sync calls; null when signed out. */
+    private val session: () -> String? = { null },
 ) {
 
     /** The server and course this client last used, to notice a switch (see [baseUrl]). */
@@ -256,6 +304,8 @@ class GlossoApi(
             retryIf(maxRetries = 2) { request, response ->
                 retriesRequest(request.method) && response.status.value in 500..599
             }
+            // The plugin retries every failed exchange unless told otherwise, posts included.
+            retryOnExceptionIf(maxRetries = 2) { _, _ -> false }
             exponentialDelay(base = 2.0, maxDelayMs = 4_000)
         }
     }.also { client ->
@@ -354,6 +404,7 @@ class GlossoApi(
     suspend fun me(): AccountState =
         client.get("$baseUrl/v1/me") {
             headers { append(HttpHeaders.CacheControl, "no-cache") }
+            signedIn()
         }.successBody()
 
     /**
@@ -437,11 +488,57 @@ class GlossoApi(
      * moves here. Answers the `/v1/me` snapshot;
      * 401 is a rejected token and 409 a device linked to another Google account.
      */
-    suspend fun signInWithGoogle(idToken: String): AccountState =
+    suspend fun signInWithGoogle(idToken: String): SignedIn =
         client.post("$baseUrl/v1/auth/google") {
             noCache()
             contentType(ContentType.Application.Json)
             setBody(GoogleSignInRequest(idToken))
+        }.successBody()
+
+    /** The sign-ins this server offers in the browser; none from a server that has no such thing. */
+    suspend fun signInProviders(): List<SignInProvider> =
+        client.get("$baseUrl/v1/auth/providers") { noCache() }.successBody<SignInProviders>().providers
+
+    /**
+     * Starts a browser sign-in with [provider] and answers the page to open.
+     * [challenge] is the S256 of a verifier only this device holds; the browser
+     * comes back to [returnTo] with a one-time code for [finishBrowserSignIn].
+     */
+    suspend fun startBrowserSignIn(provider: String, challenge: String, returnTo: String): String =
+        client.post("$baseUrl/v1/auth/oidc/$provider/start") {
+            noCache()
+            contentType(ContentType.Application.Json)
+            setBody(BrowserSignInStart(challenge, returnTo))
+        }.successBody<BrowserSignInUrl>().url
+
+    /** 401 is a code that is not this device's, used or expired; 409 a device linked to another account of the provider. */
+    suspend fun finishBrowserSignIn(code: String, verifier: String): SignedIn =
+        client.post("$baseUrl/v1/auth/oidc/finish") {
+            noCache()
+            contentType(ContentType.Application.Json)
+            setBody(BrowserSignInFinish(code, verifier))
+        }.successBody()
+
+    /** Ends [session] on the server. The caller forgets it whatever the answer. */
+    suspend fun signOut(session: String): Boolean =
+        client.delete("$baseUrl/v1/session") {
+            noCache()
+            headers { append(HttpHeaders.Authorization, "Bearer $session") }
+        }.status.isSuccess()
+
+    /** Every synced record of the signed-in account. 401: the session is over; 404 or 503: this server does not sync. */
+    suspend fun syncPull(): Map<String, RemoteRecord> =
+        client.get("$baseUrl/v1/sync") {
+            noCache()
+            signedIn()
+        }.successBody<SyncPull>().records
+
+    suspend fun syncPush(records: Map<String, RecordPush>): SyncPushed =
+        client.post("$baseUrl/v1/sync") {
+            noCache()
+            signedIn()
+            contentType(ContentType.Application.Json)
+            setBody(SyncPushBody(records))
         }.successBody()
 
     /** Sends a batch of usage events, stamped with the device clock now, and answers the HTTP status. */
@@ -456,9 +553,12 @@ class GlossoApi(
     suspend fun deleteEvents(): Boolean =
         client.delete("$baseUrl/v1/events") { noCache() }.status.isSuccess()
 
-    /** Erases this device's account, its Google link and its usage events on the server. */
+    /** Erases this device's account, the signed-in account with its synced progress, and this device's usage events on the server. */
     suspend fun deleteAccount(): Boolean =
-        client.delete("$baseUrl/v1/account") { noCache() }.status.isSuccess()
+        client.delete("$baseUrl/v1/account") {
+            noCache()
+            signedIn()
+        }.status.isSuccess()
 
     /** Sends a crash or error trace and answers the HTTP status. */
     suspend fun sendCrashTrace(trace: CrashTrace): Int =
@@ -669,7 +769,7 @@ class GlossoApi(
         runCatching { manifest() }
     }
 
-    fun assetUrl(path: String): String {
+    fun assetUrl(path: String, language: String = this.language): String {
         if (path.isBlank()) return ""
         val base = baseUrl // first: a server switch resets the version read below
         val suffix = if (assetVersion.isEmpty()) "" else "?v=$assetVersion"
@@ -696,6 +796,17 @@ class GlossoApi(
         client.get(assetUrl(path)) {
             headers { append(HttpHeaders.CacheControl, "no-cache") }
         }.body()
+
+    /**
+     * A text asset (a course file), or null when the server has none (404), so a
+     * missing file is told apart from no connection, which throws.
+     */
+    suspend fun assetTextOrNull(path: String, language: String = this.language): String? {
+        val response = client.get(assetUrl(path, language)) { noCache() }
+        if (response.status == HttpStatusCode.NotFound) return null
+        if (!response.status.isSuccess()) throw ApiStatusException(response.status.value)
+        return response.bodyAsText()
+    }
 
     /**
      * Content length of an asset, used to estimate a download before it starts.
@@ -730,6 +841,10 @@ class GlossoApi(
     private suspend inline fun <reified T> io.ktor.client.statement.HttpResponse.successBody(): T {
         if (!status.isSuccess()) throw ApiStatusException(status.value)
         return body()
+    }
+
+    private fun io.ktor.client.request.HttpRequestBuilder.signedIn() {
+        session()?.let { headers { append(HttpHeaders.Authorization, "Bearer $it") } }
     }
 
     private fun io.ktor.client.request.HttpRequestBuilder.noCache() {

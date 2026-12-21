@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="course_offline_sheet">Offline-Stufe</string>
+    <string name="course_offline_detail">Lade alle Einheiten dieser Stufe mit ihrem Audio auf dieses Gerät. Danach öffnet und spielt sie ohne Verbindung.</string>
+    <string name="course_offline_note">Alle Einheiten dieser Stufe öffnen und spielen ohne Verbindung.</string>
+    <string name="course_offline_stale">Der Kurs hat sich geändert, seit du diese Stufe heruntergeladen hast. Lade sie erneut herunter: Es wird nur das Neue geholt.</string>
+    <string name="course_offline_update">Erneut herunterladen</string>
+</resources>

@@ -1,18 +1,22 @@
-Glosso is a language course that measures your pronunciation for real. It listens to each take, recognizes the sounds you actually made, compares them with the expected ones and tells you exactly which sound to fix.
-
-Courses: English (British and American, A1 to B2), Russian (A1 to B2) and Spanish (A1). Russian and Spanish are still experimental.
+Glosso is a free, open source English course where you speak from day one. 72 units take you from A1 to C1 through a year in Bristol: each unit is an episode you listen to, understand, practice and then say out loud, with feedback on your pronunciation sound by sound.
 
 <b>What you get</b>
 <ul>
-<li>Lessons with dialogues, stories, vocabulary and exercises, with native-speaker style audio.</li>
+<li>A full English course, A1 to C1: 72 units, each one an episode of the same story, with recorded audio.</li>
+<li>Every unit in the same steps: the episode, examples to work out the rule, a short explanation with sentence diagrams, exercises, a sound to hear and say, a rehearsal of the scene out loud, and a quick fluency round.</li>
+<li>Explanations in English, Spanish, French, German, Russian, Hindi or Arabic.</li>
+<li>A short level test (about 12 questions) to start at your level, or start from zero. Every unit below your level stays open.</li>
 <li>Pronunciation feedback per sound: perfect, close or missed, with the sound you produced next to the one expected.</li>
-<li>Spaced review of the words and sounds you find hardest.</li>
+<li>Themed lessons, free practice and spaced review of the sounds you find hardest, in the Library.</li>
 <li>Optional offline scoring for English: download the scoring model (about 350 MB) or import it from a file, and every take is scored on the phone with the same engine the server runs.</li>
-<li>Download lessons to study with no connection.</li>
 </ul>
+
+A spoken conversation with a tutor at the end of each unit is coming soon; it is not in the app yet.
+
+Also in Glosso: themed lessons in Russian (A1 to B2) and Spanish (A1), still experimental.
 
 <b>Free and open source</b>
 Glosso is free for everyone, with no paid tier and no ads. The app and its server are free software under the GNU AGPL v3 or later. Support is a voluntary donation.
 
 <b>Network and privacy</b>
-Lessons and, without the offline model, pronunciation scoring come from the Glosso server, whose source code is in the same repository and can be self-hosted. Usage statistics are off in this build until you turn them on in Settings; when on, they go only to Glosso's own server, with no third-party SDKs. The F-Droid build contains no Google libraries.
+The course, the lessons and, without the offline model, pronunciation scoring come from the Glosso server, whose source code is in the same repository and can be self-hosted. A unit you have opened once stays on the phone. Usage statistics are off in this build until you turn them on in Settings; when on, they go only to Glosso's own server, with no third-party SDKs. The F-Droid build contains no Google libraries.

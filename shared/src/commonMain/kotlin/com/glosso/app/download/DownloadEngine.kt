@@ -435,8 +435,9 @@ class DownloadEngine(
     }
 
     private fun publish() {
-        val snapshot = lock.withLock { DownloadsState(items.map { it.state() }) }
-        _state.value = snapshot
+        // Set under the lock too: publishers race (the caller of enqueue, the worker), and an older
+        // snapshot assigned last would stay until the next change, which may never come.
+        val snapshot = lock.withLock { DownloadsState(items.map { it.state() }).also { _state.value = it } }
         onChanged(snapshot)
     }
 

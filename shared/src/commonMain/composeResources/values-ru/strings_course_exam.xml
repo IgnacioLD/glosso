@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="exam_title">Экзамен уровня %1$s</string>
+    <string name="exam_intro_body">Тест по всему уровню, с вопросами из всех разделов. Вопросов: %1$d, время: около %2$d мин. До конца теста ответы не проверяются. Потом вы увидите, что усвоено и что стоит повторить. Следующий уровень остаётся открытым при любом результате.</string>
+    <string name="exam_start">Начать экзамен</string>
+    <string name="exam_again">Пройти ещё раз</string>
+    <string name="exam_see_latest">Посмотреть последний результат</string>
+    <string name="exam_results">Ваши результаты</string>
+    <string name="exam_latest_best">Последний: %1$d из %2$d · Лучший: %3$d из %4$d</string>
+    <string name="exam_map_hint">Весь уровень за десять-пятнадцать минут</string>
+    <string name="exam_done_title">Уровень %1$s пройден</string>
+    <string name="exam_score">Правильных ответов: %1$d из %2$d</string>
+    <string name="exam_best">Ваш лучший результат: %1$d из %2$d</string>
+    <string name="exam_all_held">Вы усвоили всё, о чём спрашивал экзамен. Целый уровень английского позади.</string>
+    <string name="exam_some_missed">Вы прошли весь уровень. Ниже видно, что стоит повторить и что усвоено, раздел за разделом. То, в чём вы ошиблись, вернётся в повторении с завтрашнего дня.</string>
+    <string name="exam_go_over">Стоит повторить</string>
+    <string name="exam_held">Что усвоено</string>
+    <string name="exam_unit_score">Раздел %1$d · верно %2$d из %3$d</string>
+    <string name="exam_open_unit">Повторить этот раздел</string>
+    <string name="exam_continue">Перейти к уровню %1$s</string>
+    <string name="exam_back_course">Вернуться к курсу</string>
+    <string name="exam_take">Пройти экзамен уровня %1$s</string>
+    <string name="exam_offer">Это был последний раздел уровня %1$s. Экзамен проходит по всему уровню и показывает, что стоит повторить. Он занимает десять-пятнадцать минут, а следующий уровень открыт в любом случае.</string>
+    <string name="grammar_title">Грамматика</string>
+    <string name="grammar_subtitle">Все правила курса, чтобы заглянуть в любой момент</string>
+    <string name="grammar_search">Искать в правилах</string>
+    <string name="grammar_no_match">Ни одно правило не подходит.</string>
+    <string name="grammar_partial">Поиск читает объяснение целиком в разделах, сохранённых на этом устройстве (%1$d), а в остальных (%2$d) только название и темы грамматики. Скачайте уровень, чтобы искать везде.</string>
+    <string name="grammar_practice">Потренировать это правило</string>
+    <string name="grammar_all">Все правила</string>
+    <string name="report_action">Сообщить об ошибке</string>
+    <string name="report_privacy">Отправляется только это сообщение, с вашего собственного почтового ящика. Удалите всё, чем не хотите делиться.</string>
+    <string name="report_prompt">Что не так? Напишите ниже, на своём языке:</string>
+    <string name="report_no_mail_title">Почтовое приложение не найдено</string>
+    <string name="report_no_mail_body">Скопируйте сообщение и отправьте его на %1$s оттуда, где вы пишете письма.</string>
+    <string name="report_copy">Скопировать текст</string>
+    <string name="fluency_flowing">Беглость: фраза прозвучала на одном дыхании.</string>
+    <string name="fluency_steady">Беглость: фраза держится.</string>
+    <string name="fluency_halting">Беглость: фраза пока звучит по кусочкам.</string>
+    <string name="fluency_pause_word">Внутри слова «%1$s» была пауза: попробуйте произнести его целиком.</string>
+    <string name="fluency_pause_after">После «%1$s» была пауза: попробуйте перейти к следующему слову без остановки.</string>
+    <string name="fluency_pause_group">В середине группы слов была пауза: попробуйте произнести их слитно.</string>
+    <string name="fluency_slower_than_model">Вы говорите медленнее записи: послушайте её ещё раз и попробуйте не отставать.</string>
+    <string name="fluency_slow">Вы говорите медленно: когда слова станут привычными, произнесите фразу чуть быстрее.</string>
+    <string name="fluency_pitch_rise">В записи голос в конце идёт вверх, а у вас он пошёл вниз.</string>
+    <string name="fluency_pitch_fall">В записи голос в конце идёт вниз, а у вас он пошёл вверх.</string>
+</resources>

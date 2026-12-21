@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="course_offline_sheet">مستوى بلا اتصال</string>
+    <string name="course_offline_detail">نزّل كل وحدات هذا المستوى مع صوتها على هذا الجهاز. بعدها يُفتح ويعمل بلا اتصال.</string>
+    <string name="course_offline_note">تُفتح كل وحدات هذا المستوى وتعمل بلا اتصال.</string>
+    <string name="course_offline_stale">تغيّرت الدورة منذ أن نزّلت هذا المستوى. نزّله مرة أخرى: لن يُنزَّل إلا الجديد.</string>
+    <string name="course_offline_update">التنزيل مرة أخرى</string>
+</resources>

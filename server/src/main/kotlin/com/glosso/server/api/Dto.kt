@@ -57,6 +57,12 @@ data class ScoreRequest(
      * reading that every system realizes in its own accent.
      */
     val accentIpa: Map<String, String> = emptyMap(),
+    /**
+     * The CEFR level ("A1".."C1") of the course unit the sentence belongs to. When sent with
+     * audio, the answer carries `sentenceFluency`, judged for that level; apps from before
+     * the field do not send it and get the answer they always got.
+     */
+    val level: String? = null,
 )
 
 /**

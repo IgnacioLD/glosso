@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="review_title">Wiederholung</string>
+    <string name="review_due">%1$d für heute</string>
+    <string name="review_none">Heute gibt es nichts zu wiederholen.</string>
+    <string name="review_next">Das Nächste kommt %1$s.</string>
+    <string name="review_when_tomorrow">morgen</string>
+    <string name="review_when_today">heute</string>
+    <plurals name="review_when_days">
+        <item quantity="one">in %1$d Tag</item>
+        <item quantity="other">in %1$d Tagen</item>
+    </plurals>
+    <string name="review_kind_word">Wort</string>
+    <string name="review_meaning_prompt">Was bedeutet das?</string>
+    <string name="review_done_title">Wiederholung abgeschlossen</string>
+    <string name="review_done_score">%1$d von %2$d richtig.</string>
+    <string name="review_done_missed">Was du nicht gewusst hast, kommt morgen wieder.</string>
+    <string name="review_more">Heute noch offen: %1$d</string>
+    <string name="review_another">Noch eine Runde</string>
+    <string name="review_caught_up">Das ist alles für heute.</string>
+    <string name="review_unit_words">Die Wörter dieser Einheit kommen in deinen Wiederholungen wieder, jeden Tag ein paar.</string>
+
+    <string name="vocab_title">Wortschatz</string>
+    <string name="vocab_met">Gesehene Wörter: %1$d</string>
+    <string name="vocab_known">Gelernt: %1$d</string>
+    <string name="vocab_states_help">Neu: noch nicht wiederholt. In Wiederholung: Sie kommen in deinen Wiederholungen wieder. Gelernt: Du hast dich nach einer Woche oder mehr daran erinnert.</string>
+    <string name="vocab_search">Wort suchen</string>
+    <string name="vocab_no_match">Kein Wort passt.</string>
+    <string name="vocab_empty">Hier sammeln sich die Wörter jeder Einheit, die du abschließt, und kommen in deinen Wiederholungen wieder.</string>
+    <string name="vocab_no_meanings">Die Wörter dieses Kurses haben noch keine Übersetzung in deiner Sprache und werden deshalb nicht wiederholt.</string>
+    <string name="vocab_state_new">Neu</string>
+    <string name="vocab_state_learning">In Wiederholung</string>
+    <string name="vocab_state_known">Gelernt</string>
+    <string name="vocab_next_review">Nächste Wiederholung: %1$s</string>
+    <string name="vocab_retired">Es kommt in deinen Wiederholungen nicht mehr vor.</string>
+    <string name="vocab_mark_known">Kann ich schon</string>
+    <string name="vocab_bring_back">Noch einmal wiederholen</string>
+
+    <string name="learn_title">So lernst du wirklich</string>
+    <string name="learn_lead">Glosso allein bringt dir kein Englisch bei. Keine App kann das.</string>
+    <string name="learn_what">Eine Sprache lernt man, indem man viel davon hört und liest, und zwar Dinge, die man fast ganz versteht und die einem gefallen. Das nennt man verständlichen Input: Du folgst dem Geschehen, und die neuen Wörter bleiben nach und nach hängen.</string>
+    <string name="learn_how">Also außerhalb von Glosso, jeden Tag ein wenig:</string>
+    <string name="learn_series">Serien und Filme auf Englisch, auch mit englischen Untertiteln</string>
+    <string name="learn_podcasts">Podcasts für Lernende, langsam gesprochen</string>
+    <string name="learn_readers">Lektüren in einfacher Sprache: kurze Bücher für dein Niveau</string>
+    <string name="learn_music">Lieder, mit dem Text vor Augen</string>
+    <string name="learn_close">Fünfzehn Minuten am Tag bringen mehr als zwei Stunden am Sonntag. Glosso gibt dir die Struktur, die Übung und den Anstoß, es laut zu sagen; die Stunden mit Englisch kommen von dir.</string>
+    <string name="learn_c1">Du bist weit gekommen. Ab B2 lernt man eine Sprache vor allem, indem man sie benutzt. Auf C1 gibt dir dieser Kurs Struktur, Genauigkeit und die Feinheiten (Register, Nuancen, feste Wendungen, Aussprache), aber er ist nur ein kleiner Teil des Weges: Der Rest sind Stunden mit echtem Englisch.</string>
+    <string name="learn_c1_do">Bücher und lange Artikel, Filme und Serien ohne Untertitel für Lernende, Podcasts und Vorträge für Muttersprachler, Gespräche und regelmäßiges Schreiben, über Dinge, die dir wichtig sind.</string>
+</resources>

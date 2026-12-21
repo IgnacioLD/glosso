@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_row_title">احفظ تقدّمك</string>
+    <string name="sync_row_subtitle">اختياري: سجّل الدخول ليبقى آمنًا وعلى جميع أجهزتك</string>
+    <string name="sync_row_signed_in">يُحفظ تقدّمك في حسابك</string>
+    <string name="sync_intro">إذا سجّلت الدخول، يُحفظ تقدّمك في الدورة وكلمات المراجعة في حسابك وينتقل معك إلى كل هاتف أو جهاز لوحي أو متصفح تسجّل الدخول فيه. هذا اختياري: يعمل Glosso بالطريقة نفسها دون حساب.</string>
+    <string name="sync_continue_with">المتابعة باستخدام %1$s</string>
+    <string name="sync_browser_note">يُفتح ذلك في متصفحك ثم تعود إلى هنا.</string>
+    <string name="sync_privacy">لا يرى Glosso أي كلمة مرور ولا يحتفظ بها أبدًا. نحتفظ فقط بالمعرّف الذي يخصصه المزوّد لحسابك، لا ببريدك الإلكتروني ولا باسمك، ولا نصل إلى أي شيء آخر في ذلك الحساب.</string>
+    <string name="sync_signed_in_as">سجّلت الدخول باسم %1$s.</string>
+    <string name="sync_signed_in_with">سجّلت الدخول باستخدام %1$s.</string>
+    <string name="sync_done">تم. أصبح تقدّمك يُحفظ في حسابك.</string>
+    <string name="sync_saving">جارٍ الحفظ…</string>
+    <string name="sync_saved_today">حُفظ التقدّم اليوم.</string>
+    <string name="sync_saved_on">آخر حفظ للتقدّم كان في %1$s.</string>
+    <string name="sync_waiting">في انتظار الاتصال. أحدث تقدّمك آمن على هذا الجهاز وسيُحفظ عند عودة الاتصال.</string>
+    <string name="sync_sign_out">تسجيل الخروج</string>
+    <string name="sync_sign_out_note">عند تسجيل الخروج يبقى تقدّمك على هذا الجهاز.</string>
+    <string name="sync_signed_out">سجّلت الخروج. ما زال تقدّمك على هذا الجهاز.</string>
+    <string name="sync_error_failed">تعذّر تسجيل الدخول. حاول مرة أخرى.</string>
+    <string name="sync_error_conflict">هذا الجهاز مرتبط بحساب آخر لدى ذلك المزوّد. سجّل الدخول بذلك الحساب.</string>
+    <string name="sync_delete_body">سيؤدي هذا إلى حذف حسابك وروابط تسجيل الدخول وتقدّمك في الدورة وكلمات المراجعة المحفوظة فيه وملفك الشخصي والمزايا المرتبطة بالحساب من خوادمنا نهائيًا، وإلى تسجيل خروجك من جميع أجهزتك. تُحذف أيضًا إحصاءات استخدام هذا الجهاز. تُحفظ إحصاءات الاستخدام لكل جهاز على حدة لا مع حسابك: لحذف إحصاءات جهاز آخر، استخدم «حذف بيانات استخدامي» عليه. لا يمكن التراجع عن ذلك. تبقى الدروس والتقدّم المحفوظة على هذا الهاتف إلى أن تزيل التطبيق.</string>
+</resources>

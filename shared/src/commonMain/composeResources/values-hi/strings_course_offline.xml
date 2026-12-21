@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="course_offline_sheet">ऑफ़लाइन लेवल</string>
+    <string name="course_offline_detail">इस लेवल की सभी यूनिट, उनके ऑडियो के साथ, इस डिवाइस पर डाउनलोड करें। इसके बाद यह बिना कनेक्शन के खुलता और चलता है।</string>
+    <string name="course_offline_note">इस लेवल की सभी यूनिट बिना कनेक्शन के खुलती और चलती हैं।</string>
+    <string name="course_offline_stale">आपके डाउनलोड करने के बाद कोर्स बदल गया है। इसे दोबारा डाउनलोड करें: सिर्फ़ नया हिस्सा डाउनलोड होगा।</string>
+    <string name="course_offline_update">दोबारा डाउनलोड करें</string>
+</resources>
