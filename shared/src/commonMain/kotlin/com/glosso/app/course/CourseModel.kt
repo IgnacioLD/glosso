@@ -7,10 +7,12 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 
 /*
- * The English course, "a year in Bristol": the built files the content pipeline
- * publishes as assets (course/<lang>/syllabus.json, course/<lang>/<level>/uNN.json).
- * Explanations come in the learner's language (`<lang>`); the fields named `es` hold
- * that language's translation whatever it is, and are null in the `en` build.
+ * A course (English, "a year in Bristol"; Russian, "a year in Saint Petersburg"): the built
+ * files the content pipeline publishes as assets under the content folder of the language
+ * taught (course/<lang>/syllabus.json, course/<lang>/<level>/uNN.json).
+ * Explanations come in the learner's language (`<lang>`); the fields named `en` hold the
+ * text in the language taught whatever it is, those named `es` that learner's translation,
+ * null in the English course's `en` build.
  */
 
 /** Lenient on purpose: a field the app does not know is skipped, a null falls back to its default. */
@@ -28,7 +30,10 @@ data class CourseOutline(
     val native: String = "en",
     val story: Story,
     val units: List<UnitOutline>,
-)
+) {
+    /** The course's levels, easiest first: the ones its units have, nothing promised beyond them. */
+    val levels: List<String> get() = units.map { it.level }.distinct()
+}
 
 @Serializable
 data class Story(val title: String = "", val premise: String = "", val characters: List<Character> = emptyList())

@@ -37,9 +37,10 @@ fun grammarIndex(outline: CourseOutline, kept: Map<String, CourseUnit>): List<Gr
         numbers[unit.level] = number
         val content = kept[unit.id]
         val label = content?.focus?.label?.takeIf { it.isNotBlank() }
-        val lines = (unit.grammar + listOfNotNull(label)).distinct()
+        // The unit's own label restates the syllabus lines: it is listed only when there are none, and searched always.
+        val lines = unit.grammar.ifEmpty { listOfNotNull(label) }
         if (lines.isEmpty()) return@mapNotNull null
-        val text = (lines + unit.title + content?.let { explanationText(it.explanation) }.orEmpty()).joinToString("\n")
+        val text = (lines + listOfNotNull(label, unit.title, content?.let { explanationText(it.explanation) })).joinToString("\n")
         GrammarEntry(unit, number, lines, content != null, normalizeAnswer(text))
     }
 }

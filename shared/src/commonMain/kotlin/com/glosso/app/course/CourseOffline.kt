@@ -33,9 +33,6 @@ import kotlinx.serialization.Serializable
 import okio.FileSystem
 import okio.Path
 
-/** The content folder the course is served under, whatever course was picked last. */
-const val COURSE_CONTENT = "en"
-
 private const val CLIP_FOLDER = "course/audio/"
 
 /** A level kept on the device: the clips it holds, so removing it frees exactly those no other level plays. */
@@ -47,12 +44,15 @@ data class CoursePack(
     val version: String,
     val clips: List<String>,
     val bytes: Long = 0,
+    /** The course it belongs to; a record from before there were several is the first one's. */
+    val course: String = FIRST_COURSE,
 ) {
-    val key: String get() = packKey(language, level)
+    val key: String get() = packKey(course, language, level)
 }
 
-/** A level is kept per course language: its units are other files in each. */
-fun packKey(language: String, level: String): String = "$language-$level"
+/** A level is kept per course and per language it is explained in: its units are other files in each. */
+fun packKey(course: String, language: String, level: String): String =
+    if (course == FIRST_COURSE) "$language-$level" else "$course-$language-$level"
 
 /** A clip path comes from a served file: one that would leave the audio folder is never read or written. */
 fun isCourseClip(path: String): Boolean = path.startsWith(CLIP_FOLDER) && path.split('/').none { it == ".." || it.isEmpty() }
@@ -137,7 +137,7 @@ object CourseOffline {
     private val scope = CoroutineScope(ioDispatcher + SupervisorJob())
     private val mutex = Mutex()
     private var files: CourseDownloads? = null
-    private var repository: CourseRepository? = null
+    private var appFiles: AppFiles? = null
 
     /** Levels in the queue, as they will be recorded once every clip has landed. */
     private var pending = mapOf<String, CoursePack>()
@@ -150,7 +150,7 @@ object CourseOffline {
         if (files != null) return
         val held = CourseDownloads(appFiles.fileSystem, courseDir(appFiles))
         files = held
-        repository = courseRepository(api, appFiles)
+        this.appFiles = appFiles
         scope.launch {
             mutex.withLock {
                 _state.update { s -> s.copy(packs = held.packs().associateBy { it.key }) }
@@ -163,11 +163,11 @@ object CourseOffline {
     /** The downloaded file of the clip [path], or null: the caller then plays it from the server. */
     fun localClip(path: String?): Path? = path?.let { files?.clip(it) }
 
-    /** Fetches the unit files of [units], one level of the course in [language], and queues every clip they play. */
-    fun download(language: String, level: String, title: String, units: List<UnitOutline>, api: GlossoApi = appApi) {
+    /** Fetches the unit files of [units], one level of [course] as explained in [language], and queues every clip they play. */
+    fun download(course: String, language: String, level: String, title: String, units: List<UnitOutline>, api: GlossoApi = appApi) {
         val held = files ?: return
-        val source = repository ?: return
-        val key = packKey(language, level)
+        val source = courseRepository(api, appFiles ?: return, course)
+        val key = packKey(course, language, level)
         if (key in _state.value.preparing) return
         _state.update { it.copy(preparing = it.preparing + key, failures = it.failures - key) }
         val id = DownloadIds.course(key)
@@ -176,9 +176,9 @@ object CourseOffline {
             try {
                 api.ensureAssetVersion()
                 val clips = levelClips(coroutineScope { units.map { async { source.unit(language, it) } }.awaitAll() })
-                mutex.withLock { pending = pending + (key to CoursePack(language, level, api.contentVersion, clips)) }
+                mutex.withLock { pending = pending + (key to CoursePack(language, level, api.contentVersion, clips, course = course)) }
                 val queued = clips.map { path ->
-                    val url = api.assetUrl(path, COURSE_CONTENT)
+                    val url = api.assetUrl(path, course)
                     val target = held.target(path)
                     DownloadFile(url = url, target = target) { report -> api.downloadToPath(url, target, onProgress = report) }
                 }
@@ -217,8 +217,8 @@ object CourseOffline {
     }
 
     /** Frees the level: its clips, except those another kept level plays. Its unit files stay, as for any unit opened once. */
-    fun remove(language: String, level: String) {
-        val key = packKey(language, level)
+    fun remove(course: String, language: String, level: String) {
+        val key = packKey(course, language, level)
         scope.launch {
             mutex.withLock {
                 files?.remove(key)

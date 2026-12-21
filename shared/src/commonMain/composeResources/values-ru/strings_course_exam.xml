@@ -28,4 +28,20 @@
     <string name="grammar_partial">Поиск читает объяснение целиком в разделах, сохранённых на этом устройстве (%1$d), а в остальных (%2$d) только название и темы грамматики. Скачайте уровень, чтобы искать везде.</string>
     <string name="grammar_practice">Потренировать это правило</string>
     <string name="grammar_all">Все правила</string>
+    <string name="report_action">Сообщить об ошибке</string>
+    <string name="report_privacy">Отправляется только это сообщение, с вашего собственного почтового ящика. Удалите всё, чем не хотите делиться.</string>
+    <string name="report_prompt">Что не так? Напишите ниже, на своём языке:</string>
+    <string name="report_no_mail_title">Почтовое приложение не найдено</string>
+    <string name="report_no_mail_body">Скопируйте сообщение и отправьте его на %1$s оттуда, где вы пишете письма.</string>
+    <string name="report_copy">Скопировать текст</string>
+    <string name="fluency_flowing">Беглость: фраза прозвучала на одном дыхании.</string>
+    <string name="fluency_steady">Беглость: фраза держится.</string>
+    <string name="fluency_halting">Беглость: фраза пока звучит по кусочкам.</string>
+    <string name="fluency_pause_word">Внутри слова «%1$s» была пауза: попробуйте произнести его целиком.</string>
+    <string name="fluency_pause_after">После «%1$s» была пауза: попробуйте перейти к следующему слову без остановки.</string>
+    <string name="fluency_pause_group">В середине группы слов была пауза: попробуйте произнести их слитно.</string>
+    <string name="fluency_slower_than_model">Вы говорите медленнее записи: послушайте её ещё раз и попробуйте не отставать.</string>
+    <string name="fluency_slow">Вы говорите медленно: когда слова станут привычными, произнесите фразу чуть быстрее.</string>
+    <string name="fluency_pitch_rise">В записи голос в конце идёт вверх, а у вас он пошёл вниз.</string>
+    <string name="fluency_pitch_fall">В записи голос в конце идёт вниз, а у вас он пошёл вверх.</string>
 </resources>

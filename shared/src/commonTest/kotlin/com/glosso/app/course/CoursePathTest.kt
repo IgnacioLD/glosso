@@ -121,6 +121,64 @@ class CoursePathTest {
     }
 
     @Test
+    fun `Russian answers ignore case, punctuation, stray spaces and a yo typed as ye or the reverse`() {
+        assertTrue(matches("это не такси", listOf("Это не такси.")))
+        assertTrue(matches("  Вы  сегодня работаете ", listOf("Вы работаете сегодня?", "Вы сегодня работаете?")))
+        assertTrue(matches("она живет здесь", listOf("Она живёт здесь.")))
+        assertTrue(matches("Она живёт здесь", listOf("Она живет здесь.")))
+        assertTrue(matches("ЕЁ зовут Нора", listOf("Её зовут Нора.")))
+        assertTrue(matches("книга война и мир", listOf("Книга «Война и мир».")))
+        // The stress mark of a teaching text is a reading aid, not spelling.
+        assertTrue(matches("молоко", listOf("молоко\u0301")))
+        assertFalse(matches("это такси", listOf("Это не такси.")))
+        assertFalse(matches("работаешь", listOf("работаете")))
+        // Latin letters that look the same are other letters: the keyboard hint is what helps there.
+        assertFalse(matches("kot", listOf("кот")))
+    }
+
+    @Test
+    fun `a test reads Russian as written, with none of the English short forms`() {
+        assertEquals(setOf("это не такси"), fullReadings("Это не такси."))
+        assertTrue(matchesLoosely("я не понимаю", listOf("Я не понимаю.", "Не понимаю.")))
+        assertTrue(matchesLoosely("по русски", listOf("по-русски")))
+        assertTrue(matchesLoosely("всё хорошо", listOf("Все хорошо.")))
+        assertFalse(matchesLoosely("я понимаю", listOf("Я не понимаю.")))
+    }
+
+    @Test
+    fun `a Russian answer typed with Latin letters gets the keyboard hint, an English one never`() {
+        assertTrue(needsCyrillic("ru", "eto kot"))
+        assertFalse(needsCyrillic("ru", "это кот"))
+        assertFalse(needsCyrillic("ru", "это taxi"))
+        assertFalse(needsCyrillic("ru", " 5?"))
+        assertFalse(needsCyrillic("en", "it is a cat"))
+    }
+
+    @Test
+    fun `English and Russian are courses, and nobody follows one in the language it teaches except English`() {
+        assertEquals("en", courseFor("en", "es"))
+        assertEquals("en", courseFor("en", "en"))
+        assertEquals("ru", courseFor("ru", "es"))
+        assertEquals("ru", courseFor("ru", "ar"))
+        assertNull(courseFor("ru", "ru"))
+        assertNull(courseFor("ru", "ru-RU"))
+        assertNull(courseFor("es", "en"))
+        assertNull(courseFor("de", "es"))
+    }
+
+    @Test
+    fun `the English course keeps its keys and another course gets its own`() {
+        assertEquals("done_steps", courseKey(CourseProgress.KEY, "en"))
+        assertEquals("start_level", courseKey(CourseProgress.START, "en"))
+        assertEquals("start_unit", courseKey(CourseProgress.START_UNIT, "en"))
+        assertEquals("course_news", courseKey(CourseProgress.NEWS, "en"))
+        assertEquals("done_steps_ru", courseKey(CourseProgress.KEY, "ru"))
+        assertEquals("start_level_ru", courseKey(CourseProgress.START, "ru"))
+        // Exams and reviews were kept by language from the start.
+        assertEquals(listOf("en", "ru").map { examKey(it, "A1") }.distinct().size, 2)
+    }
+
+    @Test
     fun `files, clips and language folders are named as the build names them`() {
         assertEquals("A1/u01.json", unitFile(units[0]))
         assertEquals("tom|1|Hello!", clipKey("tom", "Hello!"))

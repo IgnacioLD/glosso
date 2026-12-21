@@ -4,6 +4,11 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.random.Random
+import okio.FileSystem
 
 class CourseRepositoryTest {
 
@@ -14,7 +19,7 @@ class CourseRepositoryTest {
     fun `the learner's language is used when it has a course`() = runTest {
         val asked = mutableListOf<String>()
         val repo = CourseRepository({ asked += it; syllabus("fr") }, null, null)
-        val (language, outline) = repo.outline("fr")
+        val (language, outline) = assertNotNull(repo.outline("fr"))
         assertEquals("fr", language)
         assertEquals("fr", outline.native)
         assertEquals(listOf("course/fr/syllabus.json"), asked)
@@ -23,7 +28,25 @@ class CourseRepositoryTest {
     @Test
     fun `a language without a course falls back to English`() = runTest {
         val repo = CourseRepository({ if (it.startsWith("course/en/")) syllabus("en") else null }, null, null)
-        assertEquals("en", repo.outline("pt").first)
+        assertEquals("en", repo.outline("pt")?.first)
+    }
+
+    @Test
+    fun `a server from before the course has none, which is not an error`() = runTest {
+        val repo = CourseRepository({ null }, null, null)
+        assertNull(repo.outline("es"))
+    }
+
+    @Test
+    fun `each course keeps its files apart, the English one where they always were`() = runTest {
+        val fs = FileSystem.SYSTEM
+        val root = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "course-cache-${Random.nextLong()}"
+        fun repo(course: String) = CourseRepository({ syllabus(course) }, fs, courseFiles(root, course))
+        repo("en").outline("es")
+        repo("ru").outline("es")
+        assertTrue(fs.exists(root / "course/es/syllabus.json"))
+        assertTrue(fs.exists(root / "ru/course/es/syllabus.json"))
+        assertEquals("en", parseOutline(fs.read(root / "course/es/syllabus.json") { readUtf8() }).native)
     }
 
     @Test

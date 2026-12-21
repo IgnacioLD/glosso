@@ -28,4 +28,20 @@
     <string name="grammar_partial">The search reads the whole explanation of the units kept on this device (%1$d) and only the title and grammar points of the rest (%2$d). Download a level to search all of it.</string>
     <string name="grammar_practice">Practice this rule</string>
     <string name="grammar_all">All the rules</string>
+    <string name="report_action">Report a mistake</string>
+    <string name="report_privacy">This message is all that is sent, from your own email account. Delete anything you would rather not share.</string>
+    <string name="report_prompt">What is wrong? Write it below, in your own language:</string>
+    <string name="report_no_mail_title">No email app found</string>
+    <string name="report_no_mail_body">Copy the report and send it to %1$s from wherever you write your email.</string>
+    <string name="report_copy">Copy the text</string>
+    <string name="fluency_flowing">Fluency: it flowed in one go.</string>
+    <string name="fluency_steady">Fluency: it holds together.</string>
+    <string name="fluency_halting">Fluency: it still comes out in pieces.</string>
+    <string name="fluency_pause_word">You stopped inside “%1$s”: try saying that word in one go.</string>
+    <string name="fluency_pause_after">You paused after “%1$s”: try carrying on to the next word without stopping.</string>
+    <string name="fluency_pause_group">There was a pause in the middle of a group of words: try linking them.</string>
+    <string name="fluency_slower_than_model">Your pace was slower than the recording: listen once more and try to keep up with it.</string>
+    <string name="fluency_slow">Your pace was slow: once the words feel safe, say it a little faster.</string>
+    <string name="fluency_pitch_rise">In the recording the voice goes up at the end; yours went down.</string>
+    <string name="fluency_pitch_fall">In the recording the voice goes down at the end; yours went up.</string>
 </resources>

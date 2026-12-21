@@ -347,6 +347,8 @@ internal fun ResultCard(
     focus: FocusPractice? = null,
     practiceUnavailable: Boolean = false,
     previousScore: Int? = null,
+    /** A second line under the verdict: the course says how the sentence flowed there. */
+    note: String? = null,
 ) {
     val accent = levelColor(feedback.level.name)
     // Only what needs work: a sound that landed perfectly adds noise, not help.
@@ -375,6 +377,11 @@ internal fun ResultCard(
                     color = MaterialTheme.colorScheme.onSurface,
                 )
             }
+        }
+        // Full width, under the verdict: with an observation it is two sentences, too long beside the ring.
+        if (note != null) {
+            Spacer(Modifier.height(Space.x12))
+            Text(note, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         TakeProgress(current = feedback.score, previous = previousScore)
 

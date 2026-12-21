@@ -48,6 +48,7 @@ dependencies {
     testImplementation(libs.embedded.postgres)
     testImplementation(libs.embedded.redis)
     testRuntimeOnly(libs.embedded.postgres.binaries.darwin.arm64v8)
+    testRuntimeOnly(libs.embedded.postgres.binaries.linux.arm64v8)
 }
 
 application {

@@ -62,7 +62,7 @@ class SchemaMigratorPostgresTest {
     fun `an empty database gets the control plane, the tts and the pool tables`() {
         val applied = SchemaMigrator.migrate(dataSource)
 
-        assertEquals(listOf("1", "2", "3", "4", "5", "6", "7", "8"), applied.sortedBy { it.toInt() })
+        assertEquals(listOf("1", "2", "3", "4", "5", "6", "7", "8", "9"), applied.sortedBy { it.toInt() })
         val tables = existingTables()
         assertTrue("users" in tables, "control-plane tables missing: $tables")
         assertTrue("tts_assets" in tables, "tts_assets missing: $tables")
@@ -73,6 +73,7 @@ class SchemaMigratorPostgresTest {
         assertTrue("entitlements" in tables, "entitlements missing: $tables")
         assertTrue("lifetime_grants" in tables, "lifetime_grants missing: $tables")
         assertTrue("linked_accounts" in tables, "linked_accounts missing: $tables")
+        assertTrue("account_sessions" in tables && "sync_records" in tables, "sync tables missing: $tables")
         // The one-time code was removed: V6 is kept as history, V8 drops its table.
         assertTrue("recovery_codes" !in tables, "recovery_codes must be gone: $tables")
     }

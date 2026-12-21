@@ -43,6 +43,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import com.glosso.app.Hairline
 import com.glosso.app.LanguagePreferences
+import com.glosso.app.LocalAppConfig
 import com.glosso.app.Pass
 import com.glosso.app.PatronPass
 import com.glosso.app.PrimaryButton
@@ -294,7 +295,9 @@ private fun ProSection(shop: PatronPass, settings: TutorSettings) {
     val scope = rememberCoroutineScope()
     val passes by produceState<List<Pass>>(emptyList(), shop) { value = runCatching { shop.passes(context) }.getOrDefault(emptyList()) }
     // Nothing on sale and no pass held: no section, rather than one with no way to act on it.
-    if (passes.isEmpty() && settings.proUntil == null) return
+    // A debug build is not the app Google Play sells in, so there it says so and takes a code by hand.
+    val debug = LocalAppConfig.current.debug
+    if (passes.isEmpty() && settings.proUntil == null && !debug) return
     var outcome by remember { mutableStateOf<ProOutcome?>(null) }
     var paying by remember { mutableStateOf(false) }
     Section(stringResource(Res.string.tutor_pro), first = false) {
@@ -320,6 +323,7 @@ private fun ProSection(shop: PatronPass, settings: TutorSettings) {
                 )
             }
         }
+        if (debug && passes.isEmpty()) DebugProCode()
         when (outcome) {
             ProOutcome.PENDING -> Body(stringResource(Res.string.tutor_pro_pending))
             ProOutcome.LATER -> Body(stringResource(Res.string.tutor_pro_later))
@@ -327,4 +331,29 @@ private fun ProSection(shop: PatronPass, settings: TutorSettings) {
             ProOutcome.ACTIVE, ProOutcome.CANCELLED, null -> Unit
         }
     }
+}
+
+/**
+ * Debug builds only, never shown to a learner (hence no translation): Google Play sells passes
+ * only to the build it distributes, so a tester types a patron code the server issued
+ * (`POST /v1/admin/tutor/patron-codes`). The server says until when it is good, or that it is not.
+ */
+@Composable
+private fun DebugProCode() {
+    val scope = rememberCoroutineScope()
+    var code by remember { mutableStateOf("") }
+    var refused by remember { mutableStateOf(false) }
+    Body("Debug build: passes are sold only in the build installed from Google Play, so nothing can be bought here. To try Pro, enter a patron code from the server.")
+    SecretField(code, { code = it; refused = false }, "Patron code (GLOSSO-...)")
+    if (refused) Body("The server did not accept this code (or patron mode is off there).", error = true)
+    PrimaryButton(
+        "Use this code",
+        enabled = code.isNotBlank(),
+        onClick = {
+            scope.launch {
+                val until = (appApi.tutorStatus(0, code) as? TutorAnswer.Ok)?.value?.patronUntil
+                refused = until == null || !TutorStore.savePro(code, until)
+            }
+        },
+    )
 }

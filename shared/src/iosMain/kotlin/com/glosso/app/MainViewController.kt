@@ -13,6 +13,7 @@ import com.glosso.app.platform.IosDebugEnv
 import com.glosso.app.platform.PlatformContext
 import com.glosso.app.platform.platformConnectivity
 import com.glosso.app.product.ProductConfigRepository
+import com.glosso.app.sync.AccountSync
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
@@ -37,6 +38,9 @@ data class IosBuild(
     val apiKey: String = "",
     val debug: Boolean = false,
 )
+
+/** The browser came back from a sign-in with [url] (`me.shirobyte42.glosso:/signin?code=...`); called by the app's `onOpenURL`. */
+fun signInReturned(url: String) = AccountSync.browserReturned(url)
 
 /**
  * The iOS entry point: the whole shared UI in one view controller, wired like
@@ -89,6 +93,7 @@ private object IosHost {
                 deviceIdProvider = { DeviceId.valueOrNull() },
                 analyticsEnabled = { false },
                 scope = AppContentScope,
+                session = { AccountSync.session },
             )
         }
         val connectivity = platformConnectivity(context)
@@ -114,6 +119,7 @@ private object IosHost {
         UiLanguage.init(context)
         OnboardingStore.init(context)
         GoogleAccountStore.init(context)
+        AccountSync.init(context)
         VoicePreferences.init(context)
         AccentScoringFlag.init(context)
         ProfileStore.get(context).setLanguage(LanguagePreferences.current.code)
@@ -133,6 +139,7 @@ private object IosHost {
                 debug = build.debug,
                 versionName = bundle.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String ?: "",
                 versionCode = (bundle.objectForInfoDictionaryKey("CFBundleVersion") as? String)?.toIntOrNull() ?: 0,
+                flavor = "ios",
                 usageStatistics = false,
             ),
             connectivity = connectivity,

@@ -28,6 +28,7 @@ import com.glosso.app.UiLanguage
 import com.glosso.app.VoicePreferences
 import com.glosso.app.api.ApiCache
 import com.glosso.app.api.ClientEvent
+import com.glosso.app.course.CourseProgress
 import com.glosso.app.download.WifiOnlyPreference
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
@@ -47,6 +48,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowLooper
 
 /**
  * The stores moved to the shared module must read what earlier versions wrote:
@@ -125,6 +127,44 @@ class AndroidStorageCompatibilityTest {
         assertEquals(BuildConfig.VERSION_NAME, info.appVersion)
         assertEquals(app.resources.configuration.smallestScreenWidthDp >= 600, info.isTablet)
         assertEquals("en", info.uiLanguage)
+    }
+
+    @Test
+    fun `English course progress stays under its keys and Russian progress is kept apart`() {
+        prefs("glosso_course").edit()
+            .putString("done_steps", "a1-u01:episode,a1-u01:practice")
+            .putString("start_level", "B1")
+            .putString("start_unit", "b1-u03")
+            .commit()
+        asNewProcess(CourseProgress)
+        CourseProgress.init(app)
+        CourseProgress.use("en")
+        assertEquals(setOf("a1-u01:episode", "a1-u01:practice"), CourseProgress.done.value)
+        assertEquals("B1", CourseProgress.start.value)
+        assertEquals("b1-u03", CourseProgress.startUnit.value)
+
+        // The Russian course has the same unit ids: nothing of the English one shows in it.
+        CourseProgress.use("ru")
+        assertTrue(CourseProgress.done.value.isEmpty())
+        assertNull(CourseProgress.start.value)
+        assertNull(CourseProgress.startUnit.value)
+        CourseProgress.place("A1")
+        CourseProgress.complete("a1-u01", "sound")
+        CourseProgress.skipTo("a1-u04")
+        CourseProgress.placeExistingLearner(onboarded = true) { "A2" }
+        assertEquals("A1", CourseProgress.start.value)
+        ShadowLooper.idleMainLooper()
+        val stored = prefs("glosso_course")
+        assertEquals("a1-u01:sound", stored.getString("done_steps_ru", null))
+        assertEquals("A1", stored.getString("start_level_ru", null))
+        assertEquals("a1-u04", stored.getString("start_unit_ru", null))
+        assertEquals("a1-u01:episode,a1-u01:practice", stored.getString("done_steps", null))
+        assertEquals("B1", stored.getString("start_level", null))
+
+        CourseProgress.use("en")
+        assertEquals(setOf("a1-u01:episode", "a1-u01:practice"), CourseProgress.done.value)
+        assertEquals("b1-u03", CourseProgress.startUnit.value)
+        assertFalse(CourseProgress.isDone("a1-u01", "sound"))
     }
 
     @Test

@@ -4,6 +4,7 @@ import com.glosso.app.Analytics
 import com.glosso.app.BuildConfig
 import com.glosso.app.DeviceId
 import com.glosso.app.ServerPreferences
+import com.glosso.app.sync.AccountSync
 import io.ktor.client.engine.HttpClientEngine
 
 /**
@@ -29,4 +30,5 @@ fun GlossoApi(
     deviceIdProvider = deviceIdProvider,
     analyticsEnabled = analyticsEnabled,
     scope = AppContentScope,
+    session = { AccountSync.session },
 )

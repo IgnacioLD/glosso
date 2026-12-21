@@ -42,11 +42,11 @@ import org.jetbrains.compose.resources.stringResource
 
 /** A level's download on the course map: its state at a glance, and the sheet that starts, follows or removes it. */
 @Composable
-internal fun LevelDownload(vm: CourseViewModel, language: String, level: String) {
+internal fun LevelDownload(vm: CourseViewModel, course: String, language: String, level: String) {
     if (!LocalAppConfig.current.offlineDownloads) return
     val offline by CourseOffline.state.collectAsState()
     val downloads by LocalDownloader.current.state.collectAsState()
-    val key = packKey(language, level)
+    val key = packKey(course, language, level)
     val item = downloads.item(DownloadIds.course(key))
     val active = item?.takeIf { it.isActive }
     val busy = active != null || key in offline.preparing

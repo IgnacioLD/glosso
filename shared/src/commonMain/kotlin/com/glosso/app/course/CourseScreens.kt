@@ -64,10 +64,29 @@ import com.glosso.app.designsystem.Radius
 import com.glosso.app.designsystem.Sizes
 import com.glosso.app.designsystem.Space
 import com.glosso.app.rememberCollapse
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import com.glosso.app.cardBorder
 import com.glosso.app.resources.*
 import com.glosso.app.tutor.TutorStore
 import com.glosso.app.shownDailyStreak
 import org.jetbrains.compose.resources.stringResource
+
+/** One of the course's two reference books on the map: the vocabulary, the grammar. */
+@Composable
+private fun ShortcutCard(title: String, icon: ImageVector, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(Radius.l), border = cardBorder(), modifier = modifier) {
+        Row(
+            Modifier.heightIn(min = Sizes.touch).clickable(role = Role.Button, onClick = onClick).padding(Space.x16),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Space.x12),
+        ) {
+            Icon(icon, contentDescription = null, tint = GlossoColors.accentText)
+            Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
 
 /** The Lessons tab with the course: the map, or the unit, step or reading the learner opened. */
 @Composable
@@ -90,7 +109,10 @@ fun CourseTab(vm: CourseViewModel) {
         CourseRoute.Review -> return ReviewScreen(vm, onBack = { vm.back() })
         CourseRoute.Vocabulary -> return VocabularyScreen(vm, onBack = { vm.back() })
         CourseRoute.Notice -> return NoticeScreen(onBack = { vm.back() })
-        CourseRoute.Grammar -> return GrammarScreen(vm, onBack = { vm.back() })
+        CourseRoute.Grammar -> {
+            val states = outline?.let { o -> unitStates(o.units, { u, s -> stepKey(u, s) in done }, start, startUnit) }.orEmpty()
+            return GrammarScreen(vm, level = (nextStep(states)?.first ?: states.lastOrNull { it.open })?.unit?.level, onBack = { vm.back() })
+        }
         is CourseRoute.Exam -> if (outline != null) {
             val after = outline.units.dropWhile { it.level != route.level }.firstOrNull { it.level != route.level }
             return ExamScreen(vm, state, outline, route.level, after)
@@ -156,7 +178,7 @@ private fun CourseHero(outline: CourseOutline, done: Set<String>, start: String?
     ) {
         if (next == null) {
             Text(
-                stringResource(Res.string.course_all_done),
+                stringResource(courseText(outline.language, Res.string.course_all_done, Res.string.course_all_done_ru)),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface,
             )
@@ -242,20 +264,14 @@ private fun CourseMap(vm: CourseViewModel, state: CourseState, done: Set<String>
                 Spacer(Modifier.height(Space.x20))
                 CourseHero(outline, done, start, startUnit) { vm.open(it) }
                 ReviewCard(vm, Modifier.padding(top = Space.x16)) { vm.open(CourseRoute.Review) }
+                Row(Modifier.padding(top = Space.x12), horizontalArrangement = Arrangement.spacedBy(Space.x12)) {
+                    ShortcutCard(stringResource(Res.string.vocab_title), Icons.Outlined.Translate, Modifier.weight(1f)) { vm.open(CourseRoute.Vocabulary) }
+                    ShortcutCard(stringResource(Res.string.grammar_title), Icons.AutoMirrored.Outlined.MenuBook, Modifier.weight(1f)) { vm.open(CourseRoute.Grammar) }
+                }
                 Spacer(Modifier.height(Space.x4))
                 QuietTextButton(
                     text = stringResource(Res.string.course_test_take),
                     onClick = { vm.open(CourseRoute.LevelTest) },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                QuietTextButton(
-                    text = stringResource(Res.string.vocab_title),
-                    onClick = { vm.open(CourseRoute.Vocabulary) },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                QuietTextButton(
-                    text = stringResource(Res.string.grammar_title),
-                    onClick = { vm.open(CourseRoute.Grammar) },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 if (outline.story.title.isNotBlank()) {
@@ -271,7 +287,7 @@ private fun CourseMap(vm: CourseViewModel, state: CourseState, done: Set<String>
                 val here = current ?: states.lastOrNull { it.open }
                 // A learner placed higher keeps the levels below folded into one quiet line.
                 val (earlier, ahead) = states.groupBy { it.unit.level }.toList()
-                    .partition { (level, _) -> COURSE_LEVELS.indexOf(level) < COURSE_LEVELS.indexOf(start ?: COURSE_LEVELS.first()) }
+                    .partition { (level, _) -> outline.levels.indexOf(level) < outline.levels.indexOf(start) }
                 var showEarlier by rememberSaveable { mutableStateOf(false) }
                 if (earlier.isNotEmpty()) {
                     Spacer(Modifier.height(Space.x16))
@@ -285,7 +301,7 @@ private fun CourseMap(vm: CourseViewModel, state: CourseState, done: Set<String>
                 (if (showEarlier) earlier + ahead else ahead).forEach { (level, levelStates) ->
                     LevelSection(
                         level, levelStates, done, startOpen = level == here?.unit?.level, current = current,
-                        download = { LevelDownload(vm, state.language, level) },
+                        download = { LevelDownload(vm, state.course, state.language, level) },
                         note = if (level == LAST_LEVEL) { { C1Note { vm.open(CourseRoute.Notice) } } } else null,
                         jump = { vm.open(CourseRoute.JumpTest(it.unit.id)) },
                         exam = { ExamRow(outline.language, level) { vm.open(CourseRoute.Exam(level)) } },

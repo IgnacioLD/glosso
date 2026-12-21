@@ -1,5 +1,21 @@
 package com.glosso.app.course
 
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalUriHandler
+import com.glosso.app.LocalAppConfig
+import com.glosso.app.UiLanguage
+import com.glosso.app.accentTextButtonColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -53,6 +69,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
@@ -87,6 +104,8 @@ internal fun CourseScaffold(
     bottom: @Composable () -> Unit,
     /** Set by a screen that grows downwards (a dialogue line by line): each change, and the growth it brings, is scrolled into view. */
     follow: Any? = null,
+    /** What the screen shows, when a learner can report a mistake in it: the action sits under the content. */
+    report: ReportItem? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     PlatformBackHandler(onBack = onBack)
@@ -121,9 +140,59 @@ internal fun CourseScaffold(
                 .padding(horizontal = Space.gutter)
                 .padding(top = Space.x12, bottom = Space.x24),
             verticalArrangement = Arrangement.spacedBy(Space.x16),
-            content = content,
-        )
+        ) {
+            content()
+            if (report != null) ReportMistake(report)
+        }
         bottom()
+    }
+}
+
+/**
+ * "Report a mistake": opens the learner's email app on a message about [item] ([mistakeReport]),
+ * through the same handler as the app's other links. With no email app, it offers the text to copy.
+ */
+@Composable
+internal fun ReportMistake(item: ReportItem) {
+    val config = LocalAppConfig.current
+    val course = courseViewModel().state.collectAsState().value
+    val uiLanguage by UiLanguage.current.collectAsState()
+    val uriHandler = LocalUriHandler.current
+    // shortcut: the clipboard API that takes plain text in common code; its successor needs a clip built per platform.
+    @Suppress("DEPRECATION")
+    val clipboard = LocalClipboardManager.current
+    val privacy = stringResource(Res.string.report_privacy)
+    val prompt = stringResource(Res.string.report_prompt)
+    var unsent by remember { mutableStateOf<MistakeReport?>(null) }
+    TextButton(
+        onClick = {
+            val context = ReportContext(course.outline?.language ?: FALLBACK_LANGUAGE, course.language, uiLanguage, config.versionName, config.flavor)
+            val report = mistakeReport(item, context, privacy, prompt)
+            runCatching { uriHandler.openUri(report.mailto) }.onFailure { unsent = report }
+        },
+        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
+        // Flush with the text above it: the action is a quiet line, not a button with a body.
+        contentPadding = PaddingValues(end = Space.x8),
+    ) {
+        Icon(Icons.Outlined.Flag, contentDescription = null, modifier = Modifier.size(Sizes.iconSmall))
+        Spacer(Modifier.width(Space.x8))
+        Text(stringResource(Res.string.report_action), style = MaterialTheme.typography.labelMedium)
+    }
+    unsent?.let { report ->
+        AlertDialog(
+            onDismissRequest = { unsent = null },
+            title = { Text(stringResource(Res.string.report_no_mail_title)) },
+            text = { Text(stringResource(Res.string.report_no_mail_body, REPORT_ADDRESS)) },
+            confirmButton = {
+                TextButton(colors = accentTextButtonColors(), onClick = {
+                    clipboard.setText(AnnotatedString(report.text))
+                    unsent = null
+                }) { Text(stringResource(Res.string.report_copy)) }
+            },
+            dismissButton = {
+                TextButton(colors = accentTextButtonColors(), onClick = { unsent = null }) { Text(stringResource(Res.string.close)) }
+            },
+        )
     }
 }
 
@@ -134,12 +203,22 @@ internal fun Modifier.onEnter(action: () -> Unit): Modifier = onPreviewKeyEvent 
     true
 }
 
+/** The course on screen, for what depends on the language it teaches: the texts that name it, the keyboard. */
+@Composable
+internal fun currentCourse(): String = courseViewModel().state.collectAsState().value.course
+
+/** A text that names the language taught: [english] as the first course has it, [russian] for the Russian course. */
+internal fun courseText(course: String?, english: StringResource, russian: StringResource): StringResource =
+    if (course == "ru") russian else english
+
 /**
- * Where the learner types an answer in English. [checked] is the verdict once given: the
+ * Where the learner types an answer in the language of the course. [checked] is the verdict once given: the
  * field then stays as answered. A line break counts as sending it, see [onEnter].
  */
 @Composable
 internal fun AnswerField(typed: String, onChange: (String) -> Unit, checked: Boolean? = null, onSubmit: () -> Unit) {
+    val course = currentCourse()
+    val cyrillic = course == "ru"
     OutlinedTextField(
         value = typed,
         // Some keyboards give a field of several lines a line break for Enter, never "Done": take it as the answer.
@@ -149,12 +228,20 @@ internal fun AnswerField(typed: String, onChange: (String) -> Unit, checked: Boo
         },
         readOnly = checked != null,
         isError = checked == false,
-        placeholder = { Text(stringResource(Res.string.course_type_english)) },
+        placeholder = { Text(stringResource(courseText(course, Res.string.course_type_english, Res.string.course_type_ru))) },
+        // Glosso has no keyboard of its own: a learner without a Russian one is told how to get it, once they type without it.
+        supportingText = if (checked == null && needsCyrillic(course, typed)) {
+            { Text(stringResource(Res.string.course_cyrillic_hint)) }
+        } else {
+            null
+        },
         keyboardOptions = KeyboardOptions(
             capitalization = KeyboardCapitalization.None,
             autoCorrectEnabled = false,
-            keyboardType = KeyboardType.Ascii,
+            // Ascii asks the keyboard for its Latin layout; Russian is asked for by its locale.
+            keyboardType = if (cyrillic) KeyboardType.Text else KeyboardType.Ascii,
             imeAction = ImeAction.Done,
+            hintLocales = if (cyrillic) LocaleList("ru") else null,
         ),
         keyboardActions = KeyboardActions(onDone = { onSubmit() }),
         shape = RoundedCornerShape(Radius.m),

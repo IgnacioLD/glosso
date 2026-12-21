@@ -248,7 +248,24 @@ private fun ReviewQuestionScreen(vm: CourseViewModel, session: ReviewSession, qu
                 )
             }
         }
-    }) {
+    }, report = ReportItem(
+        question.item.unit, "review", question.item.id,
+        shown = when (question) {
+            is ReviewQuestion.Recognise -> (listOf(question.word) + question.options).joinToString("\n")
+            is ReviewQuestion.Produce -> question.meaning
+            is ReviewQuestion.Grammar -> shownOf(question.exercise)
+        },
+        given = when (question) {
+            is ReviewQuestion.Recognise -> picked?.let(question.options::getOrNull)
+            is ReviewQuestion.Produce -> typed
+            is ReviewQuestion.Grammar -> picked?.let(question.exercise.options::getOrNull) ?: typed.ifBlank { built.joinToString(" ") { question.exercise.words[it] } }
+        },
+        expected = when (question) {
+            is ReviewQuestion.Recognise -> question.options.getOrNull(question.answer)
+            is ReviewQuestion.Produce -> question.item.id
+            is ReviewQuestion.Grammar -> expectedOf(question.exercise)
+        },
+    )) {
         when (question) {
             is ReviewQuestion.Recognise -> {
                 Eyebrow(stringResource(Res.string.review_kind_word))
@@ -265,7 +282,7 @@ private fun ReviewQuestionScreen(vm: CourseViewModel, session: ReviewSession, qu
 
             is ReviewQuestion.Produce -> {
                 Eyebrow(stringResource(Res.string.review_kind_word))
-                Text(stringResource(Res.string.course_prompt_trap), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+                Text(stringResource(courseText(currentCourse(), Res.string.course_prompt_trap, Res.string.course_prompt_trap_ru)), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
                 Text(question.meaning, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
                 AnswerField(typed, { typed = it }, checked = checked, onSubmit = { submit() })
                 checked?.let { Verdict(it, "", question.item.id) }
@@ -299,22 +316,23 @@ private fun ReviewQuestionScreen(vm: CourseViewModel, session: ReviewSession, qu
 /** What the app alone does not give: the text of "How to really learn", the same wherever it is shown. */
 @Composable
 internal fun LearnNotice() {
+    val course = currentCourse()
     Column(verticalArrangement = Arrangement.spacedBy(Space.x12)) {
-        Text(stringResource(Res.string.learn_lead), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+        Text(stringResource(courseText(course, Res.string.learn_lead, Res.string.learn_lead_ru)), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
         Text(stringResource(Res.string.learn_what), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
         Text(stringResource(Res.string.learn_how), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
-        listOf(Res.string.learn_series, Res.string.learn_podcasts, Res.string.learn_readers, Res.string.learn_music).forEach {
+        listOf(courseText(course, Res.string.learn_series, Res.string.learn_series_ru), Res.string.learn_podcasts, Res.string.learn_readers, Res.string.learn_music).forEach {
             Row(horizontalArrangement = Arrangement.spacedBy(Space.x12)) {
                 // A dot, not a tick: these are things to do, not things done.
                 Box(Modifier.padding(top = Space.x8).size(Space.x8).clip(CircleShape).background(GlossoColors.accentText))
                 Text(stringResource(it), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
             }
         }
-        Text(stringResource(Res.string.learn_close), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+        Text(stringResource(courseText(course, Res.string.learn_close, Res.string.learn_close_ru)), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
     }
 }
 
-/** What the course can and cannot do at C1, with the way to the whole notice. Shown on the map's C1 level and after its first unit only. */
+/** What the course can and cannot do at C1, with the way to the whole notice. Shown on the map's C1 level and after its first unit only: the English course alone has one, and the text names English. */
 @Composable
 internal fun C1Note(onMore: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Space.x8)) {
@@ -407,6 +425,10 @@ internal fun VocabularyScreen(vm: CourseViewModel, onBack: () -> Unit) {
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                        if (outline?.asksWords != false) {
+                            Spacer(Modifier.height(Space.x20))
+                            PrimaryButton(stringResource(Res.string.course_today_unit), onClick = onBack)
+                        }
                     } else {
                         Text(
                             stringResource(Res.string.vocab_met, words.size) + " · " +
@@ -529,18 +551,20 @@ private fun unitLabel(outline: CourseOutline?, id: String): String? {
 
 @Composable
 private fun WordRow(entry: VocabEntry, unit: String?, onClick: () -> Unit) {
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = Sizes.touch)
-            .clip(RoundedCornerShape(Radius.m))
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(vertical = Space.x12),
-        verticalArrangement = Arrangement.spacedBy(Space.x2),
+    Surface(
+        color = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(Radius.l),
+        border = cardBorder(),
+        modifier = Modifier.fillMaxWidth().padding(top = Space.x8),
     ) {
-        Text(entry.item.id, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-        entry.meaning?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface) }
-        unit?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        Column(
+            Modifier.heightIn(min = Sizes.touch).clickable(role = Role.Button, onClick = onClick).padding(horizontal = Space.x16, vertical = Space.x12),
+            verticalArrangement = Arrangement.spacedBy(Space.x2),
+        ) {
+            Text(entry.item.id, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+            entry.meaning?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            unit?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = GlossoColors.accentText, modifier = Modifier.padding(top = Space.x2)) }
+        }
     }
 }
 

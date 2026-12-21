@@ -52,6 +52,7 @@ import com.glosso.app.LessonHeroSurface
 import com.glosso.app.LessonHeroTitle
 import com.glosso.app.NotEvaluatedCard
 import com.glosso.app.OnDeviceModelOffer
+import com.glosso.app.LocalAppConfig
 import com.glosso.app.PrimaryButton
 import com.glosso.app.ProgressStore
 import com.glosso.app.QuietTextButton
@@ -83,13 +84,13 @@ internal fun StepScreen(vm: CourseViewModel, course: CourseOutline, state: UnitS
     key(unit.id, step) {
         when (step) {
             "episode" -> EpisodeStep(vm, unit, names, eyebrow, back, finish)
-            "discover" -> QuestionsStep(eyebrow, unit.discover, back, finish) { vm.play(unit, NARRATOR, it) }
+            "discover" -> QuestionsStep(unit.id, step, eyebrow, unit.discover, back, finish) { vm.play(unit, NARRATOR, it) }
             "explanation" -> CourseScaffold(eyebrow, null, back, bottom = {
                 CourseActions {
                     PrimaryButton(stringResource(Res.string.course_got_it), onClick = finish)
                     QuietTextButton(stringResource(Res.string.grammar_all), onClick = { vm.open(CourseRoute.Grammar) }, modifier = Modifier.fillMaxWidth())
                 }
-            }) {
+            }, report = ReportItem(unit.id, step, shown = blocksOf(unit.explanation))) {
                 unit.explanation.forEach { block -> ExplanationBlock(block) { vm.play(unit, NARRATOR, it) } }
             }
             "practice" -> PracticeStep(vm, unit, eyebrow, back, finish)
@@ -132,7 +133,7 @@ private fun EpisodeStep(vm: CourseViewModel, unit: CourseUnit, names: Map<String
     LaunchedEffect(unit.id) { vm.loadPiece(unit, lines) }
     LaunchedEffect(slow) { vm.setPieceSlow(slow) }
     if (questions) {
-        QuestionsStep(eyebrow, unit.episode.questions, { questions = false }, finish) { vm.play(unit, NARRATOR, it) }
+        QuestionsStep(unit.id, "episode", eyebrow, unit.episode.questions, { questions = false }, finish) { vm.play(unit, NARRATOR, it) }
         return
     }
     CourseScaffold(eyebrow, null, back, bottom = {
@@ -203,7 +204,7 @@ private fun EpisodeStep(vm: CourseViewModel, unit: CourseUnit, names: Map<String
 
 /** Multiple-choice questions one at a time, each with the reason for its answer. */
 @Composable
-private fun QuestionsStep(eyebrow: String, items: List<Question>, back: () -> Unit, finish: () -> Unit, play: (String) -> Unit) {
+private fun QuestionsStep(unit: String, step: String, eyebrow: String, items: List<Question>, back: () -> Unit, finish: () -> Unit, play: (String) -> Unit) {
     if (items.isEmpty()) {
         LaunchedEffect(Unit) { finish() }
         return
@@ -220,7 +221,7 @@ private fun QuestionsStep(eyebrow: String, items: List<Question>, back: () -> Un
                 enabled = picked != null,
             )
         }
-    }) {
+    }, report = ReportItem(unit, step, "question ${index + 1}", (q.examples + q.prompt).joinToString("\n"), picked?.let(q.options::getOrNull), q.options.getOrNull(q.answer))) {
         q.examples.forEach { example ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PlayButton(onClick = { play(example) })
@@ -255,7 +256,7 @@ internal fun defaultPrompt(type: String): String? = when (type) {
     "order" -> Res.string.course_prompt_order
     "gap" -> Res.string.course_prompt_gap
     "find_error" -> Res.string.course_prompt_find_error
-    "trap" -> Res.string.course_prompt_trap
+    "trap" -> courseText(currentCourse(), Res.string.course_prompt_trap, Res.string.course_prompt_trap_ru)
     "shadow" -> Res.string.course_prompt_shadow
     "transform" -> Res.string.course_prompt_transform
     else -> null
@@ -320,7 +321,7 @@ private fun PracticeStep(vm: CourseViewModel, unit: CourseUnit, eyebrow: String,
             RecordingDeck(
                 state = deckState(attempt, mapOf("normal" to e.audio.orEmpty()), playing, loading),
                 level = { level.value },
-                onToggle = { vm.toggleRecord(e.audio.orEmpty()) },
+                onToggle = { vm.toggleRecord(unit.id, e.audio.orEmpty()) },
                 onPlay = { slow -> vm.play(unit, NARRATOR, e.audio.orEmpty(), slow) },
                 onPlayTake = { vm.playTake() },
                 action = { PrimaryButton(nextLabel, onClick = next) },
@@ -339,7 +340,11 @@ private fun PracticeStep(vm: CourseViewModel, unit: CourseUnit, eyebrow: String,
                 }
             }
         }
-    }) {
+    }, report = ReportItem(
+        unit.id, "practice", e.id, shownOf(e),
+        given = picked?.let(e.options::getOrNull) ?: typed.ifBlank { built.joinToString(" ") { e.words[it] } },
+        expected = expectedOf(e),
+    )) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Eyebrow(kindLabel(e.type), Modifier.weight(1f))
             if (e.id !in core) GlossoTag(stringResource(Res.string.course_one_more))
@@ -385,7 +390,7 @@ private fun PracticeStep(vm: CourseViewModel, unit: CourseUnit, eyebrow: String,
             ExerciseKind.ORDER -> OrderBoard(e.words, e.answers, built, enabled = checked == null, correct = checked) { built = it }
             ExerciseKind.SPOKEN -> if (shadowing) {
                 Note(stringResource(Res.string.course_shadow_note))
-                TakeResult(vm)
+                TakeResult(vm, unit, e.audio.orEmpty())
             } else {
                 Note(stringResource(Res.string.course_speak_note))
                 if (checked == true && e.model != null) {
@@ -421,7 +426,7 @@ internal fun OrderBoard(words: List<String>, answers: List<String>, built: List<
         false -> GlossoColors.danger
         null -> MaterialTheme.colorScheme.outline
     }
-    // Words of an English sentence go left to right in every interface language.
+    // Words of a sentence of the course (English, Russian) go left to right in every interface language.
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Column(verticalArrangement = Arrangement.spacedBy(Space.x16)) {
             Surface(
@@ -456,15 +461,21 @@ internal fun OrderBoard(words: List<String>, answers: List<String>, built: List<
     }
 }
 
-/** The outcome of the last take: Glosso's score, "could not judge it", or the offer of offline scoring. */
+/**
+ * The outcome of the last take of [text]: Glosso's score with how the sentence flowed under it,
+ * "could not judge it", or the offer of offline scoring.
+ */
 @Composable
-private fun TakeResult(vm: CourseViewModel) {
+private fun TakeResult(vm: CourseViewModel, unit: CourseUnit, text: String) {
     val attempt by vm.attempt.collectAsState()
     val result = attempt.result
     when {
         attempt.offlineNoModel -> OnDeviceModelOffer(onDownload = { vm.downloadOnDeviceModel() })
         attempt.notEvaluated -> NotEvaluatedCard(tooLong = attempt.tooLong)
-        result != null -> ResultCard(result)
+        result != null -> ResultCard(result, note = fluencyText(result))
+        // An emulator's microphone is silent: the sentence's own recording stands in for the learner.
+        LocalAppConfig.current.debugUi && !attempt.scoring ->
+            QuietTextButton(text = "Test: the recording as my take", onClick = { vm.debugNativeTake(unit, text) })
     }
 }
 
@@ -493,7 +504,7 @@ private fun SoundStep(vm: CourseViewModel, unit: CourseUnit, eyebrow: String, ba
             RecordingDeck(
                 state = deckState(attempt, mapOf("normal" to say), playing, loading),
                 level = { level.value },
-                onToggle = { vm.toggleRecord(say) },
+                onToggle = { vm.toggleRecord(unit.id, say) },
                 onPlay = { slow -> vm.play(unit, "variety${voice % 4 + 1}", say, slow) },
                 onPlayTake = { vm.playTake() },
                 action = { PrimaryButton(stringResource(Res.string.course_finish), onClick = finish) },
@@ -507,6 +518,10 @@ private fun SoundStep(vm: CourseViewModel, unit: CourseUnit, eyebrow: String, ba
                 )
             }
         }
+    }, report = listen.getOrNull(index)?.let { item ->
+        val options = item.options.ifEmpty { listOf("1", "2", "3") }
+        val answer = if (item.options.isEmpty()) item.syllables - 1 else item.answer
+        ReportItem(unit.id, "sound", "listen ${index + 1}", "(audio) ${item.audio}", picked?.let(options::getOrNull), options.getOrNull(answer))
     }) {
         Text(unit.sound.focus, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
         if (index == 0 || saying) Note(unit.sound.explain)
@@ -544,7 +559,7 @@ private fun SoundStep(vm: CourseViewModel, unit: CourseUnit, eyebrow: String, ba
                     }
                 }
             }
-            TakeResult(vm)
+            chosen?.let { TakeResult(vm, unit, it) }
         }
     }
 }
@@ -653,7 +668,7 @@ private fun RecordedMission(
             RecordingDeck(
                 state = deckState(attempt, mapOf("normal" to say), playing, loading),
                 level = { level.value },
-                onToggle = { vm.toggleRecord(say) },
+                onToggle = { vm.toggleRecord(unit.id, say) },
                 onPlay = { slow -> vm.play(unit, NARRATOR, say, slow) },
                 onPlayTake = { vm.playTake() },
                 action = {
@@ -687,11 +702,11 @@ private fun RecordedMission(
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            // An English sentence reads left to right in every interface language.
+            // A sentence of the course (English, Russian) reads left to right in every interface language.
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 Text(say, Modifier.fillMaxWidth(), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
             }
-            TakeResult(vm)
+            TakeResult(vm, unit, say)
         } else if (outline.canDo.isNotEmpty()) {
             CourseSection(stringResource(Res.string.course_task_goals)) {
                 outline.canDo.forEach { goal ->

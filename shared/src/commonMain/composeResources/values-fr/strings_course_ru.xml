@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Russian course ("a year in Saint Petersburg"): the texts that name the language, as the English course has them. -->
+    <string name="onboarding_course_title_ru">Le russe de zéro, en parlant dès la première unité.</string>
+    <string name="onboarding_course_body_ru">Un cours gratuit et open source, qui commence par l’alphabet. Chaque unité est un épisode que tu écoutes, comprends puis dis à voix haute, et Glosso t’indique les sons à travailler.</string>
+    <string name="onboarding_course_how_body_ru">Chaque unité suit une année à Saint-Pétersbourg, toujours avec les mêmes étapes.</string>
+    <string name="onboarding_course_how_listen_detail_ru">Une courte scène en russe, avec sa traduction quand tu en as besoin.</string>
+    <string name="course_news_title_ru">Glosso est maintenant un cours de russe guidé</string>
+    <string name="course_update_new_body_ru">En unités courtes, en commençant par l’alphabet. Chaque unité est un épisode d’une histoire à Saint-Pétersbourg : tu l’écoutes, tu le comprends et tu le dis à voix haute. Glosso reste gratuit et open source.</string>
+    <string name="learn_lead_ru">Glosso seul ne t’apprendra pas le russe. Aucune appli ne le fera.</string>
+    <string name="learn_series_ru">Des séries et des films en russe, avec les sous-titres en russe aussi</string>
+    <string name="learn_close_ru">Quinze minutes par jour font plus que deux heures le dimanche. Glosso t’apporte la structure, l’entraînement et l’élan pour le dire à voix haute ; les heures de russe, c’est toi qui les ajoutes.</string>
+    <string name="exam_all_held_ru">Tu maîtrises tout ce que l’examen a demandé. C’est un niveau entier de russe derrière toi.</string>
+    <string name="course_all_done_ru">Tu as terminé toutes les unités. L’entraînement de la Bibliothèque garde ton russe en forme.</string>
+    <string name="course_prompt_trap_ru">Comment le dit-on en russe ?</string>
+    <string name="course_type_ru">Écris en russe</string>
+    <string name="course_cyrillic_hint">Le russe s’écrit en cyrillique. Si ton clavier n’a pas le russe, ajoute-le dans les réglages du clavier de ton téléphone.</string>
+</resources>

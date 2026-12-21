@@ -1,6 +1,7 @@
 package com.glosso.app
 
 import android.graphics.Color
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -14,6 +15,7 @@ import com.glosso.app.designsystem.GlossoTheme
 import com.glosso.app.download.DownloadManager
 import com.glosso.app.download.WifiOnlyPreference
 import com.glosso.app.platform.platformConnectivity
+import com.glosso.app.sync.AccountSync
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -21,6 +23,19 @@ class MainActivity : ComponentActivity() {
     private companion object {
         const val EXTRA_SEED_PROFILE_DEMO = "seed_profile_demo"
         const val EXTRA_DOWNLOAD_MODEL = "download_model"
+    }
+
+    /** The browser coming back from a sign-in: `me.shirobyte42.glosso:/signin?code=...` (see the manifest). */
+    private fun signInReturn(intent: Intent?) {
+        val uri = intent?.data?.takeIf { intent.action == Intent.ACTION_VIEW && it.path == "/signin" } ?: return
+        AccountSync.browserReturned(uri.encodedQuery.orEmpty())
+        // Handled once: a rotation must not sign in again with a used code.
+        intent.data = null
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        signInReturn(intent)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -33,6 +48,8 @@ class MainActivity : ComponentActivity() {
         UiLanguage.init(applicationContext)
         OnboardingStore.init(applicationContext)
         GoogleAccountStore.init(applicationContext)
+        AccountSync.init(applicationContext)
+        signInReturn(intent)
         VoicePreferences.init(applicationContext)
         AccentScoringFlag.init(applicationContext)
         ProfileStore.get(applicationContext).setLanguage(LanguagePreferences.current.code)

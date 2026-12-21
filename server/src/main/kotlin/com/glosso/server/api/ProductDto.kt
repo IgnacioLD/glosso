@@ -64,3 +64,47 @@ data class GoogleSignInNonceResponse(
 data class GoogleSignInRequest(
     val idToken: String,
 )
+
+/** A sign-in answer: the `GET /v1/me` snapshot, and the session this device keeps to sync as the account. */
+@Serializable
+data class SignInResponse(
+    val linkedAccounts: List<String> = emptyList(),
+    /** Sent as `Authorization: Bearer`; null when the server keeps no sessions. */
+    val session: String? = null,
+)
+
+/** `GET /v1/auth/providers`: the sign-ins that open in the browser. */
+@Serializable
+data class SignInProvidersResponse(val providers: List<SignInProviderDto>)
+
+@Serializable
+data class SignInProviderDto(val id: String, val name: String)
+
+/** `POST /v1/auth/oidc/{provider}/start`: the app's PKCE challenge and where the browser returns to it. */
+@Serializable
+data class OidcStartRequest(val challenge: String, val returnTo: String)
+
+@Serializable
+data class OidcStartResponse(val url: String)
+
+/** `POST /v1/auth/oidc/finish`: the one-time code the browser came back with, and the verifier of the challenge. */
+@Serializable
+data class OidcFinishRequest(val code: String, val verifier: String)
+
+@Serializable
+data class SyncRecordDto(val version: Long, val body: String)
+
+/** `GET /v1/sync`: every record of the account. */
+@Serializable
+data class SyncPullResponse(val records: Map<String, SyncRecordDto>)
+
+/** One record to write: [body] replaces the version [base] the device merged with (0: none yet). */
+@Serializable
+data class SyncPushRecord(val base: Long = 0, val body: String)
+
+@Serializable
+data class SyncPushRequest(val records: Map<String, SyncPushRecord>)
+
+/** `POST /v1/sync`: the new version of each stored record, and the current state of each one that had moved on. */
+@Serializable
+data class SyncPushResponse(val versions: Map<String, Long>, val conflicts: Map<String, SyncRecordDto>)

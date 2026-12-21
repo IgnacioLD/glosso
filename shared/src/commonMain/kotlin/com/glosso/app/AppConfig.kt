@@ -17,6 +17,8 @@ data class AppConfig(
     val prosodyBonus: Boolean = false,
     val versionName: String = "",
     val versionCode: Int = 0,
+    /** Where the build is distributed ("fdroid", "playstore", "ios", "web"), for a mistake report. */
+    val flavor: String = "",
     /**
      * The usage statistics section of Settings. Off on iOS, where analytics stay
      * uninitialised until the privacy policy and the App Store forms cover it

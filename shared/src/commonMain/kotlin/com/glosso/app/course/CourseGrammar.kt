@@ -1,6 +1,14 @@
 package com.glosso.app.course
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material3.Surface
+import com.glosso.app.cardBorder
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,7 +18,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -60,12 +67,17 @@ import org.jetbrains.compose.resources.stringResource
  * matches of a search. It says so when part of the course is searched by its syllabus lines only.
  */
 @Composable
-internal fun GrammarScreen(vm: CourseViewModel, onBack: () -> Unit) {
+internal fun GrammarScreen(vm: CourseViewModel, level: String?, onBack: () -> Unit) {
     val entries by vm.grammar.collectAsState()
     var query by rememberSaveable { mutableStateOf("") }
     val found = remember(entries, query) { searchGrammar(entries, query) }
     val searching = query.isNotBlank()
     val full = entries.count { it.full }
+    val levels = remember(entries) { entries.map { it.unit.level }.distinct() }
+    // One level at a time, opening on the learner's own: the whole course at once is a wall of text.
+    var chosen by rememberSaveable { mutableStateOf(level) }
+    val shown = chosen?.takeIf { it in levels } ?: levels.firstOrNull()
+    val listed = if (searching) found else found.filter { it.unit.level == shown }
     PlatformBackHandler(onBack = onBack)
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding().imePadding()) {
         Row(
@@ -84,6 +96,7 @@ internal fun GrammarScreen(vm: CourseViewModel, onBack: () -> Unit) {
         LazyColumn(
             Modifier.fillMaxWidth().weight(1f),
             contentPadding = PaddingValues(start = Space.gutter, end = Space.gutter, top = Space.x12, bottom = Space.x40),
+            verticalArrangement = Arrangement.spacedBy(Space.x8),
         ) {
             item {
                 Text(
@@ -119,6 +132,12 @@ internal fun GrammarScreen(vm: CourseViewModel, onBack: () -> Unit) {
                     colors = glossoTextFieldColors(),
                     modifier = Modifier.fillMaxWidth(),
                 )
+                if (!searching && levels.size > 1) {
+                    Spacer(Modifier.height(Space.x12))
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Space.x8)) {
+                        levels.forEach { l -> Toggle(l, on = l == shown) { chosen = l } }
+                    }
+                }
                 if (searching && full < entries.size) {
                     Spacer(Modifier.height(Space.x8))
                     Text(
@@ -136,12 +155,12 @@ internal fun GrammarScreen(vm: CourseViewModel, onBack: () -> Unit) {
                     )
                 }
             }
-            found.groupBy { it.unit.level }.forEach { (level, rules) ->
+            listed.groupBy { it.unit.level }.forEach { (level, rules) ->
                 item(key = level) {
-                    Row(Modifier.padding(top = Space.x24, bottom = Space.x4), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.padding(top = Space.x16, bottom = Space.x4), verticalAlignment = Alignment.CenterVertically) {
                         Text(level, style = MaterialTheme.typography.titleLarge, color = GlossoColors.accentText, modifier = Modifier.semantics { heading() })
                         Spacer(Modifier.width(Space.x12))
-                        Text(levelLine(level), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+                        Text(levelLine(level), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 items(rules, key = { it.unit.id }) { rule -> RuleRow(rule) { vm.open(CourseRoute.Rule(rule.unit.id)) } }
@@ -150,26 +169,39 @@ internal fun GrammarScreen(vm: CourseViewModel, onBack: () -> Unit) {
     }
 }
 
+/** A rule as a card: its unit's number, the rule, the smaller points of the same unit, and the unit it belongs to. */
 @Composable
 private fun RuleRow(rule: GrammarEntry, onClick: () -> Unit) {
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = Sizes.touch)
-            .clip(RoundedCornerShape(Radius.m))
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(vertical = Space.x12),
-        verticalArrangement = Arrangement.spacedBy(Space.x2),
-    ) {
-        Text(rule.title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-        if (rule.lines.size > 1) {
-            Text(rule.lines.drop(1).joinToString(" · "), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+    Surface(color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(Radius.l), border = cardBorder(), modifier = Modifier.fillMaxWidth()) {
+        Row(
+            Modifier.clickable(role = Role.Button, onClick = onClick).padding(Space.x16),
+            horizontalArrangement = Arrangement.spacedBy(Space.x12),
+        ) {
+            Box(
+                Modifier.size(Space.x32).clip(CircleShape).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(rule.number.toString(), style = MaterialTheme.typography.labelLarge, color = GlossoColors.accentText)
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.x4)) {
+                Text(rule.title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                rule.lines.drop(1).forEach {
+                    Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Text(
+                    stringResource(Res.string.course_unit_number, rule.number) + " · " + rule.unit.title,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = GlossoColors.accentText,
+                    modifier = Modifier.padding(top = Space.x4),
+                )
+            }
+            Icon(
+                Icons.AutoMirrored.Filled.ArrowForward,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(Sizes.iconSmall).align(Alignment.CenterVertically),
+            )
         }
-        Text(
-            stringResource(Res.string.course_unit_number, rule.number) + " · " + rule.unit.title,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 
@@ -193,9 +225,10 @@ internal fun RuleScreen(vm: CourseViewModel, state: CourseState, unitState: Unit
                 }
             }
         },
+        report = unit?.let { ReportItem(it.id, "explanation", shown = blocksOf(it.explanation)) },
     ) {
         Text(
-            unit?.focus?.label?.takeIf { it.isNotBlank() } ?: outline.grammar.firstOrNull() ?: outline.title,
+            outline.grammar.firstOrNull() ?: unit?.focus?.label?.takeIf { it.isNotBlank() } ?: outline.title,
             style = MaterialTheme.typography.headlineLarge,
             color = MaterialTheme.colorScheme.onSurface,
         )

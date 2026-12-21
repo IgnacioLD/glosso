@@ -16,8 +16,12 @@ class LevelTestTest {
         else -> Exercise(id, type)
     }
 
+    /** The English course's levels; [toB1] is a course that ends sooner, as the Russian one does. */
+    private val levels = listOf("A1", "A2", "B1", "B2", "C1")
+    private val toB1 = levels.take(3)
+
     /** Four items of each kind per level, from one unit per level. */
-    private val pool = COURSE_LEVELS.flatMap { level ->
+    private val pool = levels.flatMap { level ->
         listOf("transform", "gap", "find_error", "dictation").flatMap { type -> (1..4).map { TestItem(level, "u-$level", ex("$type$it", type)) } }
     }
 
@@ -25,7 +29,7 @@ class LevelTestTest {
         var test = LevelTest(pool, seed)
         while (!test.finished) {
             val item = assertNotNull(test.current)
-            test = test.answered(COURSE_LEVELS.indexOf(item.level) <= COURSE_LEVELS.indexOf(rightUpTo))
+            test = test.answered(levels.indexOf(item.level) <= levels.indexOf(rightUpTo))
         }
         return test
     }
@@ -56,9 +60,9 @@ class LevelTestTest {
 
     @Test
     fun `the test takes units from the second half of each level`() {
-        val units = COURSE_LEVELS.flatMap { level -> (1..12).map { UnitOutline("$level-u$it", level, "") } }
+        val units = levels.flatMap { level -> (1..12).map { UnitOutline("$level-u$it", level, "") } }
         val picked = levelTestUnits(units)
-        assertEquals(COURSE_LEVELS.size * LEVEL_TEST_UNITS_PER_LEVEL, picked.size)
+        assertEquals(levels.size * LEVEL_TEST_UNITS_PER_LEVEL, picked.size)
         assertEquals(listOf("A1-u8", "A1-u10", "A1-u12"), picked.filter { it.level == "A1" }.map { it.id })
         val short = listOf(UnitOutline("b1-u01", "B1", ""), UnitOutline("b1-u02", "B1", ""))
         assertEquals(listOf("b1-u02"), levelTestUnits(short).map { it.id })
@@ -97,11 +101,62 @@ class LevelTestTest {
 
     @Test
     fun `mastering a level takes three right answers and more right than wrong`() {
-        assertEquals("A1", placedLevel(emptyList()))
-        assertEquals("A1", placedLevel(listOf("B1" to true)))
-        assertEquals("A1", placedLevel(listOf("B2" to true, "B2" to true, "B2" to false)))
-        assertEquals("C1", placedLevel(listOf("B2" to true, "B2" to true, "B2" to true, "B2" to false)))
-        assertEquals("B1", placedLevel(List(3) { "B1" to true } + List(3) { "B1" to false } + List(3) { "A2" to true }))
+        assertEquals("A1", placedLevel(emptyList(), levels))
+        assertEquals("A1", placedLevel(listOf("B1" to true), levels))
+        assertEquals("A1", placedLevel(listOf("B2" to true, "B2" to true, "B2" to false), levels))
+        assertEquals("C1", placedLevel(listOf("B2" to true, "B2" to true, "B2" to true, "B2" to false), levels))
+        assertEquals("B1", placedLevel(List(3) { "B1" to true } + List(3) { "B1" to false } + List(3) { "A2" to true }, levels))
+    }
+
+    @Test
+    fun `a course that ends at B1 never asks, places or starts above it`() {
+        val short = pool.filter { it.level in toB1 }
+        var test = LevelTest(short, seed = 5, levels = toB1)
+        assertEquals("A2", test.current?.level)
+        while (!test.finished) {
+            assertTrue(assertNotNull(test.current).level in toB1)
+            test = test.answered(true)
+        }
+        assertEquals("B1", test.result)
+        assertEquals("B1", placedLevel(List(4) { "B1" to true }, toB1))
+        assertEquals("A1", placedLevel(emptyList(), toB1))
+        // The levels are the pool's own when none are given.
+        assertEquals(toB1, LevelTest(short, seed = 5).levels)
+
+        assertEquals("B1", levelFromLessons("C1", toB1))
+        assertEquals("B1", levelFromLessons("B2", toB1))
+        assertEquals("A2", levelFromLessons("a2", toB1))
+        assertEquals("A1", levelFromLessons("ALL", toB1))
+        assertEquals("A1", levelFromLessons(null, toB1))
+
+        val outline = CourseOutline(story = Story(), units = toB1.flatMap { level -> (1..2).map { UnitOutline("$level-u$it", level, "") } })
+        assertEquals(toB1, outline.levels)
+        assertEquals(toB1.size * 1, levelTestUnits(outline.units).size)
+        // A start level the course does not have is its beginning: nothing is skipped.
+        assertTrue(unitStates(outline.units, { _, _ -> false }, start = "C1").none { it.skipped })
+        assertEquals(listOf("A1-u1", "A1-u2"), unitStates(outline.units, { _, _ -> false }, start = "A2").filter { it.skipped }.map { it.unit.id })
+    }
+
+    @Test
+    fun `a unit that asks nothing in writing lends its word order and listening choices`() {
+        val unit = CourseUnit(
+            id = "a1-u01",
+            focus = Focus(),
+            episode = Episode(),
+            sound = Sound(),
+            rehearsal = Rehearsal(),
+            fluency = Fluency(),
+            exercises = listOf(
+                ex("e1", "interpret"),
+                ex("e2", "interpret").copy(audio = "No clip"),
+                ex("e3", "discriminate"),
+                ex("e4", "order"),
+                ex("e5", "speak"),
+            ),
+            clips = mapOf(clipKey("narrator", "Hi e1") to "course/audio/x.mp3"),
+        )
+        assertEquals(listOf("e1", "e4"), testItems("A1", unit).map { it.exercise.id })
+        assertEquals(listOf("e1", "e4"), examPool("A1", unit).map { it.exercise.id })
     }
 
     @Test
@@ -116,14 +171,14 @@ class LevelTestTest {
     fun `a learner from before the course starts at the level of their old lessons`() {
         fun snapshot(resume: String? = null, resumeLevel: String? = null, last: String? = null, manual: String? = null) =
             ProgressSnapshot(resume, resumeLevel, last, manual)
-        assertEquals("A1", existingLearnerLevel(snapshot()))
-        assertEquals("B1", existingLearnerLevel(snapshot(last = "B1")))
-        assertEquals("A2", existingLearnerLevel(snapshot(resume = "l1", resumeLevel = "A2", last = "B2")))
-        assertEquals("B2", existingLearnerLevel(snapshot(manual = "B2", last = "A1")))
-        assertEquals("B2", existingLearnerLevel(snapshot(manual = "ALL", last = "B2")))
-        assertEquals("A1", existingLearnerLevel(snapshot(manual = "ALL")))
-        assertEquals("C1", existingLearnerLevel(snapshot(last = "C2")))
-        assertEquals("A1", existingLearnerLevel(snapshot(last = "x")))
+        assertEquals("A1", existingLearnerLevel(snapshot(), levels))
+        assertEquals("B1", existingLearnerLevel(snapshot(last = "B1"), levels))
+        assertEquals("A2", existingLearnerLevel(snapshot(resume = "l1", resumeLevel = "A2", last = "B2"), levels))
+        assertEquals("B2", existingLearnerLevel(snapshot(manual = "B2", last = "A1"), levels))
+        assertEquals("B2", existingLearnerLevel(snapshot(manual = "ALL", last = "B2"), levels))
+        assertEquals("A1", existingLearnerLevel(snapshot(manual = "ALL"), levels))
+        assertEquals("C1", existingLearnerLevel(snapshot(last = "C2"), levels))
+        assertEquals("A1", existingLearnerLevel(snapshot(last = "x"), levels))
     }
 
     @Test

@@ -11,9 +11,13 @@ FROM eclipse-temurin:21-jre
 # seguridad de Ubuntu (OpenSSL, CVE-2026-84782). Se aplican al construir, para
 # que el escaner de CI no falle por algo ya corregido en el repositorio de
 # paquetes y la imagen desplegada no lleve librerias con fallos conocidos.
+# La base trae /usr/bin/pebble, un binario Go suelto (no es de ningun paquete,
+# asi que apt no lo actualiza) con CVE HIGH en su stdlib. Aqui no se usa: el
+# entrypoint es ./bin/server.
 RUN apt-get update \
     && apt-get upgrade -y --no-install-recommends \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && rm -f /usr/bin/pebble
 WORKDIR /app
 COPY --from=build /app/server/build/install/server/ ./
 # El proceso no corre como root. UID/GID numericos fijos (sin crear usuario: el
