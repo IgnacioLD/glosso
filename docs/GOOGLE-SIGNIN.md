@@ -169,3 +169,26 @@ Configuracion (una vez por proveedor):
 
 Tests: `SyncRouteTest` (servidor, con un proveedor OpenID Connect local),
 `SyncEngineTest` y `CourseMergeTest` (app).
+
+## Verificar el progreso entre dispositivos
+
+Sin produccion y sin un proveedor real: una base de datos de usar y tirar, un
+proveedor OpenID Connect local y el servidor de este arbol.
+
+```sh
+initdb -D /tmp/glosso-pg -U postgres --auth=trust && pg_ctl -D /tmp/glosso-pg -o "-p 54329" start
+openssl genrsa -out /tmp/op.pem 2048 && python3 tools/sync-e2e/fake_oidc_provider.py 8097 /tmp/op.pem &
+PORT=8095 GLOSSO_ASSETS_DIR=/tmp/glosso-assets GLOSSO_CORS_ORIGINS=http://localhost:8096 \
+  GLOSSO_DB_URL=jdbc:postgresql://localhost:54329/postgres GLOSSO_DB_USER=postgres \
+  GLOSSO_PUBLIC_URL=http://localhost:8095 \
+  GLOSSO_OIDC_PROVIDERS='[{"id":"testid","name":"Test ID","issuer":"http://localhost:8097","clientId":"glosso-e2e","clientSecret":"e2e-secret"}]' \
+  ./gradlew :server:run
+GLOSSO_SYNC_E2E=http://localhost:8095 ./gradlew :androidApp:testFdroidDebugUnitTest --tests '*SyncEndToEndTest'
+```
+
+`SyncEndToEndTest` son dos instalaciones y un extrano con el cliente, el motor
+de sync y las fusiones de la app: entrar, progreso en una que aparece en la
+otra, uso alterno, cambios sin conexion en las dos, cerrar sesion y borrar la
+cuenta. Tarda algo mas de un minuto porque respeta el limite de 10 llamadas de
+cuenta por minuto. La web app (`docs/WEB.md`) contra ese mismo servidor permite
+verlo en pantalla: Ajustes > Cuenta.
