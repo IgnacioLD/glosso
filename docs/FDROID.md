@@ -4,8 +4,8 @@ The Android app has two product flavors in `:androidApp`:
 
 | Flavor | For | Differences |
 |---|---|---|
-| `playstore` | Google Play | Sign in with Google ("Change phone"), through Credential Manager and Play services. Voluntary tips through Play Billing (`docs/BILLING.md`). Usage statistics stay off until the learner accepts the consent prompt. |
-| `fdroid` | [F-Droid](https://f-droid.org/packages/me.shirobyte42.glosso/) | No Google library at all, so "Change phone" is hidden and support links to Ko-fi. Usage statistics off until the learner turns them on in Settings. |
+| `playstore` | Google Play | Sign in with Google ("Change phone"), through Credential Manager and Play services. Voluntary tips and patron passes through Play Billing (`docs/BILLING.md`). Usage statistics stay off until the learner accepts the consent prompt. |
+| `fdroid` | [F-Droid](https://f-droid.org/packages/me.shirobyte42.glosso/) | No Google library at all, so "Change phone" is hidden, support links to Ko-fi and a patron types a code instead of buying a pass. Usage statistics off until the learner turns them on in Settings. |
 
 Everything else (lessons, cloud and on-device scoring, the model download and
 import from a file) is the same in both. Glosso is published on
@@ -33,7 +33,7 @@ flavour that does not require these dependencies". The scanner signatures
 provider, googleid and Play Billing are `playstoreImplementation` dependencies
 only, and their code lives in `androidApp/src/playstore`. `:shared` has no Play
 dependency; the seams are `accountSignIn` (defaults to `UnavailableSignIn`) and
-`tipJar` (defaults to null, the Ko-fi link), filled only by the playstore flavor
+`tipJar` (defaults to null, the Ko-fi link) and `patronPass` (defaults to null, the code field), filled only by the playstore flavor
 (`Flavor.install()`). The scanner is
 flavor-aware (it only reads `implementation`/`fdroidImplementation` lines for
 `gradle: [fdroid]`), so the recipe needs no `prebuild` stripping.

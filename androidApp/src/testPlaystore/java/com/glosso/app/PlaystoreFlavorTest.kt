@@ -16,6 +16,26 @@ class PlaystoreFlavorTest {
     }
 
     @Test
+    fun `tips and patron passes go through Play Billing, each with its own products`() {
+        Flavor.install()
+
+        assertSame(PlayTipJar, tipJar)
+        assertSame(PlayPatronPass, patronPass)
+        assertEquals(emptySet<String>(), PlayTipJar.PRODUCT_IDS.intersect(PlayPatronPass.PRODUCT_IDS.toSet()))
+    }
+
+    @Test
+    fun `only a paid pass is handed to the server, never a tip or a payment still pending`() {
+        val owned = listOf(
+            Triple(listOf("tip_small"), "tip-token", true),
+            Triple(listOf("patron_month"), "pending-token", false),
+            Triple(listOf("patron_year"), "paid-token", true),
+        )
+
+        assertEquals(listOf(PassPurchase("patron_year", "paid-token")), paidPasses(PlayPatronPass.PRODUCT_IDS, owned))
+    }
+
+    @Test
     fun `usage statistics stay off until the learner accepts the prompt`() {
         assertEquals(false, BuildConfig.USAGE_STATISTICS_DEFAULT)
         assertEquals(true, BuildConfig.USAGE_STATISTICS_ASK)

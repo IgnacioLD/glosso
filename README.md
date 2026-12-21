@@ -34,7 +34,7 @@ The same phonetic engine runs on the phone (offline, ONNX Runtime) and on the se
 take gets the same score in both places. Offline scoring covers English; Russian and Spanish
 are scored on the server.
 
-Glosso is free for everyone, with no paid tier. Support is a voluntary donation.
+The whole course is free for everyone and nothing in it is locked. Supporting the project is voluntary; from the conversation tutor on, supporters get more daily tutor time (`docs/BILLING.md`).
 
 ## Repository layout
 
@@ -124,7 +124,8 @@ that are not part of the public repository.
 - `docs/MULTI-ACCENT.md` - scoring against whole accent systems
 - `docs/CONTENT-ENGINE.md`, `docs/CONTENT_POOL.md`, `docs/TTS-LAYER.md`, `docs/TTS-CACHE.md` - content and audio generation
 - `docs/PRODUCT-CONFIG-CONTRACT.md`, `docs/GOOGLE-SIGNIN.md` - product config and accounts
-- `docs/BILLING.md` - why there is no paid tier
+- `docs/BILLING.md` - what is free, what a supporter gets, and each store's payment rules
+- `docs/TUTOR-CHAT-CONTRACT.md` - the conversation tutor: endpoints, limits, costs, privacy
 - `docs/WEB.md` - the web app: build, hosting, how it differs from the native apps
 - `docs/IOS-DEV.md`, `docs/IOS-ENGINE.md` - the native iOS app (parked)
 - `docs/FDROID.md` - the F-Droid flavor and the rules it follows
