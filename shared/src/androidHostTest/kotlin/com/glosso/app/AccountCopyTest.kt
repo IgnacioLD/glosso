@@ -63,7 +63,7 @@ class AccountCopyTest {
             for (key in keys) {
                 val value = localized.getString(key)
                 assertTrue("$locale: string $key is blank", value.isNotBlank())
-                assertFalse("$locale: string $key uses an em dash", value.contains('—'))
+                assertFalse("$locale: string $key uses an em dash", value.contains('\u2014'))
             }
             if (locale.language != "en") {
                 assertNotEquals("$locale: the intro is not translated", english.getString(Res.string.sync_intro), localized.getString(Res.string.sync_intro))
