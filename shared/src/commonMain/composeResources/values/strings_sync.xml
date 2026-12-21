@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_row_title">Save your progress</string>
+    <string name="sync_row_subtitle">Optional: sign in to keep it safe and on all your devices</string>
+    <string name="sync_row_signed_in">Your progress is saved to your account</string>
+    <string name="sync_intro">If you sign in, your course progress and review words are saved to your account and follow you to every phone, tablet or browser where you sign in. It is optional: Glosso works the same without an account.</string>
+    <string name="sync_continue_with">Continue with %1$s</string>
+    <string name="sync_browser_note">It opens in your browser and then brings you back here.</string>
+    <string name="sync_privacy">Glosso never sees or stores a password. We only keep the ID the provider assigns to your account, not your email or name, and we access nothing else in that account.</string>
+    <string name="sync_signed_in_as">Signed in as %1$s.</string>
+    <string name="sync_signed_in_with">Signed in with %1$s.</string>
+    <string name="sync_done">Done. Your progress is now saved to your account.</string>
+    <string name="sync_saving">Saving…</string>
+    <string name="sync_saved_today">Progress saved today.</string>
+    <string name="sync_saved_on">Progress last saved on %1$s.</string>
+    <string name="sync_waiting">Waiting for a connection. Your latest progress is safe on this device and will be saved when you are back online.</string>
+    <string name="sync_sign_out">Sign out</string>
+    <string name="sync_sign_out_note">Signing out leaves your progress on this device.</string>
+    <string name="sync_signed_out">You signed out. Your progress is still on this device.</string>
+    <string name="sync_error_failed">Could not sign in. Try again.</string>
+    <string name="sync_error_conflict">This device is already linked to another account of that provider. Sign in with that one.</string>
+    <string name="sync_delete_body">This permanently erases from our servers your account, your sign-in links, the course progress and review words saved to it, your profile, any benefits tied to the account and your usage data, and signs you out on all your devices. It cannot be undone. Lessons and progress stored on this phone stay until you uninstall the app.</string>
+</resources>

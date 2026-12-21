@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_row_title">अपनी प्रगति सहेजें</string>
+    <string name="sync_row_subtitle">वैकल्पिक: साइन इन करें, ताकि वह सुरक्षित रहे और आपके सभी डिवाइस पर मिले</string>
+    <string name="sync_row_signed_in">आपकी प्रगति आपके अकाउंट में सहेजी जा रही है</string>
+    <string name="sync_intro">साइन इन करने पर आपके कोर्स की प्रगति और दोहराने वाले शब्द आपके अकाउंट में सहेजे जाते हैं और हर उस फ़ोन, टैबलेट या ब्राउज़र पर मिलते हैं जहाँ आप साइन इन करते हैं। यह वैकल्पिक है: बिना अकाउंट के भी Glosso वैसे ही चलता है।</string>
+    <string name="sync_continue_with">%1$s के साथ जारी रखें</string>
+    <string name="sync_browser_note">यह आपके ब्राउज़र में खुलता है और फिर आप यहीं लौट आते हैं।</string>
+    <string name="sync_privacy">Glosso कभी कोई पासवर्ड न देखता है, न रखता है। हम सिर्फ़ वह ID रखते हैं जो प्रोवाइडर आपके अकाउंट को देता है, आपका ईमेल या नाम नहीं, और उस अकाउंट की किसी और चीज़ का एक्सेस नहीं लेते।</string>
+    <string name="sync_signed_in_as">आप %1$s के रूप में साइन इन हैं।</string>
+    <string name="sync_signed_in_with">आप %1$s से साइन इन हैं।</string>
+    <string name="sync_done">हो गया। आपकी प्रगति अब आपके अकाउंट में सहेजी जा रही है।</string>
+    <string name="sync_saving">सहेजा जा रहा है…</string>
+    <string name="sync_saved_today">प्रगति आज सहेजी गई।</string>
+    <string name="sync_saved_on">प्रगति पिछली बार %1$s को सहेजी गई।</string>
+    <string name="sync_waiting">कनेक्शन का इंतज़ार है। आपकी ताज़ा प्रगति इस डिवाइस पर सुरक्षित है और ऑनलाइन होते ही सहेज ली जाएगी।</string>
+    <string name="sync_sign_out">साइन आउट करें</string>
+    <string name="sync_sign_out_note">साइन आउट करने पर आपकी प्रगति इस डिवाइस पर बनी रहती है।</string>
+    <string name="sync_signed_out">आप साइन आउट हो गए हैं। आपकी प्रगति अब भी इस डिवाइस पर है।</string>
+    <string name="sync_error_failed">साइन इन नहीं हो सका। फिर से कोशिश करें।</string>
+    <string name="sync_error_conflict">यह डिवाइस पहले से उस प्रोवाइडर के किसी दूसरे अकाउंट से लिंक है। उसी से साइन इन करें।</string>
+    <string name="sync_delete_body">इससे हमारे सर्वर से आपका खाता, साइन इन के लिंक, उसमें सहेजी गई कोर्स की प्रगति और दोहराने वाले शब्द, प्रोफ़ाइल, खाते से जुड़े लाभ और इस्तेमाल का डेटा हमेशा के लिए मिट जाएगा, और आप अपने सभी डिवाइस से साइन आउट हो जाएँगे। इसे वापस नहीं किया जा सकता। इस फ़ोन पर सहेजे गए पाठ और प्रगति ऐप अनइंस्टॉल करने तक बने रहेंगे।</string>
+</resources>

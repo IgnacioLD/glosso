@@ -30,6 +30,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.CompareArrows
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Language
@@ -61,6 +62,7 @@ import com.glosso.app.designsystem.Sizes
 import com.glosso.app.designsystem.Space
 import com.glosso.app.download.WifiOnlyPreference
 import com.glosso.app.resources.*
+import com.glosso.app.sync.AccountSync
 import com.glosso.engine.model.LanguagePack
 import com.glosso.engine.model.LanguagePacks
 import kotlinx.coroutines.launch
@@ -105,7 +107,7 @@ fun SettingsScreen(onBack: () -> Unit, vm: ScoringViewModel = scoringViewModel()
     if (showRecovery) {
         TrackScreen("recovery")
         PlatformBackHandler { showRecovery = false }
-        ChangePhoneScreen(onBack = { showRecovery = false })
+        AccountScreen(onBack = { showRecovery = false })
         return
     }
 
@@ -455,15 +457,22 @@ fun SettingsScreen(onBack: () -> Unit, vm: ScoringViewModel = scoringViewModel()
                 }
             }
             Spacer(Modifier.height(Space.x32))
-            if (accountSignIn.isConfigured) {
+            val signedIn = AccountSync.provider.collectAsState().value != null
+            val syncs by AccountSync.available.collectAsState()
+            // Shown only where there is a way in: the build's account picker, or a server that offers a browser sign-in.
+            if (accountSignIn.isConfigured || signedIn || AccountSync.providers.collectAsState().value.isNotEmpty()) {
                 Hairline()
                 Spacer(Modifier.height(Space.x20))
                 SectionLabel(stringResource(Res.string.settings_account))
                 Spacer(Modifier.height(Space.x8))
                 HubRow(
-                    icon = Icons.Outlined.PhoneAndroid,
-                    title = stringResource(Res.string.settings_recovery),
-                    subtitle = stringResource(Res.string.settings_recovery_subtitle),
+                    icon = if (syncs) Icons.Outlined.Cloud else Icons.Outlined.PhoneAndroid,
+                    title = stringResource(if (syncs) Res.string.sync_row_title else Res.string.settings_recovery),
+                    subtitle = when {
+                        signedIn -> syncLine(AccountSync.status.collectAsState().value) ?: stringResource(Res.string.sync_row_signed_in)
+                        syncs -> stringResource(Res.string.sync_row_subtitle)
+                        else -> stringResource(Res.string.settings_recovery_subtitle)
+                    },
                     onClick = { showRecovery = true },
                 )
                 Spacer(Modifier.height(Space.x32))
@@ -484,7 +493,7 @@ fun SettingsScreen(onBack: () -> Unit, vm: ScoringViewModel = scoringViewModel()
                 AlertDialog(
                     onDismissRequest = { confirmAccountDelete = false },
                     title = { Text(stringResource(Res.string.settings_account_delete_title)) },
-                    text = { Text(stringResource(Res.string.settings_account_delete_body)) },
+                    text = { Text(stringResource(Res.string.sync_delete_body)) },
                     confirmButton = {
                         TextButton(
                             colors = accentTextButtonColors(),
@@ -494,6 +503,7 @@ fun SettingsScreen(onBack: () -> Unit, vm: ScoringViewModel = scoringViewModel()
                                     val deleted = runCatching { appApi.deleteAccount() }.getOrDefault(false)
                                     // New statistics would need a new consent.
                                     if (deleted) Analytics.setEnabled(context, false)
+                                    if (deleted) AccountSync.forget()
                                     accountDeleted = deleted
                                 }
                             },

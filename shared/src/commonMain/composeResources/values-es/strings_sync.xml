@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_row_title">Guarda tu progreso</string>
+    <string name="sync_row_subtitle">Opcional: entra para tenerlo a salvo y en todos tus dispositivos</string>
+    <string name="sync_row_signed_in">Tu progreso se guarda en tu cuenta</string>
+    <string name="sync_intro">Si entras, el progreso de tu curso y tus palabras de repaso se guardan en tu cuenta y te siguen a cada móvil, tableta o navegador donde entres. Es opcional: Glosso funciona igual sin cuenta.</string>
+    <string name="sync_continue_with">Entrar con %1$s</string>
+    <string name="sync_browser_note">Se abre en tu navegador y después vuelves aquí.</string>
+    <string name="sync_privacy">Glosso nunca ve ni guarda una contraseña. Solo guardamos el identificador que el proveedor asigna a tu cuenta, no tu correo ni tu nombre, y no accedemos a nada más de esa cuenta.</string>
+    <string name="sync_signed_in_as">Has entrado como %1$s.</string>
+    <string name="sync_signed_in_with">Has entrado con %1$s.</string>
+    <string name="sync_done">Listo. Tu progreso ya se guarda en tu cuenta.</string>
+    <string name="sync_saving">Guardando…</string>
+    <string name="sync_saved_today">Progreso guardado hoy.</string>
+    <string name="sync_saved_on">Progreso guardado por última vez el %1$s.</string>
+    <string name="sync_waiting">Esperando conexión. Tu progreso más reciente está a salvo en este dispositivo y se guardará cuando vuelvas a tener red.</string>
+    <string name="sync_sign_out">Cerrar sesión</string>
+    <string name="sync_sign_out_note">Al cerrar sesión, tu progreso se queda en este dispositivo.</string>
+    <string name="sync_signed_out">Has cerrado sesión. Tu progreso sigue en este dispositivo.</string>
+    <string name="sync_error_failed">No se ha podido entrar. Inténtalo de nuevo.</string>
+    <string name="sync_error_conflict">Este dispositivo ya está vinculado a otra cuenta de ese proveedor. Entra con esa cuenta.</string>
+    <string name="sync_delete_body">Se borrarán para siempre de nuestros servidores tu cuenta, tus vínculos de inicio de sesión, el progreso del curso y las palabras de repaso guardados en ella, tu perfil, las ventajas ligadas a la cuenta y tus datos de uso, y se cerrará la sesión en todos tus dispositivos. No se puede deshacer. Las lecciones y el progreso guardados en este móvil seguirán ahí hasta que desinstales la app.</string>
+</resources>

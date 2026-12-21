@@ -36,12 +36,26 @@
         android:usesCleartextTraffic="false"
         tools:ignore="DataExtractionRules"
         tools:targetApi="33">
+        <!-- singleTask: the browser returning from a sign-in comes back to the
+             app that is open, not to a second copy of it on top of the browser. -->
         <activity
             android:name=".MainActivity"
-            android:exported="true">
+            android:exported="true"
+            android:launchMode="singleTask">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- The return of a browser sign-in (RFC 8252 7.1: the application id as
+                 a private-use scheme). The one-time code it carries is useless to
+                 any other app: only the verifier kept in this one redeems it. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="me.shirobyte42.glosso"
+                    android:path="/signin" />
             </intent-filter>
         </activity>
 

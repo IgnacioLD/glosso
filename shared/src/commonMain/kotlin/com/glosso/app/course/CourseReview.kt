@@ -6,6 +6,7 @@ import com.glosso.app.platform.keyValueStore
 import com.glosso.app.platform.todayEpochDay
 import com.glosso.engine.lesson.RecallScheduler
 import kotlin.random.Random
+import kotlin.time.Clock
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -52,6 +53,10 @@ data class ReviewItem(
     val due: Long,
     /** How many times it was answered wrong. */
     val lapses: Int = 0,
+    /** Epoch second it last changed on a device, for the sync between devices; 0 from before there was one. */
+    val at: Long = 0,
+    /** Epoch second it last came back from being retired: a later mark as known elsewhere still wins, an older one does not. */
+    val back: Long = 0,
 ) {
     val key: String get() = "$unit\t$kind\t$id"
     val retired: Boolean get() = due >= NEVER
@@ -136,7 +141,8 @@ fun answered(items: List<ReviewItem>, item: ReviewItem, correct: Boolean, unit: 
         return failed + ReviewItem(stored.unit, GRAMMAR, more.id, due = today + 1)
     }
     return when {
-        stored.kind == GRAMMAR && step >= GRAMMAR_STEPS -> items.replaced(stored, null)
+        // Kept, retired, so a device that has not heard yet does not bring it back.
+        stored.kind == GRAMMAR && step >= GRAMMAR_STEPS -> items.replaced(stored, stored.copy(step = step, due = NEVER))
         // Recalled once more from the top rung: known for good.
         stored.kind == WORD && stored.step >= RecallScheduler.LADDER.size -> items.replaced(stored, stored.copy(due = NEVER))
         else -> items.replaced(stored, stored.copy(step = step, due = due))
@@ -217,15 +223,43 @@ fun wordMatches(word: String, meaning: String?, query: String): Boolean {
     return q.isEmpty() || q in normalizeAnswer(word) || q in normalizeAnswer(meaning.orEmpty())
 }
 
-/** One item a line, the word last because it may hold anything but a line break; no tabs, the store writes each as five characters. A line that does not read is left out. */
+/**
+ * One item a line, the word last because it may hold anything but a line break; no tabs, the store writes each as five characters.
+ * The sync stamps ride with the lapses ("2,<at>,<back>") so a line from before them still reads. A line that does not read is left out.
+ */
 internal fun encodeReview(items: List<ReviewItem>): String =
-    items.joinToString("\n") { "${it.unit}|${it.kind}|${it.step}|${it.due}|${it.lapses}|${it.id}" }
+    items.joinToString("\n") {
+        val stamps = if (it.at == 0L && it.back == 0L) "" else ",${it.at},${it.back}"
+        "${it.unit}|${it.kind}|${it.step}|${it.due}|${it.lapses}$stamps|${it.id}"
+    }
 
 internal fun decodeReview(saved: String?): List<ReviewItem> = saved.orEmpty().lineSequence().mapNotNull { line ->
     val p = line.split('|', limit = 6)
     if (p.size < 6 || p[1].length != 1) return@mapNotNull null
-    ReviewItem(p[0], p[1][0], p[5], p[2].toIntOrNull() ?: return@mapNotNull null, p[3].toLongOrNull() ?: return@mapNotNull null, p[4].toIntOrNull() ?: 0)
+    val counts = p[4].split(',')
+    ReviewItem(
+        p[0], p[1][0], p[5], p[2].toIntOrNull() ?: return@mapNotNull null, p[3].toLongOrNull() ?: return@mapNotNull null,
+        counts[0].toIntOrNull() ?: 0, counts.getOrNull(1)?.toLongOrNull() ?: 0, counts.getOrNull(2)?.toLongOrNull() ?: 0,
+    )
 }.toList()
+
+/**
+ * Which copy of one item stands when two devices hold it. A copy brought back from retired
+ * after the other was retired wins; otherwise a retired one does (a word marked known on one
+ * device stays known whatever the other answered meanwhile); otherwise the one that changed
+ * last. An order, so merging is the same whichever device does it and in whatever sequence.
+ */
+internal val reviewPrecedence: Comparator<ReviewItem> =
+    compareBy<ReviewItem> { if (it.retired) it.at else it.back }.thenBy { it.retired }.thenBy { it.at }
+        .thenBy { it.step }.thenBy { it.lapses }.thenBy { it.due }
+
+/** [mine] and [theirs] as one: every item either has, each in the copy that takes precedence; mine keep their place, theirs follow. */
+fun mergeReview(mine: List<ReviewItem>, theirs: List<ReviewItem>): List<ReviewItem> {
+    if (theirs.isEmpty()) return mine
+    val other = theirs.associateByTo(LinkedHashMap()) { it.key }
+    val merged = mine.map { item -> other.remove(item.key)?.let { maxOf(item, it, reviewPrecedence) } ?: item }
+    return merged + other.values
+}
 
 /**
  * The learner's review items, kept on the device like [CourseProgress] in a small file of its
@@ -235,11 +269,19 @@ object CourseReview {
     /** The store's file and keys: keep them, or existing installs lose their reviews. */
     const val FILE = "glosso_course_review"
     const val ITEMS = "items_"
+    /** The course languages that have items here, comma separated: a key-value store cannot list its keys. */
+    const val LANGUAGES = "languages"
     /** True once the "how to really learn" notice has been shown at the end of a unit. */
     const val NOTICE = "notice_seen"
 
     /** The day it is; a test sets another one. */
     var today: () -> Long = ::todayEpochDay
+
+    /** The second it is, stamped on what changes. */
+    var now: () -> Long = { Clock.System.now().epochSeconds }
+
+    /** Told after the learner changed something, never after [mergeIn]: the sync listens. */
+    var onChange: () -> Unit = {}
 
     private var prefs: KeyValueStore? = null
     private var language: String? = null
@@ -256,14 +298,51 @@ object CourseReview {
         if (language == this.language) return
         this.language = language
         _items.value = decodeReview(prefs?.getString(ITEMS + language))
+        // Items from before the list of languages existed: listed now, so the sync finds them.
+        if (_items.value.isNotEmpty() && language !in listed()) {
+            write(language, _items.value)
+            onChange()
+        }
     }
 
     fun update(change: (List<ReviewItem>) -> List<ReviewItem>) {
         val language = language ?: return
-        val next = change(_items.value)
-        if (next == _items.value) return
-        _items.value = next
-        prefs?.edit { putString(ITEMS + language, encodeReview(next)) }
+        val before = _items.value
+        val changed = change(before)
+        if (changed == before) return
+        val old = before.associateBy { it.key }
+        val stamp = now()
+        val next = changed.map { item ->
+            val was = old[item.key]
+            if (was == item) item else item.copy(at = stamp, back = if (was?.retired == true && !item.retired) stamp else item.back)
+        }
+        write(language, next)
+        onChange()
+    }
+
+    /** Every course language with items here. */
+    val languages: Set<String> get() = listed() + listOfNotNull(language)
+
+    private fun listed(): Set<String> = prefs?.getString(LANGUAGES).orEmpty().split(',').filter { it.isNotEmpty() }.toSet()
+
+    fun stored(language: String): List<ReviewItem> =
+        if (language == this.language) _items.value else decodeReview(prefs?.getString(ITEMS + language))
+
+    /** Takes in another device's items of [language] ([mergeReview]) and answers what this device now holds. */
+    fun mergeIn(language: String, theirs: List<ReviewItem>): List<ReviewItem> {
+        val mine = stored(language)
+        val merged = mergeReview(mine, theirs)
+        if (merged != mine) write(language, merged)
+        return merged
+    }
+
+    private fun write(language: String, items: List<ReviewItem>) {
+        if (language == this.language) _items.value = items
+        val listed = listed()
+        prefs?.edit {
+            putString(ITEMS + language, encodeReview(items))
+            if (language !in listed) putString(LANGUAGES, (listed + language).sorted().joinToString(","))
+        }
     }
 
     val noticeSeen: Boolean get() = prefs?.getBoolean(NOTICE, false) ?: false

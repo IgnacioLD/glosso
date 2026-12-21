@@ -6,6 +6,7 @@ import com.glosso.app.platform.keyValueStore
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.serialization.Serializable
 
 /**
  * The course steps the learner has done, kept on the device like lesson progress
@@ -43,6 +44,9 @@ object CourseProgress {
     private val _news = MutableStateFlow(false)
     val news: StateFlow<Boolean> = _news.asStateFlow()
 
+    /** Told after the learner changed something, never after [mergeIn]: the sync listens. */
+    var onChange: () -> Unit = {}
+
     fun init(context: PlatformContext) {
         if (prefs != null) return
         val store = keyValueStore(context, FILE)
@@ -61,12 +65,14 @@ object CourseProgress {
             putString(START, level)
             remove(START_UNIT)
         }
+        onChange()
     }
 
     /** Opens [unit] after a passed jump test: the units before it stay there, as known. */
     fun skipTo(unit: String) {
         _startUnit.value = unit
         prefs?.edit { putString(START_UNIT, unit) }
+        onChange()
     }
 
     /**
@@ -94,8 +100,44 @@ object CourseProgress {
         val next = _done.value + key
         _done.value = next
         prefs?.edit { putString(KEY, encodeSteps(next)) }
+        onChange()
+    }
+
+    /**
+     * Takes in what another device of the same learner holds and answers what this one now does.
+     * Nothing done is ever undone: the steps of both, and the further of the two starts.
+     */
+    fun mergeIn(theirs: CourseProgressState): CourseProgressState {
+        val mine = CourseProgressState(_done.value, _start.value, _startUnit.value)
+        val merged = mergeCourseProgress(mine, theirs)
+        if (merged != mine) {
+            _done.value = merged.done
+            _start.value = merged.start
+            _startUnit.value = merged.startUnit
+            prefs?.edit {
+                putString(KEY, encodeSteps(merged.done))
+                merged.start?.let { putString(START, it) }
+                merged.startUnit?.let { putString(START_UNIT, it) }
+            }
+        }
+        return merged
     }
 }
+
+/** What [CourseProgress] holds, as it travels between a learner's devices. */
+@Serializable
+data class CourseProgressState(val done: Set<String> = emptySet(), val start: String? = null, val startUnit: String? = null)
+
+/**
+ * Two devices' course state as one. Steps done only add up. The start level is the higher of
+ * the two and the start unit the later (unit ids sort in course order, "a1-u02" before
+ * "a2-u01"), so a placement or a jump made on one device is never taken back by the other.
+ */
+fun mergeCourseProgress(a: CourseProgressState, b: CourseProgressState): CourseProgressState = CourseProgressState(
+    done = a.done + b.done,
+    start = listOfNotNull(a.start, b.start).maxByOrNull { COURSE_LEVELS.indexOf(it) },
+    startUnit = listOfNotNull(a.startUnit, b.startUnit).maxOrNull(),
+)
 
 fun stepKey(unit: String, step: String): String = "$unit:$step"
 

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_row_title">Fortschritt sichern</string>
+    <string name="sync_row_subtitle">Freiwillig: Melde dich an, damit er sicher und auf allen deinen Geräten ist</string>
+    <string name="sync_row_signed_in">Dein Fortschritt wird in deinem Konto gesichert</string>
+    <string name="sync_intro">Wenn du dich anmeldest, werden dein Kursfortschritt und deine Wiederholungswörter in deinem Konto gesichert und kommen auf jedes Handy, Tablet oder in jeden Browser mit, wo du dich anmeldest. Das ist freiwillig: Glosso funktioniert ohne Konto genauso.</string>
+    <string name="sync_continue_with">Weiter mit %1$s</string>
+    <string name="sync_browser_note">Das öffnet sich in deinem Browser, danach kommst du hierher zurück.</string>
+    <string name="sync_privacy">Glosso sieht und speichert nie ein Passwort. Wir speichern nur die Kennung, die der Anbieter deinem Konto gibt, weder deine E-Mail noch deinen Namen, und greifen auf nichts anderes in diesem Konto zu.</string>
+    <string name="sync_signed_in_as">Angemeldet als %1$s.</string>
+    <string name="sync_signed_in_with">Angemeldet mit %1$s.</string>
+    <string name="sync_done">Fertig. Dein Fortschritt wird jetzt in deinem Konto gesichert.</string>
+    <string name="sync_saving">Wird gesichert…</string>
+    <string name="sync_saved_today">Fortschritt heute gesichert.</string>
+    <string name="sync_saved_on">Fortschritt zuletzt gesichert am %1$s.</string>
+    <string name="sync_waiting">Warte auf eine Verbindung. Dein neuester Fortschritt ist auf diesem Gerät sicher und wird gesichert, sobald du wieder online bist.</string>
+    <string name="sync_sign_out">Abmelden</string>
+    <string name="sync_sign_out_note">Wenn du dich abmeldest, bleibt dein Fortschritt auf diesem Gerät.</string>
+    <string name="sync_signed_out">Du hast dich abgemeldet. Dein Fortschritt ist weiter auf diesem Gerät.</string>
+    <string name="sync_error_failed">Die Anmeldung hat nicht geklappt. Versuch es noch einmal.</string>
+    <string name="sync_error_conflict">Dieses Gerät ist schon mit einem anderen Konto dieses Anbieters verknüpft. Melde dich mit diesem an.</string>
+    <string name="sync_delete_body">Dadurch werden dein Konto, deine Anmeldeverknüpfungen, der darin gesicherte Kursfortschritt und deine Wiederholungswörter, dein Profil, an das Konto gebundene Vorteile und deine Nutzungsdaten endgültig von unseren Servern gelöscht, und du wirst auf allen deinen Geräten abgemeldet. Das kann nicht rückgängig gemacht werden. Lektionen und Fortschritt auf diesem Handy bleiben, bis du die App deinstallierst.</string>
+</resources>
