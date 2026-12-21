@@ -19,5 +19,5 @@
     <string name="sync_signed_out">You signed out. Your progress is still on this device.</string>
     <string name="sync_error_failed">Could not sign in. Try again.</string>
     <string name="sync_error_conflict">This device is already linked to another account of that provider. Sign in with that one.</string>
-    <string name="sync_delete_body">This permanently erases from our servers your account, your sign-in links, the course progress and review words saved to it, your profile, any benefits tied to the account and your usage data, and signs you out on all your devices. It cannot be undone. Lessons and progress stored on this phone stay until you uninstall the app.</string>
+    <string name="sync_delete_body">This permanently erases from our servers your account, your sign-in links, the course progress and review words saved to it, your profile and any benefits tied to the account, and signs you out on all your devices. It also erases this device's usage statistics. Usage statistics are kept per device, not with your account: to erase those of another device, use "Delete my usage data" on it. It cannot be undone. Lessons and progress stored on this phone stay until you uninstall the app.</string>
 </resources>
