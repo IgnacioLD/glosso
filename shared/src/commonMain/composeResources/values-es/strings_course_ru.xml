@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Russian course ("a year in Saint Petersburg"): the texts that name the language, as the English course has them. -->
+    <string name="onboarding_course_title_ru">Ruso desde el alfabeto, hablando desde la primera unidad.</string>
+    <string name="onboarding_course_body_ru">Un curso gratuito y de código abierto, que empieza por el alfabeto. Cada unidad es un episodio que escuchas, entiendes y dices en voz alta, y Glosso te indica qué sonidos mejorar.</string>
+    <string name="onboarding_course_how_body_ru">Cada unidad sigue un año en San Petersburgo, siempre con los mismos pasos.</string>
+    <string name="onboarding_course_how_listen_detail_ru">Una escena corta en ruso, con su traducción cuando la necesites.</string>
+    <string name="course_news_title_ru">Glosso ahora es un curso de ruso guiado</string>
+    <string name="course_update_new_body_ru">En unidades cortas, empezando por el alfabeto. Cada unidad es un episodio de una historia en San Petersburgo: lo escuchas, lo entiendes y lo dices en voz alta. Sigue siendo gratis y de código abierto.</string>
+    <string name="learn_lead_ru">Solo con Glosso no vas a aprender ruso. Con ninguna app.</string>
+    <string name="learn_series_ru">Series y películas en ruso, con los subtítulos también en ruso</string>
+    <string name="learn_close_ru">Quince minutos al día hacen más que dos horas un domingo. Glosso te da la estructura, la práctica y el empujón para decirlo en voz alta; las horas de ruso las pones tú.</string>
+    <string name="exam_all_held_ru">Dominas todo lo que ha preguntado el examen. Es un nivel entero de ruso a tus espaldas.</string>
+    <string name="course_all_done_ru">Has terminado todas las unidades. La práctica de la Biblioteca mantiene tu ruso en forma.</string>
+    <string name="course_prompt_trap_ru">¿Cómo se dice en ruso?</string>
+    <string name="course_type_ru">Escribe en ruso</string>
+    <string name="course_cyrillic_hint">El ruso se escribe en cirílico. Si tu teclado no tiene ruso, añádelo en los ajustes de teclado del teléfono.</string>
+</resources>

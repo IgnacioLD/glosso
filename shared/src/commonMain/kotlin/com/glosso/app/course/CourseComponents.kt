@@ -69,6 +69,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
@@ -202,12 +203,22 @@ internal fun Modifier.onEnter(action: () -> Unit): Modifier = onPreviewKeyEvent 
     true
 }
 
+/** The course on screen, for what depends on the language it teaches: the texts that name it, the keyboard. */
+@Composable
+internal fun currentCourse(): String = courseViewModel().state.collectAsState().value.course
+
+/** A text that names the language taught: [english] as the first course has it, [russian] for the Russian course. */
+internal fun courseText(course: String?, english: StringResource, russian: StringResource): StringResource =
+    if (course == "ru") russian else english
+
 /**
- * Where the learner types an answer in English. [checked] is the verdict once given: the
+ * Where the learner types an answer in the language of the course. [checked] is the verdict once given: the
  * field then stays as answered. A line break counts as sending it, see [onEnter].
  */
 @Composable
 internal fun AnswerField(typed: String, onChange: (String) -> Unit, checked: Boolean? = null, onSubmit: () -> Unit) {
+    val course = currentCourse()
+    val cyrillic = course == "ru"
     OutlinedTextField(
         value = typed,
         // Some keyboards give a field of several lines a line break for Enter, never "Done": take it as the answer.
@@ -217,12 +228,20 @@ internal fun AnswerField(typed: String, onChange: (String) -> Unit, checked: Boo
         },
         readOnly = checked != null,
         isError = checked == false,
-        placeholder = { Text(stringResource(Res.string.course_type_english)) },
+        placeholder = { Text(stringResource(courseText(course, Res.string.course_type_english, Res.string.course_type_ru))) },
+        // Glosso has no keyboard of its own: a learner without a Russian one is told how to get it, once they type without it.
+        supportingText = if (checked == null && needsCyrillic(course, typed)) {
+            { Text(stringResource(Res.string.course_cyrillic_hint)) }
+        } else {
+            null
+        },
         keyboardOptions = KeyboardOptions(
             capitalization = KeyboardCapitalization.None,
             autoCorrectEnabled = false,
-            keyboardType = KeyboardType.Ascii,
+            // Ascii asks the keyboard for its Latin layout; Russian is asked for by its locale.
+            keyboardType = if (cyrillic) KeyboardType.Text else KeyboardType.Ascii,
             imeAction = ImeAction.Done,
+            hintLocales = if (cyrillic) LocaleList("ru") else null,
         ),
         keyboardActions = KeyboardActions(onDone = { onSubmit() }),
         shape = RoundedCornerShape(Radius.m),

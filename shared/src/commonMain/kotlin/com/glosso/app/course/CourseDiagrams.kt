@@ -147,7 +147,7 @@ private fun BlocksDiagram(block: Block, play: (String) -> Unit) {
                     Icons.Filled.KeyboardArrowDown,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    // Under the first word of the English sentence, which always starts on the left.
+                    // Under the first word of the sentence, which always starts on the left.
                     modifier = Modifier.absolutePadding(left = Space.x8).align(AbsoluteAlignment.Left),
                 )
             }
@@ -171,7 +171,7 @@ private fun BlocksDiagram(block: Block, play: (String) -> Unit) {
 private fun BlockRow(row: List<Piece>, onClick: () -> Unit) {
     val label = sentence(row)
     val shape = RoundedCornerShape(Radius.s)
-    // An English sentence reads left to right in every interface language.
+    // A sentence of the course (English, Russian) reads left to right in every interface language.
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         FlowRow(
             Modifier

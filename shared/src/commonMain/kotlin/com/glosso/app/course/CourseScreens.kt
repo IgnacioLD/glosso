@@ -155,7 +155,7 @@ private fun CourseHero(outline: CourseOutline, done: Set<String>, start: String?
     ) {
         if (next == null) {
             Text(
-                stringResource(Res.string.course_all_done),
+                stringResource(courseText(outline.language, Res.string.course_all_done, Res.string.course_all_done_ru)),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface,
             )
@@ -270,7 +270,7 @@ private fun CourseMap(vm: CourseViewModel, state: CourseState, done: Set<String>
                 val here = current ?: states.lastOrNull { it.open }
                 // A learner placed higher keeps the levels below folded into one quiet line.
                 val (earlier, ahead) = states.groupBy { it.unit.level }.toList()
-                    .partition { (level, _) -> COURSE_LEVELS.indexOf(level) < COURSE_LEVELS.indexOf(start ?: COURSE_LEVELS.first()) }
+                    .partition { (level, _) -> outline.levels.indexOf(level) < outline.levels.indexOf(start) }
                 var showEarlier by rememberSaveable { mutableStateOf(false) }
                 if (earlier.isNotEmpty()) {
                     Spacer(Modifier.height(Space.x16))
@@ -284,7 +284,7 @@ private fun CourseMap(vm: CourseViewModel, state: CourseState, done: Set<String>
                 (if (showEarlier) earlier + ahead else ahead).forEach { (level, levelStates) ->
                     LevelSection(
                         level, levelStates, done, startOpen = level == here?.unit?.level, current = current,
-                        download = { LevelDownload(vm, state.language, level) },
+                        download = { LevelDownload(vm, state.course, state.language, level) },
                         note = if (level == LAST_LEVEL) { { C1Note { vm.open(CourseRoute.Notice) } } } else null,
                         jump = { vm.open(CourseRoute.JumpTest(it.unit.id)) },
                         exam = { ExamRow(outline.language, level) { vm.open(CourseRoute.Exam(level)) } },

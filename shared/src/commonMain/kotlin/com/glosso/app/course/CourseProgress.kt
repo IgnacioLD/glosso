@@ -10,10 +10,11 @@ import kotlinx.coroutines.flow.asStateFlow
 /**
  * The course steps the learner has done, kept on the device like lesson progress
  * (a small key-value file). A step stays done once done: going back over it is
- * review, not a reset.
+ * review, not a reset. Each course has its own steps, start and news ([use]): unit
+ * ids repeat from one course to the next.
  */
 object CourseProgress {
-    /** The store's file and key: keep them, or existing installs lose their progress. */
+    /** The store's file and keys: keep them, or existing installs lose their progress. Another course's are these with its name ([courseKey]). */
     const val FILE = "glosso_course"
     const val KEY = "done_steps"
     /** The level the learner starts the course at; absent until they are placed. */
@@ -23,10 +24,11 @@ object CourseProgress {
     /** True while the "Glosso is now a course" card waits on Today for a learner from before the course. */
     const val NEWS = "course_news"
 
-    /** Every level exam on record ([encodeExams]). */
+    /** Every level exam on record ([encodeExams]), of every course: an [examKey] names its language. */
     const val EXAMS = "exams"
 
     private var prefs: KeyValueStore? = null
+    private var course = FIRST_COURSE
 
     private val _done = MutableStateFlow<Set<String>>(emptySet())
 
@@ -35,7 +37,7 @@ object CourseProgress {
 
     private val _start = MutableStateFlow<String?>(null)
 
-    /** The level the learner was placed at (A1 to C1), or null before any placement. */
+    /** The level the learner was placed at, or null before any placement. */
     val start: StateFlow<String?> = _start.asStateFlow()
 
     private val _startUnit = MutableStateFlow<String?>(null)
@@ -55,12 +57,25 @@ object CourseProgress {
         if (prefs != null) return
         val store = keyValueStore(context, FILE)
         prefs = store
-        _done.value = decodeSteps(store.getString(KEY))
-        _start.value = store.getString(START)
-        _startUnit.value = store.getString(START_UNIT)
-        _news.value = store.getBoolean(NEWS, false)
         _exams.value = decodeExams(store.getString(EXAMS))
+        read(store)
     }
+
+    /** Switches to the progress of [course]. */
+    fun use(course: String) {
+        if (course == this.course) return
+        this.course = course
+        prefs?.let(::read)
+    }
+
+    private fun read(store: KeyValueStore) {
+        _done.value = decodeSteps(store.getString(key(KEY)))
+        _start.value = store.getString(key(START))
+        _startUnit.value = store.getString(key(START_UNIT))
+        _news.value = store.getBoolean(key(NEWS), false)
+    }
+
+    private fun key(name: String): String = courseKey(name, course)
 
     /** Keeps a finished paper of the [level] exam as the latest, and as the best when it is. */
     fun recordExam(language: String, level: String, answers: List<ExamAnswer>) {
@@ -75,32 +90,33 @@ object CourseProgress {
         _start.value = level
         _startUnit.value = null
         prefs?.edit {
-            putString(START, level)
-            remove(START_UNIT)
+            putString(key(START), level)
+            remove(key(START_UNIT))
         }
     }
 
     /** Opens [unit] after a passed jump test: the units before it stay there, as known. */
     fun skipTo(unit: String) {
         _startUnit.value = unit
-        prefs?.edit { putString(START_UNIT, unit) }
+        prefs?.edit { putString(key(START_UNIT), unit) }
     }
 
     /**
      * A learner who finished onboarding before the course existed has no start level:
      * place them once at the level of their old lessons and leave the news for
      * the screens that explain the change. Their lesson progress is only read. A new learner is placed by onboarding.
+     * [level] is that level as one of the course's own.
      */
-    fun placeExistingLearner(onboarded: Boolean, lessonLevel: () -> String?) {
+    fun placeExistingLearner(onboarded: Boolean, level: () -> String) {
         if (!onboarded || _start.value != null) return
-        place(levelFromLessons(lessonLevel()))
+        place(level())
         _news.value = true
-        prefs?.edit { putBoolean(NEWS, true) }
+        prefs?.edit { putBoolean(key(NEWS), true) }
     }
 
     fun dismissNews() {
         _news.value = false
-        prefs?.edit { putBoolean(NEWS, false) }
+        prefs?.edit { putBoolean(key(NEWS), false) }
     }
 
     fun isDone(unit: String, step: String): Boolean = stepKey(unit, step) in _done.value
@@ -110,7 +126,7 @@ object CourseProgress {
         if (key in _done.value) return
         val next = _done.value + key
         _done.value = next
-        prefs?.edit { putString(KEY, encodeSteps(next)) }
+        prefs?.edit { putString(key(KEY), encodeSteps(next)) }
     }
 }
 

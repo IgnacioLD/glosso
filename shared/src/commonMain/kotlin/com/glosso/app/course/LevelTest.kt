@@ -8,14 +8,22 @@ import kotlin.random.Random
  * The level test: a short adaptive run over the course's own exercises, the ones
  * whose answer the learner has to produce and the app can check by itself. A choice
  * among two or three options, or words handed over to put in order, can be got right
- * by elimination, so they place too high and are left out. It starts in the middle (B1), goes a
- * level up after a right answer and a level down after a wrong one, and places the
- * learner at the first level they do not master yet. Everything here is pure and
- * deterministic for a given pool and seed, so the placement can be tested.
+ * by elimination, so they place too high and are left out. It starts in the middle of the
+ * course's levels, goes a level up after a right answer and a level down after a wrong one,
+ * and places the learner at the first level they do not master yet. The levels are the
+ * syllabus's own ([CourseOutline.levels]): a course that ends at B1 never asks or places
+ * above it. Everything here is pure and deterministic for a given pool and seed, so the
+ * placement can be tested.
  */
 
-/** The course levels, easiest first. */
-val COURSE_LEVELS = listOf("A1", "A2", "B1", "B2", "C1")
+/**
+ * Where a course starts from zero. A syllabus whose first level has another name still reads
+ * it as its first: [unitStates] takes a start level it does not know for the beginning.
+ */
+const val FROM_ZERO = "A1"
+
+/** The levels a list of test items or units covers, in the order they come: the course's order. */
+private fun levelsOf(pool: List<TestItem>): List<String> = pool.map { it.level }.distinct()
 
 /** The most questions a test asks: about five minutes of writing. */
 const val LEVEL_TEST_QUESTIONS = 12
@@ -34,7 +42,7 @@ data class TestItem(val level: String, val unitId: String, val exercise: Exercis
  * its second half, so a right answer means the end of that level is known.
  */
 fun levelTestUnits(units: List<UnitOutline>, perLevel: Int = LEVEL_TEST_UNITS_PER_LEVEL): List<UnitOutline> =
-    units.groupBy { it.level }.filterKeys { it in COURSE_LEVELS }.values.flatMap { level ->
+    units.groupBy { it.level }.values.flatMap { level ->
         val half = level.size / 2
         val tail = level.subList(half, level.size)
         if (tail.size <= perLevel) tail
@@ -42,37 +50,54 @@ fun levelTestUnits(units: List<UnitOutline>, perLevel: Int = LEVEL_TEST_UNITS_PE
     }
 
 /**
- * The exercises of [unit] the learner answers by writing English: a sentence to
+ * The exercises of [unit] the learner answers by writing the language: a sentence to
  * say another way, a gap, a mistake to correct, or a recorded sentence to write down.
+ * A unit that asks nothing in writing yet (the first letters of another alphabet) lends
+ * what it does ask, words to put in order and what a recording says: without them a jump
+ * over it could not be tested, nor its part of the level's exam.
  */
-fun testItems(level: String, unit: CourseUnit): List<TestItem> = unit.exercises.filter { e ->
-    when (e.type) {
-        "transform", "gap", "find_error" -> e.text != null && e.answers.isNotEmpty()
-        "dictation" -> e.audio != null && e.answers.isNotEmpty() && clipKey("narrator", e.audio) in unit.clips
-        else -> false
+fun testItems(level: String, unit: CourseUnit): List<TestItem> {
+    fun recorded(e: Exercise) = e.audio != null && clipKey("narrator", e.audio) in unit.clips
+    val written = unit.exercises.filter { e ->
+        when (e.type) {
+            "transform", "gap", "find_error" -> e.text != null && e.answers.isNotEmpty()
+            "dictation" -> e.answers.isNotEmpty() && recorded(e)
+            else -> false
+        }
     }
-}.map { TestItem(level, unit.id, it) }
+    return written.ifEmpty {
+        unit.exercises.filter { e ->
+            when (e.type) {
+                "order" -> e.words.isNotEmpty() && e.answers.isNotEmpty()
+                "interpret" -> e.options.isNotEmpty() && e.answer != null && recorded(e)
+                else -> false
+            }
+        }
+    }.map { TestItem(level, unit.id, it) }
+}
 
 /** One test in progress: what was asked and how it went, and the item on screen. */
 data class LevelTest(
     val pool: List<TestItem>,
     val seed: Int,
     val answers: List<Pair<TestItem, Boolean>> = emptyList(),
-    /** Where the staircase stands, an index of [COURSE_LEVELS]; it starts in the middle. */
-    val step: Int = COURSE_LEVELS.size / 2,
+    /** The course's levels, easiest first. */
+    val levels: List<String> = levelsOf(pool),
+    /** Where the staircase stands, an index of [levels]; it starts in the middle. */
+    val step: Int = levels.size / 2,
 ) {
     val current: TestItem? =
-        if (answers.size >= LEVEL_TEST_QUESTIONS) null
-        else pickItem(pool, COURSE_LEVELS[step], answers.map { it.first }, answers.size, seed)
+        if (answers.size >= LEVEL_TEST_QUESTIONS || levels.isEmpty()) null
+        else pickItem(pool, levels[step], answers.map { it.first }, answers.size, seed, levels)
 
     val finished: Boolean get() = current == null
 
     /** The level the answers so far place the learner at. */
-    val result: String get() = placedLevel(answers.map { it.first.level to it.second })
+    val result: String get() = placedLevel(answers.map { it.first.level to it.second }, levels)
 
     fun answered(correct: Boolean): LevelTest {
         val item = current ?: return this
-        val next = (step + if (correct) 1 else -1).coerceIn(0, COURSE_LEVELS.lastIndex)
+        val next = (step + if (correct) 1 else -1).coerceIn(0, levels.lastIndex)
         return copy(answers = answers + (item to correct), step = next)
     }
 }
@@ -82,13 +107,13 @@ data class LevelTest(
  * any is left (else the nearest level), of the kind whose turn it is if possible.
  * Ties are broken by [seed], so a test is varied but repeatable.
  */
-fun pickItem(pool: List<TestItem>, level: String, asked: List<TestItem>, n: Int, seed: Int): TestItem? {
-    val target = COURSE_LEVELS.indexOf(level)
+fun pickItem(pool: List<TestItem>, level: String, asked: List<TestItem>, n: Int, seed: Int, levels: List<String> = levelsOf(pool)): TestItem? {
+    val target = levels.indexOf(level)
     val type = TEST_TYPES[n % TEST_TYPES.size]
     val left = pool.filter { item -> asked.none { it.unitId == item.unitId && it.exercise.id == item.exercise.id } }
     if (left.isEmpty()) return null
     val rank = { item: TestItem ->
-        val distance = kotlin.math.abs(COURSE_LEVELS.indexOf(item.level) - target)
+        val distance = kotlin.math.abs(levels.indexOf(item.level) - target)
         distance * 2 + if (item.exercise.type == type) 0 else 1
     }
     val best = left.minOf(rank)
@@ -97,17 +122,17 @@ fun pickItem(pool: List<TestItem>, level: String, asked: List<TestItem>, n: Int,
 }
 
 /**
- * The level to start at, from (level, right?) answers: the one after the highest
+ * The level of [levels] to start at, from (level, right?) answers: the one after the highest
  * level the learner masters (three right answers or more, and more right than wrong),
- * C1 at most; A1 when none is mastered.
+ * the course's last at most; its first when none is mastered.
  */
-fun placedLevel(answers: List<Pair<String, Boolean>>): String {
-    val mastered = COURSE_LEVELS.indices.lastOrNull { i ->
-        val at = answers.filter { it.first == COURSE_LEVELS[i] }
+fun placedLevel(answers: List<Pair<String, Boolean>>, levels: List<String>): String {
+    val mastered = levels.indices.lastOrNull { i ->
+        val at = answers.filter { it.first == levels[i] }
         val right = at.count { it.second }
         right >= 3 && right > at.size - right
-    } ?: return COURSE_LEVELS.first()
-    return COURSE_LEVELS[(mastered + 1).coerceAtMost(COURSE_LEVELS.lastIndex)]
+    } ?: return levels.firstOrNull() ?: FROM_ZERO
+    return levels[(mastered + 1).coerceAtMost(levels.lastIndex)]
 }
 
 /*
@@ -234,23 +259,23 @@ fun pickJumpItem(pool: List<TestItem>, asked: List<TestItem>, n: Int, seed: Int)
 
 /**
  * Where a learner who used Glosso before the course starts: the level their old
- * lessons were at ([resolveStartupLevel]'s answer), read as a course level. "ALL",
- * blank or unknown is A1; anything above C1 is C1.
+ * lessons were at ([resolveStartupLevel]'s answer), read as one of the course's [levels]:
+ * that level, or the highest the course has below it. "ALL", blank or unknown is the first.
  */
-fun levelFromLessons(lessonLevel: String?): String {
+fun levelFromLessons(lessonLevel: String?, levels: List<String>): String {
     val level = lessonLevel?.trim()?.uppercase().orEmpty()
-    return when {
-        level in COURSE_LEVELS -> level
-        level.startsWith("C") -> COURSE_LEVELS.last()
-        else -> COURSE_LEVELS.first()
-    }
+    val first = levels.firstOrNull() ?: FROM_ZERO
+    // CEFR names sort as they rank: "A2" < "B1" < "C2".
+    return if (CEFR.matches(level)) levels.lastOrNull { it <= level } ?: first else first
 }
+
+private val CEFR = Regex("[A-C][12]")
 
 /**
  * The course level of a learner from before the course, from their old lesson progress.
  * A hand-picked "ALL" says nothing about their level: the last finished lesson does.
  */
-fun existingLearnerLevel(snapshot: ProgressSnapshot): String {
+fun existingLearnerLevel(snapshot: ProgressSnapshot, levels: List<String>): String {
     val level = resolveStartupLevel(snapshot.resumeLessonId, snapshot.resumeLevel, snapshot.lastCompletedLevel, snapshot.manualLevel)
-    return levelFromLessons(if (level.equals("ALL", ignoreCase = true)) snapshot.lastCompletedLevel else level)
+    return levelFromLessons(if (level.equals("ALL", ignoreCase = true)) snapshot.lastCompletedLevel else level, levels)
 }

@@ -252,7 +252,7 @@ internal fun defaultPrompt(type: String): String? = when (type) {
     "order" -> Res.string.course_prompt_order
     "gap" -> Res.string.course_prompt_gap
     "find_error" -> Res.string.course_prompt_find_error
-    "trap" -> Res.string.course_prompt_trap
+    "trap" -> courseText(currentCourse(), Res.string.course_prompt_trap, Res.string.course_prompt_trap_ru)
     "shadow" -> Res.string.course_prompt_shadow
     "transform" -> Res.string.course_prompt_transform
     else -> null
@@ -422,7 +422,7 @@ internal fun OrderBoard(words: List<String>, answers: List<String>, built: List<
         false -> GlossoColors.danger
         null -> MaterialTheme.colorScheme.outline
     }
-    // Words of an English sentence go left to right in every interface language.
+    // Words of a sentence of the course (English, Russian) go left to right in every interface language.
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Column(verticalArrangement = Arrangement.spacedBy(Space.x16)) {
             Surface(
@@ -657,7 +657,7 @@ private fun TaskStep(vm: CourseViewModel, unit: CourseUnit, outline: UnitOutline
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            // An English sentence reads left to right in every interface language.
+            // A sentence of the course (English, Russian) reads left to right in every interface language.
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 Text(say, Modifier.fillMaxWidth(), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
             }

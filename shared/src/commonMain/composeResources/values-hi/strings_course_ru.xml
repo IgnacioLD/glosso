@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Russian course ("a year in Saint Petersburg"): the texts that name the language, as the English course has them. -->
+    <string name="onboarding_course_title_ru">वर्णमाला से रूसी, पहली यूनिट से बोलते हुए।</string>
+    <string name="onboarding_course_body_ru">एक मुफ़्त और ओपन सोर्स कोर्स, जो वर्णमाला से शुरू होता है। हर यूनिट एक एपिसोड है जिसे आप सुनते हैं, समझते हैं और ज़ोर से बोलते हैं, और Glosso बताता है कि किन साउंड पर काम करना है।</string>
+    <string name="onboarding_course_how_body_ru">हर यूनिट सेंट पीटर्सबर्ग में बिताए एक साल की कहानी आगे बढ़ाती है, और उसके स्टेप हमेशा एक जैसे रहते हैं।</string>
+    <string name="onboarding_course_how_listen_detail_ru">रूसी में एक छोटा सीन, ज़रूरत हो तो अनुवाद के साथ।</string>
+    <string name="course_news_title_ru">Glosso अब रूसी का गाइडेड कोर्स है</string>
+    <string name="course_update_new_body_ru">छोटी यूनिटों में, वर्णमाला से शुरू करके। हर यूनिट सेंट पीटर्सबर्ग की एक कहानी का एपिसोड है: आप उसे सुनते हैं, समझते हैं और ज़ोर से बोलते हैं। Glosso अब भी मुफ़्त और ओपन सोर्स है।</string>
+    <string name="learn_lead_ru">सिर्फ़ Glosso से आप रूसी नहीं सीख पाएँगे। किसी भी ऐप से नहीं।</string>
+    <string name="learn_series_ru">रूसी में सीरीज़ और फ़िल्में, सबटाइटल भी रूसी में</string>
+    <string name="learn_close_ru">रोज़ पंद्रह मिनट, रविवार के दो घंटों से ज़्यादा काम करते हैं। Glosso आपको ढाँचा, अभ्यास और ज़ोर से बोलने का हौसला देता है; रूसी के घंटे आपको जोड़ने हैं।</string>
+    <string name="exam_all_held_ru">परीक्षा में जो भी पूछा गया, वह आपको आता है। रूसी का एक पूरा लेवल आपने पार कर लिया।</string>
+    <string name="course_all_done_ru">आपने सभी यूनिटें पूरी कर लीं। लाइब्रेरी में अभ्यास से आपकी रूसी बनी रहेगी।</string>
+    <string name="course_prompt_trap_ru">इसे रूसी में कैसे कहते हैं?</string>
+    <string name="course_type_ru">रूसी में लिखें</string>
+    <string name="course_cyrillic_hint">रूसी सिरिलिक लिपि में लिखी जाती है। अगर आपके कीबोर्ड में रूसी नहीं है, तो उसे फ़ोन की कीबोर्ड सेटिंग में जोड़ें।</string>
+</resources>

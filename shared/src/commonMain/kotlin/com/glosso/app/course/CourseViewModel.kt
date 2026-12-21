@@ -104,8 +104,12 @@ data class ExamState(
 }
 
 data class CourseState(
+    /** The course on screen: the language it teaches ([courseFor]). */
+    val course: String = FIRST_COURSE,
     val loading: Boolean = true,
     val error: String? = null,
+    /** True when the server has no such course (an older one): the learner keeps the themed lessons. */
+    val missing: Boolean = false,
     /** The course folder in use: the interface language, or English when it has none. */
     val language: String = FALLBACK_LANGUAGE,
     val outline: CourseOutline? = null,
@@ -120,7 +124,7 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
     private val api = appApi
     private val profiles = ProfileStore.get(services.context)
     private val files = appFiles(services.context)
-    private val repository = courseRepository(api, files)
+    private var repository = courseRepository(api, files, FIRST_COURSE)
     private val engine = PracticeEngine(
         api,
         viewModelScope,
@@ -170,14 +174,13 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
     val grammar: StateFlow<List<GrammarEntry>> = _grammar.asStateFlow()
 
     private var unitJob: Job? = null
+    private var loadJob: Job? = null
+    private var backlogJob: Job? = null
 
     init {
         CourseProgress.init(services.context)
         CourseReview.init(services.context)
         CourseOffline.init(files)
-        CourseProgress.placeExistingLearner(OnboardingStore.done.value) {
-            existingLearnerLevel(readProgressSnapshot(keyValueStore(services.context, PROGRESS_FILE)))
-        }
         engine.onScored = { feedback ->
             ProgressStore.recordDrill(feedback.score, AchievementCatalog.takeSignals(profiles.current, profiles.history.value))
         }
@@ -187,26 +190,50 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
     }
 
     fun load() {
-        // Only English is a course; other targets keep their lessons.
-        if (LanguagePreferences.code.value != "en") return
-        viewModelScope.launch {
-            _state.update { it.copy(loading = true, error = null) }
-            runCatching { repository.outline(UiLanguage.current.value) }
-                .onSuccess { (language, outline) ->
-                    _state.update {
-                        // Another language is other text: drop the units held in the old one.
-                        val units = if (language == it.language) it.units else emptyMap()
-                        it.copy(loading = false, language = language, outline = outline, units = units)
-                    }
-                    (_state.value.route as? CourseRoute.Unit)?.id?.let(::loadUnit)
-                    catchUpReview(outline)
+        // A target without a course keeps its lessons.
+        val course = courseFor(LanguagePreferences.code.value, UiLanguage.current.value) ?: return
+        if (course != _state.value.course) {
+            // Another course is other units under the same ids: nothing of the old one stays on screen or lands in the new one.
+            listOf(unitJob, levelTestJob, reviewJob, backlogJob).forEach { it?.cancel() }
+            backlogTried.clear()
+            stopAudio()
+            engine.clearResult()
+            repository = courseRepository(api, files, course)
+            _state.value = CourseState(course = course)
+        }
+        CourseProgress.use(course)
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch {
+            _state.update { it.copy(loading = true, error = null, missing = false) }
+            try {
+                val found = repository.outline(UiLanguage.current.value)
+                if (found == null) {
+                    _state.update { it.copy(loading = false, missing = true) }
+                    return@launch
                 }
-                .onFailure { e ->
-                    _state.update { it.copy(loading = false, error = networkOrServerError(services.connectivity)) }
-                    UsageEvents.appError("content_failed", "lessons", e)
+                val (language, outline) = found
+                _state.update {
+                    // Another language is other text: drop the units held in the old one.
+                    val units = if (language == it.language) it.units else emptyMap()
+                    it.copy(loading = false, language = language, outline = outline, units = units)
                 }
+                CourseProgress.placeExistingLearner(OnboardingStore.done.value) {
+                    existingLearnerLevel(readProgressSnapshot(keyValueStore(services.context, PROGRESS_FILE)), outline.levels)
+                }
+                (_state.value.route as? CourseRoute.Unit)?.id?.let(::loadUnit)
+                catchUpReview(outline)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _state.update { it.copy(loading = false, error = networkOrServerError(services.connectivity)) }
+                UsageEvents.appError("content_failed", "lessons", e)
+            }
         }
     }
+
+    /** Applies [change] unless the learner went to another course meanwhile: its units go by the same ids. */
+    private inline fun updateIn(course: String, change: (CourseState) -> CourseState) =
+        _state.update { if (it.course == course) change(it) else it }
 
     /** Fetches a unit's content once; the map and Today need only the outline. */
     fun loadUnit(id: String) {
@@ -217,9 +244,10 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
         _state.update { it.copy(unitError = null) }
         unitJob = viewModelScope.launch {
             runCatching { repository.unit(s.language, outline) }
-                .onSuccess { unit -> _state.update { it.copy(units = it.units + (id to unit)) } }
+                .onSuccess { unit -> updateIn(s.course) { it.copy(units = it.units + (id to unit)) } }
                 .onFailure { e ->
-                    _state.update { it.copy(unitError = networkOrServerError(services.connectivity)) }
+                    if (e is CancellationException) throw e
+                    updateIn(s.course) { it.copy(unitError = networkOrServerError(services.connectivity)) }
                     UsageEvents.appError("content_failed", "lesson", e)
                 }
         }
@@ -261,8 +289,8 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
                 val units = coroutineScope {
                     sources.map { u -> async { u to (ready.units[u.id] ?: repository.unit(ready.language, u)) } }.awaitAll()
                 }
-                _state.update { s -> s.copy(units = s.units + units.map { (u, unit) -> u.id to unit }) }
-                LevelTest(units.flatMap { (u, unit) -> testItems(u.level, unit) }, seed = Random.nextInt())
+                updateIn(ready.course) { s -> s.copy(units = s.units + units.map { (u, unit) -> u.id to unit }) }
+                LevelTest(units.flatMap { (u, unit) -> testItems(u.level, unit) }, seed = Random.nextInt(), levels = outline.levels)
             }
                 .onSuccess { test -> _levelTest.value = LevelTestState(loading = false, test = test) }
                 .onFailure { e ->
@@ -296,7 +324,7 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
                 val units = coroutineScope {
                     stretches.flatMap(::jumpTestUnits).map { u -> async { u to (ready.units[u.id] ?: repository.unit(ready.language, u)) } }.awaitAll()
                 }.toMap()
-                _state.update { s -> s.copy(units = s.units + units.map { (u, unit) -> u.id to unit }) }
+                updateIn(ready.course) { s -> s.copy(units = s.units + units.map { (u, unit) -> u.id to unit }) }
                 // A stretch with nothing to ask is left out: it cannot be failed.
                 val asked = stretches.map { stretch ->
                     JumpStretch(stretch.first().level, stretch.first().id, jumpTestUnits(stretch).flatMap { u -> testItems(u.level, units.getValue(u)) })
@@ -380,7 +408,7 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
                 }
             }.awaitAll().filterNotNull()
         }
-        _state.update { if (it.language == s.language) it.copy(units = it.units + loaded) else it }
+        updateIn(s.course) { if (it.language == s.language) it.copy(units = it.units + loaded) else it }
         val units = _state.value.units
         return ids.mapNotNull { id -> units[id]?.let { id to it } }.toMap()
     }
@@ -399,7 +427,7 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
             .filter { it !in scheduled && it !in backlogTried && unitPassed(it) { u, s -> CourseProgress.isDone(u, s) } }
         if (waiting.isEmpty()) return
         backlogTried += waiting
-        viewModelScope.launch {
+        backlogJob = viewModelScope.launch {
             val units = unitsFor(waiting)
             CourseReview.update { items -> waiting.mapNotNull(units::get).fold(items) { all, unit -> scheduleWords(all, unit, CourseReview.today()) } }
         }
@@ -573,10 +601,10 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
     fun downloadLevel(level: String, title: String) {
         val s = _state.value
         val units = s.outline?.units?.filter { it.level == level }.orEmpty()
-        if (units.isNotEmpty()) CourseOffline.download(s.language, level, title, units)
+        if (units.isNotEmpty()) CourseOffline.download(s.course, s.language, level, title, units)
     }
 
-    fun removeLevel(level: String) = CourseOffline.remove(_state.value.language, level)
+    fun removeLevel(level: String) = _state.value.let { CourseOffline.remove(it.course, it.language, level) }
 
     fun togglePiece() = piece.toggle()
 

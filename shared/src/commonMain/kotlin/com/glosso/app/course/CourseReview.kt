@@ -209,7 +209,8 @@ data class WordCount(val met: Int, val known: Int)
 fun wordCounts(items: List<ReviewItem>, levelOf: (unit: String) -> String?): Map<String, WordCount> =
     items.filter { it.kind == WORD }.groupBy { levelOf(it.unit) }.entries
         .mapNotNull { (level, words) -> level?.let { it to WordCount(words.size, words.count { w -> w.state == WordState.KNOWN }) } }
-        .sortedBy { COURSE_LEVELS.indexOf(it.first) }.toMap()
+        // CEFR names sort as they rank.
+        .sortedBy { it.first }.toMap()
 
 /** Whether a word or its meaning holds what the learner typed in the search box; accents and case do not count. */
 fun wordMatches(word: String, meaning: String?, query: String): Boolean {

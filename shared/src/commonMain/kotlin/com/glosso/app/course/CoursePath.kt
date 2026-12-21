@@ -51,14 +51,16 @@ fun unitStates(
     start: String? = null,
     startUnit: String? = null,
 ): List<UnitState> {
-    val startIndex = COURSE_LEVELS.indexOf(start).coerceAtLeast(0)
+    // The levels are the syllabus's own, in its order; a start level it does not have is its beginning.
+    val levels = units.map { it.level }.distinct()
+    val startIndex = levels.indexOf(start).coerceAtLeast(0)
     val jumped = units.indexOfFirst { it.id == startUnit }
     var previousPassed = true
     val numbers = HashMap<String, Int>()
     return units.mapIndexed { i, unit ->
         val number = (numbers[unit.level] ?: 0) + 1
         numbers[unit.level] = number
-        val below = COURSE_LEVELS.indexOf(unit.level) in 0 until startIndex || i < jumped
+        val below = levels.indexOf(unit.level) < startIndex || i < jumped
         UnitState(
             unit, number, CORE_STEPS.count { done(unit.id, it) }, CORE_STEPS.size, open = previousPassed || below,
             next = CORE_STEPS.firstOrNull { !done(unit.id, it) },
@@ -79,9 +81,32 @@ fun unitFile(unit: UnitOutline): String = "${unit.level}/${unit.id.substringAfte
  * The course folders to try, in order: the interface language, then English.
  * A learner whose language has no course gets the English one.
  */
-fun courseLanguages(uiLanguage: String): List<String> = listOf(uiLanguage.substringBefore('-').lowercase(), FALLBACK_LANGUAGE).distinct()
+fun courseLanguages(uiLanguage: String): List<String> = listOf(baseLanguage(uiLanguage), FALLBACK_LANGUAGE).distinct()
 
 const val FALLBACK_LANGUAGE = "en"
+
+private fun baseLanguage(tag: String): String = tag.substringBefore('-').lowercase()
+
+/** The course Glosso had first. Its files and keys carry no course name, so an install from before the others keeps what it has. */
+const val FIRST_COURSE = "en"
+
+/** The languages taught as a course, each served under its own content folder; any other keeps Glosso's themed lessons. */
+val COURSES = setOf(FIRST_COURSE, "ru")
+
+/**
+ * The course a learner of [target] gets under the interface [uiLanguage], or null: the themed lessons.
+ * Only the English course is also written in the language it teaches, so a Russian speaker
+ * who picks Russian has no course to follow.
+ */
+fun courseFor(target: String, uiLanguage: String): String? =
+    target.takeIf { it in COURSES && (it == FIRST_COURSE || it != baseLanguage(uiLanguage)) }
+
+/** Whether [typed] comes from the wrong keyboard for [course]: Russian is written in Cyrillic, and this has Latin letters and not one Cyrillic. */
+fun needsCyrillic(course: String, typed: String): Boolean =
+    course == "ru" && typed.any { it in 'a'..'z' || it in 'A'..'Z' } && typed.none { it in '\u0400'..'\u04FF' }
+
+/** The store key [name] as [course] keeps it: the first course's as it always was. */
+fun courseKey(name: String, course: String): String = if (course == FIRST_COURSE) name else "${name}_$course"
 
 /** The key of a clip in [CourseUnit.clips]; [slow] is the 0.75 reading only episodes have. */
 fun clipKey(speaker: String, text: String, slow: Boolean = false): String = "$speaker|${if (slow) "0.75" else "1"}|$text"
@@ -132,10 +157,14 @@ data class Ladder(val queue: List<Exercise>, val index: Int = 0) {
     }
 }
 
-/** A keyboard without accents is not a mistake: "cafe" is "café". */
+/** A keyboard without accents is not a mistake: "cafe" is "café". Nor is a Russian "е" for "ё", as Russians write it. */
 private val UNACCENTED: Map<Char, Char> =
     "áàâäãåÁÀÂÄÃÅ".associateWith { 'a' } + "éèêëÉÈÊË".associateWith { 'e' } + "íìîïÍÌÎÏ".associateWith { 'i' } +
-        "óòôöõÓÒÔÖÕ".associateWith { 'o' } + "úùûüÚÙÛÜ".associateWith { 'u' } + "ñÑ".associateWith { 'n' } + "çÇ".associateWith { 'c' }
+        "óòôöõÓÒÔÖÕ".associateWith { 'o' } + "úùûüÚÙÛÜ".associateWith { 'u' } + "ñÑ".associateWith { 'n' } + "çÇ".associateWith { 'c' } +
+        "ёЁ".associateWith { 'е' }
+
+/** The acute accent Russian teaching texts put on the stressed vowel: a reading aid, never typed. */
+private const val STRESS_MARK = "\u0301"
 
 /**
  * Whether a typed answer is one of the accepted ones. Case, spacing, accents, curly apostrophes and
@@ -148,8 +177,9 @@ fun matches(typed: String, accepted: List<String>): Boolean {
 
 fun normalizeAnswer(text: String): String = text
     .replace('’', '\'').replace('‘', '\'')
+    .replace(STRESS_MARK, "")
     .map { UNACCENTED[it] ?: it }.joinToString("")
-    .replace(Regex("[.,;:!?¿¡\"“”]"), " ")
+    .replace(Regex("[.,;:!?¿¡\"“”«»]"), " ")
     .lowercase()
     .replace(Regex("\\s+"), " ")
     .trim()
@@ -179,8 +209,12 @@ private val BARE = listOf(
     }
 }
 
-/** The ways one word can be read written out in full: "it's" is "it is" or "it has", "Tom's" may also be Tom's own. */
+/**
+ * The ways one word can be read written out in full: "it's" is "it is" or "it has", "Tom's" may also be Tom's own.
+ * These are English short forms: a word with no Latin letter (Russian) is read as written.
+ */
 private fun readings(word: String): List<String> {
+    if (word.none { it in 'a'..'z' }) return listOf(word)
     val w = BARE[word] ?: word
     NOT_FORMS[w]?.let { return listOf(it) }
     if (w == "let's") return listOf("let us")

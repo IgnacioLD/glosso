@@ -2,7 +2,8 @@ package com.glosso.app
 
 import com.glosso.app.course.CourseRoute
 import com.glosso.app.course.CourseTab
-import com.glosso.app.course.COURSE_LEVELS
+import com.glosso.app.course.FROM_ZERO
+import com.glosso.app.course.courseFor
 import com.glosso.app.course.CourseProgress
 import com.glosso.app.course.CourseTodayCard
 import com.glosso.app.course.courseViewModel
@@ -101,7 +102,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * The free modes and settings that live under the Library tab. [LESSONS] is Glosso's
- * themed lessons, there as practice when the Lessons tab holds the English course.
+ * themed lessons, there as practice when the Lessons tab holds a course.
  */
 enum class LibraryRoute { STORIES, EXERCISES, PRACTICE, OFFLINE, SETTINGS, LESSONS }
 
@@ -226,10 +227,12 @@ fun GlossoApp() {
     val storiesVm: StoriesViewModel = storiesViewModel()
     val lessonState by lessonVm.state.collectAsState()
     val storiesState by storiesVm.state.collectAsState()
-    // English is taught as the course; Glosso's themed lessons move to Library as practice.
+    // A language with a course is taught as the course; Glosso's themed lessons move to Library as practice.
+    // A server from before the course does not have it: the lessons stay where they were.
     val courseVm = courseViewModel()
-    val courseMode = LanguagePreferences.code.collectAsState().value == "en"
     val courseState by courseVm.state.collectAsState()
+    val course = courseFor(LanguagePreferences.code.collectAsState().value, UiLanguage.current.collectAsState().value)
+    val courseMode = course != null && !(courseState.course == course && courseState.missing)
 
     // After a process death the ViewModels start empty while the shell comes
     // back saved: reopen the lesson or story it had open once the content is
@@ -551,7 +554,7 @@ fun GlossoApp() {
             Box(Modifier.widthIn(max = Sizes.contentMaxWidth)) {
                 OnboardingScreen(onFinish = {
                     // A learner who skipped the level test starts from the beginning.
-                    if (CourseProgress.start.value == null) CourseProgress.place(COURSE_LEVELS.first())
+                    if (CourseProgress.start.value == null) CourseProgress.place(FROM_ZERO)
                     OnboardingStore.complete()
                 })
             }
@@ -566,7 +569,8 @@ fun GlossoApp() {
         ) {
             Box(Modifier.widthIn(max = Sizes.contentMaxWidth)) {
                 CourseUpdateScreen(
-                    level = CourseProgress.start.collectAsState().value ?: COURSE_LEVELS.first(),
+                    course = courseState.course,
+                    level = CourseProgress.start.collectAsState().value ?: FROM_ZERO,
                     onTest = {
                         CourseProgress.dismissNews()
                         openCourse(CourseRoute.LevelTest)

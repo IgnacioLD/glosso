@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Russian course ("a year in Saint Petersburg"): the texts that name the language, as the English course has them. -->
+    <string name="onboarding_course_title_ru">Russisch ab dem Alphabet, mit Sprechen ab der ersten Einheit.</string>
+    <string name="onboarding_course_body_ru">Ein kostenloser Open-Source-Kurs, der mit dem Alphabet beginnt. Jede Einheit ist eine Folge, die du hörst, verstehst und laut sprichst, und Glosso zeigt dir, welche Laute du üben solltest.</string>
+    <string name="onboarding_course_how_body_ru">Jede Einheit erzählt von einem Jahr in Sankt Petersburg, immer in denselben Schritten.</string>
+    <string name="onboarding_course_how_listen_detail_ru">Eine kurze Szene auf Russisch, mit Übersetzung, wenn du sie brauchst.</string>
+    <string name="course_news_title_ru">Glosso ist jetzt ein geführter Russischkurs</string>
+    <string name="course_update_new_body_ru">In kurzen Einheiten, beginnend mit dem Alphabet. Jede Einheit ist eine Folge einer Geschichte in Sankt Petersburg: Du hörst sie, verstehst sie und sprichst sie laut. Glosso bleibt kostenlos und Open Source.</string>
+    <string name="learn_lead_ru">Glosso allein bringt dir kein Russisch bei. Keine App kann das.</string>
+    <string name="learn_series_ru">Serien und Filme auf Russisch, auch mit russischen Untertiteln</string>
+    <string name="learn_close_ru">Fünfzehn Minuten am Tag bringen mehr als zwei Stunden am Sonntag. Glosso gibt dir die Struktur, die Übung und den Anstoß, es laut zu sagen; die Stunden mit Russisch kommen von dir.</string>
+    <string name="exam_all_held_ru">Alles, was die Prüfung gefragt hat, sitzt. Damit liegt eine ganze Stufe Russisch hinter dir.</string>
+    <string name="course_all_done_ru">Du hast alle Einheiten abgeschlossen. Mit dem Üben in der Bibliothek bleibt dein Russisch in Form.</string>
+    <string name="course_prompt_trap_ru">Wie sagt man das auf Russisch?</string>
+    <string name="course_type_ru">Auf Russisch schreiben</string>
+    <string name="course_cyrillic_hint">Russisch wird kyrillisch geschrieben. Wenn deine Tastatur kein Russisch hat, füge es in den Tastatureinstellungen deines Telefons hinzu.</string>
+</resources>

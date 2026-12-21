@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Russian course ("a year in Saint Petersburg"): the texts that name the language, as the English course has them. -->
+    <string name="onboarding_course_title_ru">الروسية من الأبجدية، مع التحدّث من الوحدة الأولى.</string>
+    <string name="onboarding_course_body_ru">دورة مجانية ومفتوحة المصدر تبدأ من الأبجدية. كل وحدة حلقة تستمع إليها وتفهمها ثم تقولها بصوت عالٍ، ويريك Glosso الأصوات التي تحتاج إلى تحسينها.</string>
+    <string name="onboarding_course_how_body_ru">كل وحدة تروي جزءًا من عام في سانت بطرسبرغ، وتسير دائمًا بالخطوات نفسها.</string>
+    <string name="onboarding_course_how_listen_detail_ru">مشهد قصير بالروسية، مع ترجمته عند الحاجة.</string>
+    <string name="course_news_title_ru">أصبح Glosso دورة منظّمة لتعلّم الروسية</string>
+    <string name="course_update_new_body_ru">في وحدات قصيرة، بدءًا من الأبجدية. كل وحدة حلقة من قصة في سانت بطرسبرغ: تستمع إليها وتفهمها وتقولها بصوت عالٍ. ما زال Glosso مجانيًا ومفتوح المصدر.</string>
+    <string name="learn_lead_ru">لن يعلّمك Glosso وحده الروسية. ولا أي تطبيق آخر.</string>
+    <string name="learn_series_ru">مسلسلات وأفلام بالروسية، مع ترجمة مكتوبة بالروسية أيضًا</string>
+    <string name="learn_close_ru">خمس عشرة دقيقة كل يوم أنفع من ساعتين يوم الأحد. Glosso يعطيك البنية والتمرين والدافع لتقولها بصوت عالٍ؛ أما ساعات الروسية فعليك أنت.</string>
+    <string name="exam_all_held_ru">أتقنت كل ما سأل عنه الامتحان. مستوى كامل من الروسية صار خلفك.</string>
+    <string name="course_all_done_ru">أنهيت كل الوحدات. التمرين في المكتبة يحافظ على مستواك في الروسية.</string>
+    <string name="course_prompt_trap_ru">كيف تقولها بالروسية؟</string>
+    <string name="course_type_ru">اكتب بالروسية</string>
+    <string name="course_cyrillic_hint">تُكتب الروسية بالحروف السيريلية. إذا لم تكن الروسية في لوحة مفاتيحك، فأضفها من إعدادات لوحة المفاتيح في هاتفك.</string>
+</resources>

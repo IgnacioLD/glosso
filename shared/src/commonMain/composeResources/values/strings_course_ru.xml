@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Russian course ("a year in Saint Petersburg"): the texts that name the language, as the English course has them. -->
+    <string name="onboarding_course_title_ru">Russian from the alphabet, speaking from the first unit.</string>
+    <string name="onboarding_course_body_ru">A free, open source course that starts with the alphabet. Each unit is an episode you listen to, understand and say out loud, and Glosso shows which sounds to work on.</string>
+    <string name="onboarding_course_how_body_ru">Each unit follows a year in Saint Petersburg, always in the same steps.</string>
+    <string name="onboarding_course_how_listen_detail_ru">A short scene in Russian, with its translation when you need it.</string>
+    <string name="course_news_title_ru">Glosso is now a guided Russian course</string>
+    <string name="course_update_new_body_ru">In short units, starting with the alphabet. Each unit is an episode of a story in Saint Petersburg: you listen to it, understand it and say it out loud. It is still free and open source.</string>
+    <string name="learn_lead_ru">Glosso alone will not teach you Russian. No app will.</string>
+    <string name="learn_series_ru">Series and films in Russian, with the subtitles in Russian too</string>
+    <string name="learn_close_ru">Fifteen minutes a day do more than two hours on a Sunday. Glosso gives you the structure, the practice and the push to say it out loud; the hours of Russian are yours to add.</string>
+    <string name="exam_all_held_ru">You hold everything the exam asked. That is a whole level of Russian behind you.</string>
+    <string name="course_all_done_ru">You have finished every unit. Practice in Library keeps your Russian going.</string>
+    <string name="course_prompt_trap_ru">How do you say it in Russian?</string>
+    <string name="course_type_ru">Type in Russian</string>
+    <string name="course_cyrillic_hint">Russian is written in Cyrillic. If your keyboard has no Russian, add it in your phone’s keyboard settings.</string>
+</resources>

@@ -29,6 +29,16 @@ class CourseOfflineTest {
     private fun pack(level: String, vararg clips: String) = CoursePack("en", level, "v1", clips.toList())
 
     @Test
+    fun `a level is kept per course, the English one under the key it always had`() {
+        assertEquals("es-A1", packKey("en", "es", "A1"))
+        assertEquals("ru-es-A1", packKey("ru", "es", "A1"))
+        // A record written before there were two courses is the English course's.
+        val old = CourseJson.decodeFromString(CoursePack.serializer(), """{"language":"es","level":"A1","version":"v1","clips":[]}""")
+        assertEquals("es-A1", old.key)
+        assertEquals("ru-es-A1", CoursePack("es", "A1", "v1", emptyList(), course = "ru").key)
+    }
+
+    @Test
     fun `a level needs every clip of its units once`() {
         val units = listOf(unit("a1-u01", "course/audio/v/1/a.mp3", "course/audio/v/1/b.mp3"), unit("a1-u02", "course/audio/v/1/b.mp3", "course/audio/v/0.75/c.mp3"))
         assertEquals(listOf("course/audio/v/1/a.mp3", "course/audio/v/1/b.mp3", "course/audio/v/0.75/c.mp3"), levelClips(units))

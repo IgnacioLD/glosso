@@ -1,6 +1,8 @@
 package com.glosso.app
 
-import com.glosso.app.course.COURSE_LEVELS
+import com.glosso.app.course.FROM_ZERO
+import com.glosso.app.course.courseFor
+import com.glosso.app.course.courseText
 import com.glosso.app.course.CourseProgress
 import com.glosso.app.course.LevelTestScreen
 import com.glosso.app.course.courseViewModel
@@ -128,13 +130,17 @@ fun OnboardingScreen(onFinish: () -> Unit) {
 
     val seedDone = seed.finished || seed.error != null
 
-    // English is a course: after the pages, the learner picks where it starts, from
+    // A language with a course: after the pages, the learner picks where it starts, from
     // zero or by the level test. Skipping the whole welcome starts it from zero.
     // The course has no seed page: its first unit is where the learner first speaks.
-    val course = targetLanguage == "en"
+    // A server from before the course does not have it: the learner gets the lessons' welcome.
+    val courseVm = courseViewModel()
+    val courseState by courseVm.state.collectAsState()
+    val uiLanguage by UiLanguage.current.collectAsState()
+    val courseCode = courseFor(targetLanguage, uiLanguage)?.takeUnless { courseState.course == it && courseState.missing }
+    val course = courseCode != null
     val pageCount = if (course) PAGE_COUNT - 1 else PAGE_COUNT
     val canStart = page >= LAST_PAGE
-    val courseVm = courseViewModel()
     var placing by rememberSaveable { mutableStateOf(Placing.NO) }
     var seedSkipped by rememberSaveable { mutableStateOf(false) }
     val afterSeed: (skipped: Boolean) -> Unit = { skipped ->
@@ -157,7 +163,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
         Placing.CHOICE -> {
             PlacementPage(
                 onTest = { placing = Placing.TEST },
-                onZero = { placed(COURSE_LEVELS.first()) },
+                onZero = { placed(FROM_ZERO) },
                 onBack = { placing = Placing.NO },
             )
             return
@@ -269,6 +275,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
             Box(Modifier.weight(1f)) {
                 when (page) {
                     0 -> PromisePage(
+                        course = courseCode,
                         targetLanguage = targetLanguage,
                         onTargetLanguage = { code ->
                             OfferedLanguages.orNull(code)?.let(::switchCourse)
@@ -277,7 +284,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                     )
 
                     1 -> HowPage(
-                        course = course,
+                        course = courseCode,
                         scorer = scorer,
                         modelItem = downloads.item(DownloadIds.MODEL),
                         online = online,
@@ -307,7 +314,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
 private const val PAGE_COUNT = 3
 private const val LAST_PAGE = PAGE_COUNT - 1
 
-/** Where the English learner is in choosing the course's start: not yet, the choice, or the level test. */
+/** Where the learner of a course is in choosing its start: not yet, the choice, or the level test. */
 private enum class Placing { NO, CHOICE, TEST }
 
 /** Starting from zero, or the short level test first. */
@@ -317,7 +324,7 @@ private enum class Placing { NO, CHOICE, TEST }
  * and where the course starts for them, with the level test one tap away.
  */
 @Composable
-fun CourseUpdateScreen(level: String, onTest: () -> Unit, onStay: () -> Unit) {
+fun CourseUpdateScreen(course: String, level: String, onTest: () -> Unit, onStay: () -> Unit) {
     var page by rememberSaveable { mutableIntStateOf(0) }
     PlatformBackHandler(enabled = page > 0) { page -= 1 }
     Column(
@@ -347,7 +354,7 @@ fun CourseUpdateScreen(level: String, onTest: () -> Unit, onStay: () -> Unit) {
             Spacer(Modifier.height(Space.x16))
             Text(
                 text = when (page) {
-                    0 -> stringResource(Res.string.course_news_title)
+                    0 -> stringResource(courseText(course, Res.string.course_news_title, Res.string.course_news_title_ru))
                     1 -> stringResource(Res.string.course_update_keep_title)
                     else -> stringResource(Res.string.course_update_place_title, level)
                 },
@@ -359,7 +366,7 @@ fun CourseUpdateScreen(level: String, onTest: () -> Unit, onStay: () -> Unit) {
             Text(
                 text = stringResource(
                     when (page) {
-                        0 -> Res.string.course_update_new_body
+                        0 -> courseText(course, Res.string.course_update_new_body, Res.string.course_update_new_body_ru)
                         1 -> Res.string.course_update_keep_body
                         else -> Res.string.course_update_place_body
                     },
@@ -442,6 +449,8 @@ private fun PlacementPage(onTest: () -> Unit, onZero: () -> Unit, onBack: () -> 
 
 @Composable
 private fun PromisePage(
+    /** The course the target language is taught as, or null for the themed lessons. */
+    course: String?,
     targetLanguage: String,
     onTargetLanguage: (String) -> Unit,
 ) {
@@ -462,15 +471,20 @@ private fun PromisePage(
         // must still leave both of them above the fold.
         SpeakingBars(Modifier.fillMaxWidth().height(56.dp))
         Spacer(Modifier.height(Space.x16))
-        val course = targetLanguage == "en"
         Text(
-            text = stringResource(if (course) Res.string.onboarding_course_title else Res.string.onboarding_title),
+            text = stringResource(
+                if (course != null) courseText(course, Res.string.onboarding_course_title, Res.string.onboarding_course_title_ru)
+                else Res.string.onboarding_title,
+            ),
             style = MaterialTheme.typography.displayMedium,
             color = MaterialTheme.colorScheme.onSurface,
         )
         Spacer(Modifier.height(Space.x16))
         Text(
-            text = stringResource(if (course) Res.string.onboarding_course_body else Res.string.onboarding_body),
+            text = stringResource(
+                if (course != null) courseText(course, Res.string.onboarding_course_body, Res.string.onboarding_course_body_ru)
+                else Res.string.onboarding_body,
+            ),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -595,7 +609,7 @@ private fun AccentChoice(targetLanguage: String) {
 
 @Composable
 private fun HowPage(
-    course: Boolean,
+    course: String?,
     scorer: OnDeviceScorerState,
     modelItem: DownloadItemState?,
     online: Boolean,
@@ -618,25 +632,31 @@ private fun HowPage(
         )
         Spacer(Modifier.height(Space.x8))
         Text(
-            text = stringResource(if (course) Res.string.onboarding_course_how_body else Res.string.onboarding_how_body),
+            text = stringResource(
+                if (course != null) courseText(course, Res.string.onboarding_course_how_body, Res.string.onboarding_course_how_body_ru)
+                else Res.string.onboarding_how_body,
+            ),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(Space.x32))
         HowStep(
             icon = Icons.AutoMirrored.Outlined.MenuBook,
-            title = stringResource(if (course) Res.string.onboarding_course_how_listen_title else Res.string.onboarding_how_read_title),
-            detail = stringResource(if (course) Res.string.onboarding_course_how_listen_detail else Res.string.onboarding_how_read_detail),
+            title = stringResource(if (course != null) Res.string.onboarding_course_how_listen_title else Res.string.onboarding_how_read_title),
+            detail = stringResource(
+                if (course != null) courseText(course, Res.string.onboarding_course_how_listen_detail, Res.string.onboarding_course_how_listen_detail_ru)
+                else Res.string.onboarding_how_read_detail,
+            ),
         )
         HowStep(
             icon = Icons.Outlined.Quiz,
-            title = stringResource(if (course) Res.string.onboarding_course_how_practice_title else Res.string.onboarding_how_practice_title),
-            detail = stringResource(if (course) Res.string.onboarding_course_how_practice_detail else Res.string.onboarding_how_practice_detail),
+            title = stringResource(if (course != null) Res.string.onboarding_course_how_practice_title else Res.string.onboarding_how_practice_title),
+            detail = stringResource(if (course != null) Res.string.onboarding_course_how_practice_detail else Res.string.onboarding_how_practice_detail),
         )
         HowStep(
             icon = Icons.Outlined.GraphicEq,
-            title = stringResource(if (course) Res.string.onboarding_course_how_speak_title else Res.string.onboarding_how_speak_title),
-            detail = stringResource(if (course) Res.string.onboarding_course_how_speak_detail else Res.string.onboarding_how_speak_detail),
+            title = stringResource(if (course != null) Res.string.onboarding_course_how_speak_title else Res.string.onboarding_how_speak_title),
+            detail = stringResource(if (course != null) Res.string.onboarding_course_how_speak_detail else Res.string.onboarding_how_speak_detail),
         )
         if (LocalAppServices.current.onDevice.supported) {
             Spacer(Modifier.height(Space.x24))

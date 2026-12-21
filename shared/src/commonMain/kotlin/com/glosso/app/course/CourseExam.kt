@@ -143,7 +143,9 @@ private fun ExamResultScreen(
             }
         }
         Text(
-            stringResource(if (weak.isEmpty()) Res.string.exam_all_held else Res.string.exam_some_missed),
+            stringResource(
+                if (weak.isEmpty()) courseText(currentCourse(), Res.string.exam_all_held, Res.string.exam_all_held_ru) else Res.string.exam_some_missed,
+            ),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -197,7 +199,7 @@ private fun ExamUnitCard(result: ExamUnitResult, onOpen: () -> Unit) {
             }
             result.missed.forEach { exercise ->
                 Column(verticalArrangement = Arrangement.spacedBy(Space.x2)) {
-                    // An English sentence reads left to right in every interface language.
+                    // A sentence of the course (English, Russian) reads left to right in every interface language.
                     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                         Text(solved(exercise), Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
                     }

@@ -19,8 +19,11 @@ class CourseRepository(
     private val fileSystem: FileSystem?,
     private val dir: Path?,
 ) {
-    /** The course for [uiLanguage], or the English one when that language has none; with the folder it came from. */
-    suspend fun outline(uiLanguage: String): Pair<String, CourseOutline> {
+    /**
+     * The course for [uiLanguage], or the English one when that language has none; with the folder it came from.
+     * Null when the server has neither: an older one, from before this course.
+     */
+    suspend fun outline(uiLanguage: String): Pair<String, CourseOutline>? {
         var failure: Throwable? = null
         for (language in courseLanguages(uiLanguage)) {
             val text = try {
@@ -34,7 +37,8 @@ class CourseRepository(
             } ?: continue
             return language to parseOutline(text)
         }
-        throw failure ?: IllegalStateException("No course for $uiLanguage")
+        failure?.let { throw it }
+        return null
     }
 
     /** [keptFirst] takes the copy on the device when there is one, without asking the server: for a review, which must open at once. */
@@ -80,8 +84,12 @@ class CourseRepository(
     }
 }
 
-/** Where the course is kept on the device: the unit files read so far and the levels downloaded ([CourseDownloads]). */
+/** Where the courses are kept on the device: the unit files read so far and the levels downloaded ([CourseDownloads]). */
 fun courseDir(files: AppFiles): Path = files.noBackupDir / "course-cache"
 
-fun courseRepository(api: GlossoApi, files: AppFiles): CourseRepository =
-    CourseRepository({ api.assetTextOrNull(it, language = COURSE_CONTENT) }, files.fileSystem, courseDir(files))
+/** Where [course] keeps its unit files under [root]: the first course where they always were, another in a folder of its own. */
+fun courseFiles(root: Path, course: String): Path = if (course == FIRST_COURSE) root else root / course
+
+/** The files of [course], read from its content folder on the server and kept apart from the other courses': unit ids repeat from one to the next. */
+fun courseRepository(api: GlossoApi, files: AppFiles, course: String): CourseRepository =
+    CourseRepository({ api.assetTextOrNull(it, language = course) }, files.fileSystem, courseFiles(courseDir(files), course))
