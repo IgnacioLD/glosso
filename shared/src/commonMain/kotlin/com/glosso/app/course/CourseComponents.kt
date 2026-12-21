@@ -170,7 +170,8 @@ internal fun ReportMistake(item: ReportItem) {
             runCatching { uriHandler.openUri(report.mailto) }.onFailure { unsent = report }
         },
         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
-        contentPadding = PaddingValues(horizontal = Space.x4),
+        // Flush with the text above it: the action is a quiet line, not a button with a body.
+        contentPadding = PaddingValues(end = Space.x8),
     ) {
         Icon(Icons.Outlined.Flag, contentDescription = null, modifier = Modifier.size(Sizes.iconSmall))
         Spacer(Modifier.width(Space.x8))

@@ -9,7 +9,7 @@ package com.glosso.app.course
 const val REPORT_ADDRESS = "error@glossostudio.com"
 
 /** The longest piece of content quoted in a report: enough to find it, short enough for a mail link. */
-private const val QUOTE_LIMIT = 600
+private const val QUOTE_LIMIT = 900
 
 /**
  * The thing a learner reports: where it is ([unit], [step], [item]: an exercise id, a question
@@ -72,7 +72,7 @@ fun expectedOf(e: Exercise): String? = e.answers.firstOrNull() ?: e.answer?.let(
 
 /** An explanation as a report quotes it: each block numbered, with its kind and how it starts. */
 fun blocksOf(blocks: List<Block>): String = blocks.mapIndexed { i, block ->
-    "${i + 1} ${block.type}: " + explanationText(listOf(block)).replace('\n', ' ').take(60)
+    "${i + 1} ${block.type}: " + explanationText(listOf(block)).replace('\n', ' ').take(40)
 }.joinToString("\n")
 
 /** Percent-encoding for a mail link (RFC 6068): UTF-8 bytes, a line break as CR LF. */

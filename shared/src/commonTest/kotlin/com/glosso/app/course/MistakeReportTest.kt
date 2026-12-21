@@ -42,8 +42,8 @@ class MistakeReportTest {
         val report = mistakeReport(ReportItem(null, "level test", shown = "x".repeat(2000), given = " "), context, "p", "q")
         assertEquals("Glosso mistake: level test", report.subject)
         assertFalse("Unit:" in report.body || "Item:" in report.body || "Answer" in report.body)
-        assertTrue(report.body.length < 900)
-        assertTrue("Shown: " + "x".repeat(600) + "..." in report.body)
+        assertTrue(report.body.length < 1200)
+        assertTrue("Shown: " + "x".repeat(900) + "..." in report.body)
     }
 
     @Test
