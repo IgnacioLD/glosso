@@ -98,6 +98,8 @@ data class TutorReply(
     val done: Boolean,
     val didWell: String?,
     val workOn: String?,
+    /** Whether every goal of the mission was met; null while it goes on or when the model did not say. */
+    val passed: Boolean? = null,
 )
 
 /** The JSON object a model answered with, or null when it is not one or has no reply. */
@@ -115,6 +117,7 @@ fun parseTutorReply(text: String): TutorReply? {
         done = (body["done"] as? JsonPrimitive)?.booleanOrNull ?: false,
         didWell = text("did_well"),
         workOn = text("work_on"),
+        passed = (body["passed"] as? JsonPrimitive)?.booleanOrNull,
     )
 }
 

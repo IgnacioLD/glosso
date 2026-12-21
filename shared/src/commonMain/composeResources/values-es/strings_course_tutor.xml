@@ -18,6 +18,9 @@
     <string name="tutor_did_well">Lo que salió bien</string>
     <string name="tutor_work_on">En qué trabajar</string>
     <string name="tutor_done">Has terminado la conversación.</string>
+    <string name="tutor_passed">Misión superada: has hecho todo lo que pedía.</string>
+    <string name="tutor_not_yet">Aún no: falta parte de la misión. Puedes repetirla o seguir con el curso.</string>
+    <string name="tutor_again">Repetir la conversación</string>
     <string name="tutor_options">Opciones del tutor</string>
     <string name="tutor_goal_card">Haz el repaso de hoy y un paso de tu unidad para desbloquear %1$d turnos más hoy.</string>
     <string name="tutor_rest_title">Eso es todo por hoy</string>

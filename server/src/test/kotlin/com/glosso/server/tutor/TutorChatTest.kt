@@ -207,6 +207,8 @@ class TutorChatTest {
     fun `the reply object is read out of fences and odd types`() {
         val fenced = parseTutorReply("```json\n{\"reply\": \" Bye! \", \"correction\": \"\", \"done\": \"true\", \"did_well\": \"Bien\", \"work_on\": null}\n```")
         assertEquals(TutorReply("Bye!", null, true, "Bien", null), fenced)
+        assertEquals(false, parseTutorReply("""{"reply": "Bye!", "done": true, "passed": false}""")?.passed)
+        assertNull(parseTutorReply("""{"reply": "Bye!", "done": true, "passed": "maybe"}""")?.passed)
         assertNull(parseTutorReply("not json"))
         assertNull(parseTutorReply("""{"reply": ""}"""))
         assertNull(parseTutorReply("""{"reply": 3}"""))

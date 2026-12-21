@@ -132,7 +132,11 @@ internal fun TutorChatStep(
     val rest = isRest(chat.problem)
     CourseScaffold(eyebrow, null, back, bottom = {
         when {
-            chat.done -> CourseActions { PrimaryButton(stringResource(Res.string.course_finish), onClick = finish) }
+            chat.done -> CourseActions {
+                PrimaryButton(stringResource(Res.string.course_finish), onClick = finish)
+                // Not passed never holds the course back: the tutor is a model and may be unavailable.
+                if (chat.passed == false) QuietTextButton(stringResource(Res.string.tutor_again), onClick = { tutor.again() }, modifier = Modifier.fillMaxWidth())
+            }
             rest -> CourseActions { PrimaryButton(stringResource(Res.string.tutor_rest_finish), onClick = finish) }
             chat.lines.isEmpty() && chat.problem != null -> CourseActions {
                 PrimaryButton(stringResource(Res.string.retry), onClick = { tutor.send() })
@@ -257,7 +261,15 @@ private fun CourseLanguageText(text: String) {
 /** The end of the mission: what went well and what to work on, in the learner's language. */
 @Composable
 private fun TutorClosing(chat: Chat) {
-    Note(stringResource(Res.string.tutor_done))
+    Note(
+        stringResource(
+            when (chat.passed) {
+                true -> Res.string.tutor_passed
+                false -> Res.string.tutor_not_yet
+                null -> Res.string.tutor_done
+            },
+        ),
+    )
     chat.didWell?.let { CourseSection(stringResource(Res.string.tutor_did_well)) { ClosingText(it) } }
     chat.workOn?.let { CourseSection(stringResource(Res.string.tutor_work_on)) { ClosingText(it) } }
 }

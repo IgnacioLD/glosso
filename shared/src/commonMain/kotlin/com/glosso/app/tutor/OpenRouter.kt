@@ -83,6 +83,7 @@ internal fun parseOwnKeyTurn(body: String, prompt: TutorPrompt, history: List<Tu
         done = done,
         didWell = reply["did_well"].text().takeIf { done },
         workOn = reply["work_on"].text().takeIf { done },
+        passed = (reply["passed"] as? JsonPrimitive)?.content?.toBooleanStrictOrNull()?.takeIf { done },
         turn = turn,
         maxTurns = prompt.maxTurns,
     )

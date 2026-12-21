@@ -18,6 +18,9 @@
     <string name="tutor_did_well">क्या अच्छा रहा</string>
     <string name="tutor_work_on">किस पर काम करना है</string>
     <string name="tutor_done">आपने बातचीत पूरी कर ली।</string>
+    <string name="tutor_passed">मिशन पूरा: आपने वह सब किया जो इसमें माँगा गया था।</string>
+    <string name="tutor_not_yet">अभी नहीं: मिशन का कुछ हिस्सा बाकी है। आप इसे फिर से कर सकते हैं या कोर्स जारी रख सकते हैं।</string>
+    <string name="tutor_again">बातचीत फिर से करें</string>
     <string name="tutor_options">ट्यूटर के विकल्प</string>
     <string name="tutor_goal_card">आज का रिव्यू और अपनी यूनिट का एक चरण पूरा करें, तो आज %1$d बारियाँ और खुलेंगी।</string>
     <string name="tutor_rest_title">आज के लिए इतना ही</string>

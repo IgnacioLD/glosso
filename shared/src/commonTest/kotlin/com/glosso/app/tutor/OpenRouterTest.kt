@@ -92,8 +92,9 @@ class OpenRouterTest {
     fun theOpeningTurnShowsNoCorrectionAndTheLastTurnEndsTheMission() {
         val opening = parseOwnKeyTurn(completion("""{"reply": "Hi!", "correction": "nothing to correct"}"""), prompt, emptyList(), "")!!
         assertNull(opening.correction)
-        val last = parseOwnKeyTurn(completion("""{"reply": "Bye!", "done": false, "did_well": "Bien.", "work_on": "Los verbos."}"""), prompt, history, "Bye")!!
+        val last = parseOwnKeyTurn(completion("""{"reply": "Bye!", "done": false, "did_well": "Bien.", "work_on": "Los verbos.", "passed": true}"""), prompt, history, "Bye")!!
         assertTrue(last.done)
+        assertEquals(true, last.passed)
         assertEquals("Bien.", last.didWell)
         assertEquals("Los verbos.", last.workOn)
     }

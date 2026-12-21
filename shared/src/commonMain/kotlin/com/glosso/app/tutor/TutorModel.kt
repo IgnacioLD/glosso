@@ -51,6 +51,8 @@ data class TutorTurn(
     val done: Boolean = false,
     val didWell: String? = null,
     val workOn: String? = null,
+    /** Set once [done]: every goal of the mission met or not; null from a server that does not say. */
+    val passed: Boolean? = null,
     val turn: Int = 0,
     val maxTurns: Int = 12,
     val allowance: TutorAllowance? = null,
@@ -219,6 +221,7 @@ data class Chat(
     val done: Boolean = false,
     val didWell: String? = null,
     val workOn: String? = null,
+    val passed: Boolean? = null,
     val maxChars: Int = 400,
     /** Why the last turn did not go through. The learner's line is back in [draft]. */
     val problem: TutorProblem? = null,
@@ -246,6 +249,7 @@ data class Chat(
         done = turn.done,
         didWell = turn.didWell.takeIf { turn.done },
         workOn = turn.workOn.takeIf { turn.done },
+        passed = turn.passed.takeIf { turn.done },
     )
 
     /** The turn was refused and not counted: the learner's line goes back where it can be sent again, ahead of anything written meanwhile. */

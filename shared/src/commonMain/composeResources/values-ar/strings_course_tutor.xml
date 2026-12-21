@@ -18,6 +18,9 @@
     <string name="tutor_did_well">ما أحسنت فيه</string>
     <string name="tutor_work_on">ما تحتاج إلى التدرّب عليه</string>
     <string name="tutor_done">لقد أنهيت المحادثة.</string>
+    <string name="tutor_passed">أنجزت المهمة: فعلت كل ما طلبته.</string>
+    <string name="tutor_not_yet">ليس بعد: بقي جزء من المهمة. يمكنك إعادتها أو متابعة الدورة.</string>
+    <string name="tutor_again">أعد المحادثة</string>
     <string name="tutor_options">خيارات المدرّس</string>
     <string name="tutor_goal_card">أنجز مراجعة اليوم وخطوة واحدة من وحدتك لتفتح %1$d من الأدوار الإضافية اليوم.</string>
     <string name="tutor_rest_title">هذا كل شيء لليوم</string>

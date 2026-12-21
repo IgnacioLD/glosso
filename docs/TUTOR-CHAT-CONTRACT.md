@@ -100,6 +100,7 @@ One request is one tutor turn. One conversation is one mission.
   "done": false,
   "didWell": null,
   "workOn": null,
+  "passed": null,
   "turn": 2,
   "maxTurns": 12,
   "allowance": { "limit": 24, "remaining": 22, "canEarn": 12, "patron": false, "resetsAt": 1797897600 }
@@ -111,6 +112,9 @@ One request is one tutor turn. One conversation is one mission.
   put it in `history`.
 - `done`: the mission is over (goals met, the learner asked to stop, or `turn == maxTurns`). Then `didWell` and
   `workOn` (interface language, either may be null) are the closing card. Do not send another turn of this conversation.
+- `passed`: set only with `done`. `true` when the learner met every goal, `false` when they stopped or ran out of
+  turns first, null when the model did not say (show the plain closing). It never blocks the course: `false` only
+  offers the same mission again.
 - Measured: 0.4 to 1.2 s a turn. No new model is tried more than 20 s after the turn began.
 
 ### Errors
@@ -151,7 +155,7 @@ The app then does what the server does: `system` as the system prompt; each earl
 message `{"reply": "<text>"}`; each learner line as a user message; `opening` as the user message of the first
 turn; on turn `maxTurns` one more system message with `closing` (for Anthropic's API, append it to the system
 text); cap the answer at `maxOutputTokens` and turn the model's thinking off where it has a switch. The model
-answers one JSON object `{"reply", "correction", "done", "did_well", "work_on"}` (snake case here, as the
+answers one JSON object `{"reply", "correction", "done", "did_well", "work_on", "passed"}` (snake case here, as the
 model writes it), sometimes inside a code fence and sometimes with only some of the keys: take the text from
 the first `{` to the last `}`, treat a missing key as null, and an answer without `reply` as a failed turn.
 

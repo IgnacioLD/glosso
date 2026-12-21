@@ -152,6 +152,11 @@ class TutorSession(
         }
     }
 
+    /** The same mission from the start, once it is over. */
+    fun again() {
+        if (_ui.value.chat.done) start()
+    }
+
     fun type(text: String) = _ui.update { it.copy(chat = it.chat.typing(text)) }
 
     /** Sends what the learner wrote; or asks again for the opening when the scene never opened. */

@@ -18,6 +18,9 @@
     <string name="tutor_did_well">Что получилось хорошо</string>
     <string name="tutor_work_on">Над чем поработать</string>
     <string name="tutor_done">Вы закончили разговор.</string>
+    <string name="tutor_passed">Задание выполнено: вы сделали всё, что нужно.</string>
+    <string name="tutor_not_yet">Пока не совсем: часть задания ещё не сделана. Можно пройти его ещё раз или продолжить курс.</string>
+    <string name="tutor_again">Пройти разговор ещё раз</string>
     <string name="tutor_options">Настройки репетитора</string>
     <string name="tutor_goal_card">Сделайте сегодняшнее повторение и один шаг урока, чтобы открыть ещё реплик на сегодня: %1$d.</string>
     <string name="tutor_rest_title">На сегодня это всё</string>

@@ -46,7 +46,9 @@ class TutorModelTest {
     fun theEndCarriesWhatWentWellAndWhatToWorkOn() {
         val going = opened.sending("Bye").answered(TutorTurn("Bye!", didWell = "ignored while it goes on"))
         assertNull(going.didWell)
-        val done = opened.sending("Bye").answered(TutorTurn("Bye, Ana!", done = true, didWell = "Saludaste bien.", workOn = "El verbo to be."))
+        assertNull(opened.sending("Bye").answered(TutorTurn("Bye!", passed = true)).passed, "no verdict while it goes on")
+        val done = opened.sending("Bye").answered(TutorTurn("Bye, Ana!", done = true, didWell = "Saludaste bien.", workOn = "El verbo to be.", passed = false))
+        assertEquals(false, done.passed)
         assertTrue(done.done)
         assertEquals("Saludaste bien.", done.didWell)
         assertEquals("El verbo to be.", done.workOn)

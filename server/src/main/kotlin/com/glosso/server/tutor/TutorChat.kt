@@ -52,6 +52,8 @@ data class TutorChatResponse(
     val done: Boolean,
     val didWell: String?,
     val workOn: String?,
+    /** Set once [done]: every goal met (true) or not (false); null when the model did not say. */
+    val passed: Boolean? = null,
     val turn: Int,
     val maxTurns: Int,
     val allowance: TutorAllowance,
@@ -387,6 +389,7 @@ class TutorChat(
                     done = done,
                     didWell = reply.didWell.takeIf { done },
                     workOn = reply.workOn.takeIf { done },
+                    passed = reply.passed.takeIf { done },
                     turn = turn,
                     maxTurns = config.missionTurns,
                     allowance = allowance,
