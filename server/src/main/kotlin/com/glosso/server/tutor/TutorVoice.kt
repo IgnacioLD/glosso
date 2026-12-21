@@ -105,6 +105,10 @@ data class VoiceConfig(
     val usdPerIp: Double = 0.10,
     /** `GLOSSO_TUTOR_VOICE_USD_PER_DAY`: the cloud voice of everyone together stops for the day at this spend. */
     val usdPerDay: Double = 0.30,
+    /** `GLOSSO_TUTOR_VOICE_USD_PER_PASS`: per patron pass per day, in place of the installation's allowance. */
+    val usdPerPass: Double = 0.10,
+    /** `GLOSSO_TUTOR_VOICE_PASS_USD_PER_DAY`: the cloud voice of all passes together; raise it as passes sell. */
+    val passUsdPerDay: Double = 1.0,
     /** `GLOSSO_TUTOR_VOICE_MAX_SECONDS`: the longest recording. */
     val maxSeconds: Int = 20,
 ) {
@@ -156,6 +160,8 @@ data class VoiceConfig(
                 usdPerInstall = usd("GLOSSO_TUTOR_VOICE_USD_PER_INSTALL", d.usdPerInstall),
                 usdPerIp = usd("GLOSSO_TUTOR_VOICE_USD_PER_IP", d.usdPerIp),
                 usdPerDay = usd("GLOSSO_TUTOR_VOICE_USD_PER_DAY", d.usdPerDay),
+                usdPerPass = usd("GLOSSO_TUTOR_VOICE_USD_PER_PASS", d.usdPerPass),
+                passUsdPerDay = usd("GLOSSO_TUTOR_VOICE_PASS_USD_PER_DAY", d.passUsdPerDay),
                 maxSeconds = text("GLOSSO_TUTOR_VOICE_MAX_SECONDS")?.toIntOrNull()?.coerceIn(1, 60) ?: d.maxSeconds,
             )
         }
@@ -322,9 +328,11 @@ class TutorVoice(
     val config: VoiceConfig,
     private val speech: SpeechModel,
     val limits: VoiceLimits,
+    /** A pass has its own allowance and its own ceiling, so paying learners and free ones never eat each other's voice. */
+    val passLimits: VoiceLimits = VoiceLimits(config.copy(usdPerInstall = config.usdPerPass, usdPerIp = Double.MAX_VALUE, usdPerDay = config.passUsdPerDay)),
 ) {
-    fun status(install: String): CloudVoiceStatus = CloudVoiceStatus(
-        allowance = limits.allowance(install),
+    fun status(install: String, pass: String? = null): CloudVoiceStatus = CloudVoiceStatus(
+        allowance = if (pass != null) passLimits.allowance(pass) else limits.allowance(install),
         maxSeconds = config.maxSeconds,
         voices = config.voices.map { voice ->
             val cheapest = config.voices.filter { it.language == voice.language }.minOf { it.usdPerMillionChars }
@@ -335,7 +343,17 @@ class TutorVoice(
 
     /** One spoken turn. Blocking: call it off the event loop. */
     fun turn(chat: TutorChat, install: String, ip: String, request: TutorVoiceRequest, patronCode: String?): VoiceResult {
-        limits.refusal(install, ip)?.let { return refused(429, it, "No cloud voice left today", install) }
+        val pass = chat.passId(patronCode)
+        val limits = if (pass != null) passLimits else limits
+        val who = pass ?: install
+        fun refused(status: Int, code: String, message: String, counted: Boolean = false): VoiceResult.Refused {
+            val left = limits.allowance(who).takeIf { counted }
+            return VoiceResult.Refused(
+                status,
+                TutorError(message, code, left?.let { TutorAllowance(it.limit, it.remaining, 0, pass != null, it.resetsAt) }),
+            )
+        }
+        limits.refusal(who, ip)?.let { return refused(429, it, "No cloud voice left today", true) }
         val began = System.nanoTime()
         fun ms() = (System.nanoTime() - began) / 1_000_000
         var heardAt = 0L
@@ -352,14 +370,14 @@ class TutorVoice(
             } catch (e: ModelFailure) {
                 logger.warn { "tutor voice: ${listener.model} failed to listen (${e.message})" }
                 return if (e.quota) {
-                    refused(429, "voice_resting", "The cloud voice is resting", install)
+                    refused(429, "voice_resting", "The cloud voice is resting", true)
                 } else {
-                    refused(502, "voice_unavailable", "The cloud voice is unavailable", install)
+                    refused(502, "voice_unavailable", "The cloud voice is unavailable", true)
                 }
             }
-            limits.spend(install, ip, transcript.costUsd ?: (seconds / 60.0 * listener.usdPerMinute))
+            limits.spend(who, ip, transcript.costUsd ?: (seconds / 60.0 * listener.usdPerMinute))
             heard = transcript.text
-            if (heard.isBlank()) return refused(422, "not_heard", "Nothing was heard", install)
+            if (heard.isBlank()) return refused(422, "not_heard", "Nothing was heard", true)
             heardAt = ms()
         }
         val asked = TutorChatRequest(request.course, request.native, request.unit, request.history, heard.take(chat.config.maxMessageChars), request.goals)
@@ -374,13 +392,13 @@ class TutorVoice(
         val voice = config.voice(request.course, request.voice)
         if (voice == null) {
             voiceError = "voice_unsupported"
-        } else if (limits.refusal(install, ip) != null) {
+        } else if (limits.refusal(who, ip) != null) {
             voiceError = "voice_resting"
         } else {
             try {
                 audio = speech.speak(voice.model, voice.voice, answer.reply)
                 // The speech endpoint answers audio and no cost, so this is metered here: characters at the listed price.
-                limits.spend(install, ip, answer.reply.length * voice.usdPerMillionChars / 1_000_000)
+                limits.spend(who, ip, answer.reply.length * voice.usdPerMillionChars / 1_000_000)
             } catch (e: ModelFailure) {
                 logger.warn { "tutor voice: ${voice.model} failed to speak (${e.message})" }
                 voiceError = if (e.quota) "voice_resting" else "voice_unavailable"
@@ -388,15 +406,7 @@ class TutorVoice(
         }
         // The three waits of a spoken turn, to keep it conversational: hearing, the tutor's text, the voice starting.
         logger.info { "tutor voice turn: heard in $heardAt ms, answered in ${answeredAt - heardAt} ms, voice ${voice?.id ?: "none"} started in ${ms() - answeredAt} ms" }
-        return VoiceResult.Ok(TutorVoiceTurn(heard, answer, voice?.id.takeIf { audio != null }, voiceError, limits.allowance(install)), audio)
-    }
-
-    private fun refused(status: Int, code: String, message: String, install: String? = null): VoiceResult.Refused {
-        val left = install?.let { limits.allowance(it) }
-        return VoiceResult.Refused(
-            status,
-            TutorError(message, code, left?.let { TutorAllowance(it.limit, it.remaining, 0, false, it.resetsAt) }),
-        )
+        return VoiceResult.Ok(TutorVoiceTurn(heard, answer, voice?.id.takeIf { audio != null }, voiceError, limits.allowance(who)), audio)
     }
 
     private companion object {

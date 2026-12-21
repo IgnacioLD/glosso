@@ -179,6 +179,29 @@ class TutorVoicePlayTest {
     }
 
     @Test
+    fun `a pass has its own voice allowance, apart from the installation's and from everyone's ceiling`() {
+        val config = VoiceConfig(
+            voices = listOf(TtsVoice("en", "cheap", "emma", 1000.0)), listeners = listOf(SttModel("whisper", 0.0)),
+            textModels = listOf("fast"), usdPerInstall = 0.03, usdPerDay = 0.03, usdPerPass = 0.10, passUsdPerDay = 0.10,
+        )
+        val codes = PatronCodes(ByteArray(32) { 7 })
+        val rig = rig(config, FakeSpeech(sttCost = 0.0), patrons = codes)
+        val code = codes.issue(day.plusDays(30))
+        fun paid() = rig.voice.turn(rig.chat, "a", "ip", request(), code)
+        // The voice of a turn costs $0.037: 37 characters at $1000 a million.
+        rig.turn(request()).ok()
+        assertEquals("voice_resting", rig.turn(request()).code(), "the free voice is spent for everyone")
+        paid().ok()
+        paid().ok()
+        assertEquals(26_000, rig.chat.status("a", 0, code).cloudVoice!!.allowance.remaining)
+        paid().ok()
+        val refused = assertIs<VoiceResult.Refused>(paid()).error
+        assertEquals("voice_resting", refused.code, "all passes together have their own ceiling")
+        assertTrue(refused.allowance!!.patron)
+        assertEquals(0, rig.chat.status("b", 0, null).cloudVoice!!.allowance.remaining - 30_000, "another installation's own allowance is untouched")
+    }
+
+    @Test
     fun `a recording that is not the app's format, too long or silent is refused before it costs anything`() {
         val rig = rig()
         assertEquals("bad_request", rig.turn(request(audio = "not base64!")).code())

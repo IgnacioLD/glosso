@@ -57,10 +57,15 @@ its FAQ (answer/10281818), the Families policy (answer/9893335), and the Play Bi
   a subscription. If that matters later, a subscription can be added beside the passes; the server's patron
   pool does not change.
 
-Suggested prices: about 2.99 EUR for the month and 24.99 EUR for the year. A patron who uses every turn every
-day costs about 0.40 EUR a month in model use at the default patron models, and all patrons together cannot
-cost more than `GLOSSO_TUTOR_PATRON_USD_PER_DAY`, so nearly all of a pass is support. Google's service fee was
-not re-read for this document; check it in the Play Console.
+Suggested prices (2026-12-21, after the owner chose the $15-a-million voices): about 4.99 EUR for the month and
+39.99 EUR for the year. A pass gives 60 turns a day and its own cloud voice allowance
+(`GLOSSO_TUTOR_VOICE_USD_PER_PASS`, $0.10 a day). A patron who uses every turn and all the voice every day
+costs about $3.50 a month, under what a month's pass leaves after Google's fee. All passes together stop at
+`GLOSSO_TUTOR_PATRON_USD_PER_DAY` for text and `GLOSSO_TUTOR_VOICE_PASS_USD_PER_DAY` for voice: raise both as
+passes sell. Google's service fee was not re-read for this document; check it in the Play Console.
+
+In the app the pass is shown as the Pro tier of the tutor; the app keeps its name. The `fdroid` flavor has no
+pass: there the tutor runs on downloaded models or on the learner's own OpenRouter key.
 
 ### How a pass travels
 
