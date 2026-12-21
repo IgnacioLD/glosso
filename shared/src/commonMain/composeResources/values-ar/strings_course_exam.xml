@@ -21,4 +21,11 @@
     <string name="exam_back_course">العودة إلى الدورة</string>
     <string name="exam_take">أجرِ امتحان المستوى %1$s</string>
     <string name="exam_offer">كانت هذه آخر وحدة في المستوى %1$s. الامتحان يمرّ على المستوى كله ويبيّن لك ما يحسن أن تراجعه. يستغرق من عشر إلى خمس عشرة دقيقة، والمستوى التالي مفتوح في كل الأحوال.</string>
+    <string name="grammar_title">القواعد</string>
+    <string name="grammar_subtitle">كل قواعد الدورة للرجوع إليها</string>
+    <string name="grammar_search">ابحث في القواعد</string>
+    <string name="grammar_no_match">لا توجد قاعدة مطابقة.</string>
+    <string name="grammar_partial">يقرأ البحث الشرح كاملًا في الوحدات المحفوظة على هذا الجهاز (%1$d)، وفي البقية (%2$d) العنوان ونقاط القواعد فقط. نزّل مستوى للبحث في كل شيء.</string>
+    <string name="grammar_practice">تمرّن على هذه القاعدة</string>
+    <string name="grammar_all">كل القواعد</string>
 </resources>

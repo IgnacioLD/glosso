@@ -21,4 +21,11 @@
     <string name="exam_back_course">Zurück zum Kurs</string>
     <string name="exam_take">%1$s-Prüfung machen</string>
     <string name="exam_offer">Das war die letzte Einheit von %1$s. Die Prüfung geht die ganze Stufe durch und zeigt dir, was du wiederholen solltest. Sie dauert zehn bis fünfzehn Minuten, und die nächste Stufe ist so oder so offen.</string>
+    <string name="grammar_title">Grammatik</string>
+    <string name="grammar_subtitle">Alle Regeln des Kurses zum Nachschlagen</string>
+    <string name="grammar_search">In den Regeln suchen</string>
+    <string name="grammar_no_match">Keine Regel passt.</string>
+    <string name="grammar_partial">Die Suche liest die ganze Erklärung der Einheiten auf diesem Gerät (%1$d) und von den übrigen (%2$d) nur Titel und Grammatikpunkte. Lade eine Stufe herunter, um überall zu suchen.</string>
+    <string name="grammar_practice">Diese Regel üben</string>
+    <string name="grammar_all">Alle Regeln</string>
 </resources>

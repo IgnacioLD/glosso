@@ -21,4 +21,11 @@
     <string name="exam_back_course">Volver al curso</string>
     <string name="exam_take">Hacer el examen de %1$s</string>
     <string name="exam_offer">Era la última unidad de %1$s. El examen repasa el nivel entero y te dice qué conviene volver a ver. Lleva de diez a quince minutos, y el siguiente nivel está abierto lo hagas o no.</string>
+    <string name="grammar_title">Gramática</string>
+    <string name="grammar_subtitle">Todas las reglas del curso, para consultar</string>
+    <string name="grammar_search">Buscar en las reglas</string>
+    <string name="grammar_no_match">Ninguna regla coincide.</string>
+    <string name="grammar_partial">La búsqueda lee la explicación entera de las unidades guardadas en este dispositivo (%1$d) y solo el título y los puntos de gramática del resto (%2$d). Descarga un nivel para buscar en todo.</string>
+    <string name="grammar_practice">Practicar esta regla</string>
+    <string name="grammar_all">Todas las reglas</string>
 </resources>

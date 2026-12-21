@@ -21,4 +21,11 @@
     <string name="exam_back_course">Back to the course</string>
     <string name="exam_take">Take the %1$s exam</string>
     <string name="exam_offer">That was the last unit of %1$s. The exam goes over the whole level and shows you what to revisit. It takes ten to fifteen minutes, and the next level is open either way.</string>
+    <string name="grammar_title">Grammar</string>
+    <string name="grammar_subtitle">Every rule of the course, to look up</string>
+    <string name="grammar_search">Search the rules</string>
+    <string name="grammar_no_match">No rule matches.</string>
+    <string name="grammar_partial">The search reads the whole explanation of the units kept on this device (%1$d) and only the title and grammar points of the rest (%2$d). Download a level to search all of it.</string>
+    <string name="grammar_practice">Practice this rule</string>
+    <string name="grammar_all">All the rules</string>
 </resources>

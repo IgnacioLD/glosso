@@ -44,6 +44,11 @@ class CourseRepository(
         return parseUnit(text)
     }
 
+    /** The copy of a unit on the device, or null: the server is never asked. */
+    suspend fun keptUnit(language: String, outline: UnitOutline): CourseUnit? = withContext(ioDispatcher) {
+        kept("course/$language/${unitFile(outline)}")?.let { runCatching { parseUnit(it) }.getOrNull() }
+    }
+
     /** The server's copy (kept for later), the kept copy when the server cannot be reached, or null on a 404. */
     private suspend fun read(path: String): String? {
         val fresh = try {

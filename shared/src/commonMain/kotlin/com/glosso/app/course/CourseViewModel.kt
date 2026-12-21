@@ -40,6 +40,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withContext
+import com.glosso.app.platform.ioDispatcher
 
 /** Where the learner is inside the course. */
 sealed interface CourseRoute {
@@ -60,6 +62,10 @@ sealed interface CourseRoute {
     data object Vocabulary : CourseRoute
     /** "How to really learn": what the app alone does not give. */
     data object Notice : CourseRoute
+    /** The grammar reference: every rule of the course, to look up. */
+    data object Grammar : CourseRoute
+    /** The rule of the unit [id], opened from the reference. */
+    data class Rule(val id: String) : CourseRoute
 }
 
 /** A review session: its questions once their units are loaded, the one on screen and how it was answered. */
@@ -157,7 +163,11 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
 
     /** Units whose words were looked for once this run, so a unit without any is not read again on every load. */
     private val backlogTried = HashSet<String>()
-    private var noticeBack: CourseRoute = CourseRoute.Map
+    /** Where the notice or the grammar reference was opened from: they close back onto it. */
+    private var asideBack: CourseRoute = CourseRoute.Map
+
+    private val _grammar = MutableStateFlow<List<GrammarEntry>>(emptyList())
+    val grammar: StateFlow<List<GrammarEntry>> = _grammar.asStateFlow()
 
     private var unitJob: Job? = null
 
@@ -218,8 +228,8 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
     fun open(route: CourseRoute) {
         stopAudio()
         engine.clearResult()
-        // The notice closes back onto the screen that offered it.
-        if (route == CourseRoute.Notice) noticeBack = _state.value.route.takeIf { it != CourseRoute.Notice } ?: CourseRoute.Map
+        val from = _state.value.route
+        if ((route == CourseRoute.Notice || route == CourseRoute.Grammar) && from != route && from !is CourseRoute.Rule) asideBack = from
         _state.update { it.copy(route = route) }
         when (route) {
             is CourseRoute.Unit -> loadUnit(route.id)
@@ -229,6 +239,8 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
             is CourseRoute.Exam -> prepareExam(route.level)
             CourseRoute.Review -> startReview()
             CourseRoute.Vocabulary -> loadVocabulary()
+            CourseRoute.Grammar -> loadGrammar()
+            is CourseRoute.Rule -> loadUnit(route.id)
             is CourseRoute.UnitDone, CourseRoute.LevelTest, CourseRoute.Map, CourseRoute.Notice -> Unit
         }
     }
@@ -458,6 +470,21 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
         }
     }
 
+    /**
+     * Builds the grammar reference: at once from the syllabus and the units in memory, then
+     * again with every unit kept on the device, read in the background and not held.
+     */
+    private fun loadGrammar() {
+        viewModelScope.launch {
+            val s = state.first { !it.loading || it.outline != null }
+            val outline = s.outline ?: return@launch
+            _grammar.value = grammarIndex(outline, s.units)
+            _grammar.value = withContext(ioDispatcher) {
+                grammarIndex(outline, outline.units.mapNotNull { u -> (s.units[u.id] ?: repository.keptUnit(s.language, u))?.let { u.id to it } }.toMap())
+            }
+        }
+    }
+
     fun markWordKnown(item: ReviewItem) = CourseReview.update { markKnown(it, item) }
 
     fun bringWordBack(item: ReviewItem) = CourseReview.update { bringBack(it, item, CourseReview.today()) }
@@ -482,7 +509,8 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
             is CourseRoute.Reading -> CourseRoute.Unit(r.id)
             is CourseRoute.JumpTest -> CourseRoute.Unit(r.id)
             is CourseRoute.UnitDone -> CourseRoute.Unit(r.id)
-            CourseRoute.Notice -> noticeBack
+            CourseRoute.Notice, CourseRoute.Grammar -> asideBack
+            is CourseRoute.Rule -> CourseRoute.Grammar
             else -> CourseRoute.Map
         },
     )

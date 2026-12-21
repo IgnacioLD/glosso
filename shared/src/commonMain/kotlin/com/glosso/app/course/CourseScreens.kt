@@ -89,6 +89,7 @@ fun CourseTab(vm: CourseViewModel) {
         CourseRoute.Review -> return ReviewScreen(vm, onBack = { vm.back() })
         CourseRoute.Vocabulary -> return VocabularyScreen(vm, onBack = { vm.back() })
         CourseRoute.Notice -> return NoticeScreen(onBack = { vm.back() })
+        CourseRoute.Grammar -> return GrammarScreen(vm, onBack = { vm.back() })
         is CourseRoute.Exam -> if (outline != null) {
             val after = outline.units.dropWhile { it.level != route.level }.firstOrNull { it.level != route.level }
             return ExamScreen(vm, state, outline, route.level, after)
@@ -101,6 +102,8 @@ fun CourseTab(vm: CourseViewModel) {
         is CourseRoute.Unit -> route.id
         is CourseRoute.Step -> route.id
         is CourseRoute.Reading -> route.id
+        is CourseRoute.Rule -> route.id
+        CourseRoute.Grammar,
         CourseRoute.Map, CourseRoute.LevelTest, CourseRoute.Review, CourseRoute.Vocabulary, CourseRoute.Notice, is CourseRoute.Exam -> null
     }
     val unitOutline = outline?.units?.firstOrNull { it.id == unitId }
@@ -113,6 +116,7 @@ fun CourseTab(vm: CourseViewModel) {
     val unitState = states.first { it.unit.id == unitOutline.id }
     when {
         route is CourseRoute.UnitDone -> UnitDoneScreen(vm, unitState, states.getOrNull(states.indexOf(unitState) + 1), route.notice)
+        route is CourseRoute.Rule -> RuleScreen(vm, state, unitState, unit)
         route is CourseRoute.JumpTest -> JumpTestScreen(vm, unitState, onBack = { vm.back() }) { vm.open(CourseRoute.Unit(it)) }
         unit != null && route is CourseRoute.Step -> StepScreen(vm, outline, unitState, unit, route.step)
         unit != null && route is CourseRoute.Reading -> ReadingScreen(vm, outline, unitState, unit, route.reading)
@@ -246,6 +250,11 @@ private fun CourseMap(vm: CourseViewModel, state: CourseState, done: Set<String>
                 QuietTextButton(
                     text = stringResource(Res.string.vocab_title),
                     onClick = { vm.open(CourseRoute.Vocabulary) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                QuietTextButton(
+                    text = stringResource(Res.string.grammar_title),
+                    onClick = { vm.open(CourseRoute.Grammar) },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 if (outline.story.title.isNotBlank()) {
