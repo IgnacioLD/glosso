@@ -210,6 +210,8 @@ of 0 switches that mode's paid models off.
 | `GLOSSO_TUTOR_PAID_USD_PER_DAY` | 0.30 | US dollars of paid text models for free learners; past it only free models answer |
 | `GLOSSO_TUTOR_VOICE_USD_PER_DAY` | 0.30 | US dollars of cloud voice for everyone together (section 9) |
 | `GLOSSO_TUTOR_VOICE_USD_PER_INSTALL` | 0.02 | Cloud voice per installation |
+| `GLOSSO_TUTOR_VOICE_USD_PER_PASS` | 0.10 | Cloud voice per patron pass, in place of the installation's (about 13 spoken minutes with the default voices) |
+| `GLOSSO_TUTOR_VOICE_PASS_USD_PER_DAY` | 1.00 | Cloud voice of all passes together; raise it as passes sell |
 | `GLOSSO_TUTOR_VOICE_USD_PER_IP` | 0.10 | Cloud voice per address |
 | `GLOSSO_TUTOR_PATRON_TURNS` | 60 | Turns per patron pass or code |
 | `GLOSSO_TUTOR_PATRON_USD_PER_DAY` | 0.30 | US dollars for all patrons together |

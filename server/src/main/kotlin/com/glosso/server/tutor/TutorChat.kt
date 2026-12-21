@@ -343,6 +343,9 @@ class TutorChat(
 
     private fun patron(code: String?): Pair<String, LocalDate>? = code?.let { patronCodes?.verify(it, today()) }
 
+    /** The pass behind a patron code that is valid today, else null. */
+    fun passId(code: String?): String? = patron(code)?.first
+
     fun status(install: String, goalsDone: Int, patronCode: String?): TutorStatus {
         val patron = patron(patronCode)
         return TutorStatus(
@@ -350,7 +353,7 @@ class TutorChat(
             maxTurns = config.missionTurns,
             maxMessageChars = config.maxMessageChars,
             patronUntil = patron?.second?.toString(),
-            cloudVoice = voice?.status(install),
+            cloudVoice = voice?.status(install, patron?.first),
         )
     }
 
