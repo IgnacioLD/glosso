@@ -102,3 +102,70 @@ Google Cloud del proyecto de Play (o uno nuevo del mismo propietario):
   sin cuentas en el movil; `[28444] Developer console is not set up correctly`
   si falta el client id Android con el SHA-1 de la firma instalada, o el
   `serverClientId` no es el de tipo Web.
+
+## Sesiones y progreso en todos los dispositivos
+
+Entrar (con cualquier proveedor) devuelve ademas una **sesion**: un token
+aleatorio que el dispositivo guarda y manda como `Authorization: Bearer` solo en
+`/v1/me`, `/v1/sync`, `/v1/session` y `DELETE /v1/account`. El servidor guarda
+solo su SHA-256 (`glosso.account_sessions`). Varios dispositivos tienen una
+sesion cada uno sobre la misma cuenta, asi que entrar en el movil nuevo ya no
+saca al viejo.
+
+- `GET /v1/sync` -> `{"records":{"<nombre>":{"version":N,"body":"..."}}}`.
+- `POST /v1/sync` con `{"records":{"<nombre>":{"base":N,"body":"..."}}}` ->
+  `{"versions":{...},"conflicts":{...}}`. Un registro solo se escribe si su
+  version sigue siendo `base` (0 = no existia); si no, vuelve en `conflicts`
+  con lo que hay y la app fusiona y reintenta.
+- El servidor no entiende los cuerpos: la fusion es de las apps
+  (`shared/.../course/CourseProgress.kt`, `CourseReview.kt`,
+  `sync/CourseRecords.kt`). Registros de hoy: `course.progress` y
+  `course.review.<idioma>`. Un formato que una app antigua no sabria fusionar
+  lleva un nombre nuevo; los nombres que una app no conoce no los toca.
+- Limites: 256 KB por registro, 16 registros por peticion, 64 por cuenta.
+- `DELETE /v1/session` cierra la sesion de ese dispositivo y lo deja anonimo.
+  `DELETE /v1/account` con sesion borra la cuenta entera: vinculos, sesiones y
+  registros (cascada desde `glosso.users`).
+- Sin PostgreSQL (`GLOSSO_DB_URL`) no hay cuentas ni sync: `/v1/sync` responde
+  503 y la app se comporta como sin sincronizacion. Contra un servidor anterior
+  (404) hace lo mismo, en silencio.
+
+## Entrar en el navegador (OpenID Connect)
+
+Para quien no tiene o no quiere usar la hoja de cuentas de Google: la version de
+F-Droid, iOS y la web. La app no lleva ninguna libreria del proveedor: abre el
+navegador del sistema y el servidor hace de cliente OpenID Connect (codigo de
+autorizacion con PKCE y nonce). Sirve cualquier proveedor que publique
+`/.well-known/openid-configuration`.
+
+1. App -> `POST /v1/auth/oidc/<id>/start` con `{"challenge","returnTo"}`: el
+   S256 de un verificador que solo tiene ese dispositivo. Respuesta: la URL del
+   proveedor, que la app abre en el navegador.
+2. El proveedor devuelve al navegador a `<GLOSSO_PUBLIC_URL>/v1/auth/oidc/<id>/callback`.
+   El servidor canjea el codigo, verifica el ID token (firma, `iss`, `aud`,
+   `exp`, `nonce`) y se queda solo con `sub`.
+3. El navegador vuelve a la app (`me.shirobyte42.glosso:/signin?code=...`, o la
+   pagina de la web app) con un codigo de un solo uso.
+4. App -> `POST /v1/auth/oidc/finish` con `{"code","verifier"}`. Solo responde
+   al dispositivo que empezo y tiene el verificador: un enlace enviado a otra
+   persona no inicia sesion en ningun sitio.
+
+Configuracion (una vez por proveedor):
+
+- `GLOSSO_PUBLIC_URL=https://api.glossostudio.com`.
+- `GLOSSO_OIDC_PROVIDERS`: un array JSON, por ejemplo
+  `[{"id":"google","name":"Google","issuer":"https://accounts.google.com","clientId":"...","clientSecret":"..."}]`.
+  `id` es lo que se guarda en `linked_accounts.provider` (con `google` es la
+  misma cuenta que la hoja de Android); `name` va en el boton; `scope` es
+  `openid` salvo que se indique otro.
+- En la consola del proveedor: un cliente de tipo web con la URI de redireccion
+  `<GLOSSO_PUBLIC_URL>/v1/auth/oidc/<id>/callback`. Para Google es el mismo
+  cliente Web de arriba, ahora tambien con su *client secret*.
+- La web app debe estar en `GLOSSO_CORS_ORIGINS`: solo se vuelve a sus paginas
+  o al esquema de la app (`GLOSSO_SIGNIN_RETURNS` anade otros, para un fork con
+  otro id de aplicacion).
+- Apple: su `clientSecret` es un JWT firmado que caduca como mucho a los seis
+  meses; hay que regenerarlo. No se ha probado contra Apple.
+
+Tests: `SyncRouteTest` (servidor, con un proveedor OpenID Connect local),
+`SyncEngineTest` y `CourseMergeTest` (app).
