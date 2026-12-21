@@ -21,4 +21,11 @@
     <string name="exam_back_course">कोर्स पर वापस</string>
     <string name="exam_take">लेवल %1$s की परीक्षा दें</string>
     <string name="exam_offer">यह लेवल %1$s की आख़िरी यूनिट थी। परीक्षा पूरे लेवल को दोहराती है और बताती है कि क्या फिर से देखना चाहिए। इसमें दस से पंद्रह मिनट लगते हैं, और अगला लेवल हर हाल में खुला है।</string>
+    <string name="grammar_title">व्याकरण</string>
+    <string name="grammar_subtitle">कोर्स के सारे नियम, जब चाहें देखने के लिए</string>
+    <string name="grammar_search">नियमों में खोजें</string>
+    <string name="grammar_no_match">कोई नियम नहीं मिला।</string>
+    <string name="grammar_partial">खोज इस डिवाइस पर सेव यूनिटों (%1$d) की पूरी व्याख्या पढ़ती है, और बाकी (%2$d) का सिर्फ़ शीर्षक और व्याकरण के बिंदु। हर जगह खोजने के लिए कोई लेवल डाउनलोड करें।</string>
+    <string name="grammar_practice">इस नियम का अभ्यास करें</string>
+    <string name="grammar_all">सारे नियम</string>
 </resources>

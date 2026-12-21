@@ -81,7 +81,10 @@ internal fun StepScreen(vm: CourseViewModel, course: CourseOutline, state: UnitS
             "episode" -> EpisodeStep(vm, unit, names, eyebrow, back, finish)
             "discover" -> QuestionsStep(eyebrow, unit.discover, back, finish) { vm.play(unit, NARRATOR, it) }
             "explanation" -> CourseScaffold(eyebrow, null, back, bottom = {
-                CourseActions { PrimaryButton(stringResource(Res.string.course_got_it), onClick = finish) }
+                CourseActions {
+                    PrimaryButton(stringResource(Res.string.course_got_it), onClick = finish)
+                    QuietTextButton(stringResource(Res.string.grammar_all), onClick = { vm.open(CourseRoute.Grammar) }, modifier = Modifier.fillMaxWidth())
+                }
             }) {
                 unit.explanation.forEach { block -> ExplanationBlock(block) { vm.play(unit, NARRATOR, it) } }
             }
@@ -94,7 +97,7 @@ internal fun StepScreen(vm: CourseViewModel, course: CourseOutline, state: UnitS
     }
 }
 
-private const val NARRATOR = "narrator"
+internal const val NARRATOR = "narrator"
 
 /** A speaker's first name for the line's label; the narrator has none. */
 private fun nameOf(names: Map<String, String>, speaker: String): String? =

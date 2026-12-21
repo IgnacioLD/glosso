@@ -381,7 +381,7 @@ fun GlossoApp() {
     // A review, the vocabulary or the notice opened from another tab closes back onto that tab, not onto the course map.
     var courseOpenedFrom by remember { mutableStateOf<GlossoDestination?>(null) }
     val openCourse: (CourseRoute) -> Unit = {
-        val aside = it == CourseRoute.Review || it == CourseRoute.Vocabulary || it == CourseRoute.Notice
+        val aside = it == CourseRoute.Review || it == CourseRoute.Vocabulary || it == CourseRoute.Notice || it == CourseRoute.Grammar
         courseOpenedFrom = destination.takeIf { from -> aside && from != GlossoDestination.LESSONS }
         courseVm.open(it)
         shell = shell.copy(destination = GlossoDestination.LESSONS, route = null)

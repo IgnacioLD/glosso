@@ -21,4 +21,11 @@
     <string name="exam_back_course">Вернуться к курсу</string>
     <string name="exam_take">Пройти экзамен уровня %1$s</string>
     <string name="exam_offer">Это был последний раздел уровня %1$s. Экзамен проходит по всему уровню и показывает, что стоит повторить. Он занимает десять-пятнадцать минут, а следующий уровень открыт в любом случае.</string>
+    <string name="grammar_title">Грамматика</string>
+    <string name="grammar_subtitle">Все правила курса, чтобы заглянуть в любой момент</string>
+    <string name="grammar_search">Искать в правилах</string>
+    <string name="grammar_no_match">Ни одно правило не подходит.</string>
+    <string name="grammar_partial">Поиск читает объяснение целиком в разделах, сохранённых на этом устройстве (%1$d), а в остальных (%2$d) только название и темы грамматики. Скачайте уровень, чтобы искать везде.</string>
+    <string name="grammar_practice">Потренировать это правило</string>
+    <string name="grammar_all">Все правила</string>
 </resources>

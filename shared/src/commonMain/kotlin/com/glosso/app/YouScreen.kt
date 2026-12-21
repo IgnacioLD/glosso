@@ -234,6 +234,8 @@ fun YouScreen(
                             stringResource(Res.string.vocab_known, words.count { it.state == WordState.KNOWN }),
                     ) { onCourse(CourseRoute.Vocabulary) }
                     Spacer(Modifier.height(Space.x12))
+                    LinkCard(stringResource(Res.string.grammar_title), stringResource(Res.string.grammar_subtitle)) { onCourse(CourseRoute.Grammar) }
+                    Spacer(Modifier.height(Space.x12))
                     LinkCard(stringResource(Res.string.learn_title), null) { onCourse(CourseRoute.Notice) }
                     Spacer(Modifier.height(Space.x24))
                 }
