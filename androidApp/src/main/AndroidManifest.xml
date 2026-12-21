@@ -53,9 +53,11 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+                <!-- A private-use scheme has no host by design, which lint takes for a broken web link. -->
                 <data
                     android:scheme="me.shirobyte42.glosso"
-                    android:path="/signin" />
+                    android:path="/signin"
+                    tools:ignore="AppLinkUrlError" />
             </intent-filter>
         </activity>
 
