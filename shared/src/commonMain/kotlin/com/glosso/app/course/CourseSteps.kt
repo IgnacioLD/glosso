@@ -65,7 +65,11 @@ import com.glosso.app.designsystem.GlossoColors
 import com.glosso.app.designsystem.Radius
 import com.glosso.app.designsystem.Space
 import com.glosso.app.audio.PieceStatus
+import com.glosso.app.platform.PlatformBackHandler
 import com.glosso.app.resources.*
+import com.glosso.app.tutor.TutorSettingsScreen
+import com.glosso.app.tutor.TutorStage
+import com.glosso.app.tutor.TutorUi
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 
@@ -599,11 +603,42 @@ private fun RehearsalStep(vm: CourseViewModel, unit: CourseUnit, names: Map<Stri
 }
 
 /**
- * The unit's speaking task. The tutor call is not in Glosso yet, so the learner says
- * their own lines of the conversation ([missionLines]) and Glosso scores each take.
+ * The unit's speaking task: a conversation with the tutor when the server has one for this
+ * learner today ([TutorChatStep]), and otherwise the recorded mission, as before the tutor existed.
  */
 @Composable
 private fun TaskStep(vm: CourseViewModel, unit: CourseUnit, outline: UnitOutline, eyebrow: String, back: () -> Unit, finish: () -> Unit) {
+    val ui by vm.tutor.ui.collectAsState()
+    var options by rememberSaveable { mutableStateOf(false) }
+    // Coming back from the options asks again: a key added or a pass bought changes who answers.
+    LaunchedEffect(options) { if (!options) vm.openTutor(unit.id) }
+    if (options) {
+        PlatformBackHandler { options = false }
+        TutorSettingsScreen(onBack = { options = false })
+        return
+    }
+    when (ui.stage) {
+        TutorStage.CHECKING -> TutorChecking(outline, eyebrow, back)
+        TutorStage.CHAT -> TutorChatStep(vm.tutor, ui, outline, eyebrow, back, finish) { options = true }
+        TutorStage.RECORDED -> RecordedMission(vm, unit, outline, eyebrow, back, finish, ui) { options = true }
+    }
+}
+
+/**
+ * The mission without a tutor: the learner says their own lines of the conversation
+ * ([missionLines]) and Glosso scores each take. [ui] says why the tutor is not here, if it could be.
+ */
+@Composable
+private fun RecordedMission(
+    vm: CourseViewModel,
+    unit: CourseUnit,
+    outline: UnitOutline,
+    eyebrow: String,
+    back: () -> Unit,
+    finish: () -> Unit,
+    ui: TutorUi,
+    options: () -> Unit,
+) {
     val lines = remember(unit.id) { missionLines(unit) }
     var index by remember { mutableIntStateOf(0) }
     val say = lines.getOrNull(index)
@@ -635,7 +670,17 @@ private fun TaskStep(vm: CourseViewModel, unit: CourseUnit, outline: UnitOutline
         LessonHeroSurface(kicker = stringResource(Res.string.course_task_kicker)) {
             Text(outline.task, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
         }
-        if (index == 0) Note(stringResource(Res.string.course_task_soon))
+        if (index == 0) {
+            val rest = ui.rest
+            when {
+                rest == null -> Note(stringResource(Res.string.course_task_soon))
+                isRest(rest) -> TutorRest(rest, ui.allowance, options)
+                else -> {
+                    Note(stringResource(problemText(rest)))
+                    QuietTextButton(stringResource(Res.string.tutor_options), onClick = options)
+                }
+            }
+        }
         if (say != null) {
             Text(
                 stringResource(Res.string.course_task_say, index + 1, lines.size),

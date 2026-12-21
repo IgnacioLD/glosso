@@ -12,6 +12,7 @@ import com.glosso.app.download.DownloadManager
 import com.glosso.app.platform.platformConnectivity
 import com.glosso.app.migration.StudioImport
 import com.glosso.app.product.ProductConfigRepository
+import com.glosso.app.tutor.TutorPro
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 
@@ -55,6 +56,8 @@ class GlossoApplication : Application(), SingletonImageLoader.Factory {
         StudioImport.runIfNeeded(this)
         // A tip paid while the app was closed is refunded by the store unless it is finished.
         tipJar?.let { jar -> MainScope().launch { runCatching { jar.settle(this@GlossoApplication) } } }
+        // So is a Pro pass, and a paid one the server has not confirmed yet is confirmed now.
+        patronPass?.let { shop -> MainScope().launch { runCatching { TutorPro.settle(this@GlossoApplication, shop) } } }
         reminderAlarms = AndroidReminderAlarms
     }
 

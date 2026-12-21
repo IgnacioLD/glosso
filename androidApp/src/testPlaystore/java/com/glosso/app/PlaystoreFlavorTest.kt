@@ -1,7 +1,9 @@
 package com.glosso.app
 
+import com.glosso.app.tutor.TutorPro
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** The Google Play build keeps Sign in with Google and asks before sending statistics. */
@@ -21,6 +23,8 @@ class PlaystoreFlavorTest {
 
         assertSame(PlayTipJar, tipJar)
         assertSame(PlayPatronPass, patronPass)
+        assertTrue("Pro is the pass, sold through Play Billing only", TutorPro.offered)
+        assertEquals(listOf("patron_month", "patron_year"), PlayPatronPass.PRODUCT_IDS)
         assertEquals(emptySet<String>(), PlayTipJar.PRODUCT_IDS.intersect(PlayPatronPass.PRODUCT_IDS.toSet()))
     }
 

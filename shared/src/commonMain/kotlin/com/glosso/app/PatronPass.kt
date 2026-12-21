@@ -42,7 +42,7 @@ interface PatronPass {
     suspend fun finish(context: PlatformContext, purchase: PassPurchase)
 }
 
-/** Set by the Google Play build at startup; null where the store sells nothing (F-Droid, the web), which use a patron code instead. */
+/** Set by the Google Play build at startup; null where the store sells nothing (F-Droid, the web): there the tutor has no Pro. */
 var patronPass: PatronPass? = null
 
 /** The purchases among [owned] that are paid passes: (product ids, token, paid) triples as the store lists them. */

@@ -26,6 +26,10 @@ import com.glosso.app.OnboardingStore
 import com.glosso.app.PROGRESS_FILE
 import com.glosso.app.platform.keyValueStore
 import com.glosso.app.readProgressSnapshot
+import com.glosso.app.audio.platformRecorder
+import com.glosso.app.tutor.OpenRouter
+import com.glosso.app.tutor.TutorSession
+import com.glosso.app.tutor.TutorStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -142,6 +146,9 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
     private val _state = MutableStateFlow(CourseState())
     val state: StateFlow<CourseState> = _state.asStateFlow()
 
+    /** The conversation of the mission step ([openTutor]). */
+    val tutor = TutorSession(viewModelScope, api, OpenRouter(), platformRecorder(), ::tutorGoals, ::speakTutor)
+
     val done: StateFlow<Set<String>> get() = CourseProgress.done
 
     private val _levelTest = MutableStateFlow(LevelTestState())
@@ -174,6 +181,7 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
     init {
         CourseProgress.init(services.context)
         CourseReview.init(services.context)
+        TutorStore.init(services.context)
         CourseOffline.init(files)
         CourseProgress.placeExistingLearner(OnboardingStore.done.value) {
             existingLearnerLevel(readProgressSnapshot(keyValueStore(services.context, PROGRESS_FILE)))
@@ -453,7 +461,10 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
         ProgressStore.recordAnswer(correct, (q as? ReviewQuestion.Grammar)?.let { skillOf(it.exercise) } ?: "VOCABULARY")
     }
 
-    fun nextReview() = _review.update { it.copy(index = it.index + 1, correct = null) }
+    fun nextReview() {
+        _review.update { it.copy(index = it.index + 1, correct = null) }
+        if (_review.value.current == null) TutorStore.reviewFinished()
+    }
 
     /** A practice answer: an exercise got wrong comes back in review. */
     fun practiceAnswered(unit: CourseUnit, exercise: Exercise, correct: Boolean) {
@@ -522,6 +533,7 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
         val untouched = COURSE_STEPS.none { isDone(unit, it) }
         val fresh = !isDone(unit, step)
         CourseProgress.complete(unit, step)
+        if (fresh) TutorStore.stepCompleted()
         val level = _state.value.outline?.units?.firstOrNull { it.id == unit }?.level.orEmpty()
         if (untouched) UsageEvents.unitStarted(unit, level)
         if (fresh) UsageEvents.courseStep(unit, step)
@@ -585,6 +597,27 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
     fun stopAudio() {
         piece.stop()
         engine.player.stop()
+        tutor.leave()
+    }
+
+    /** Enters the conversation of [unit]'s mission, in the course and the interface language on screen. */
+    fun openTutor(unit: String) = tutor.open(LanguagePreferences.code.value, _state.value.language, unit)
+
+    /** Today's goals for more tutor time: the review finished (or nothing left to review) and a step of a unit done. */
+    private fun tutorGoals(): Int {
+        val words = _state.value.outline?.asksWords ?: true
+        return TutorStore.goalsDone(nothingDue = dueItems(CourseReview.items.value, CourseReview.today(), words).isEmpty())
+    }
+
+    /** Plays the tutor's spoken reply. The player takes a file, so the reply passes through the cache folder. */
+    private fun speakTutor(mp3: ByteArray) {
+        // shortcut: the reply is played once it has all arrived (about half a second for a line), feed the player the stream if replies get long.
+        viewModelScope.launch {
+            val file = files.cacheDir / "tutor-reply.mp3"
+            if (withContext(ioDispatcher) { runCatching { files.fileSystem.write(file) { write(mp3) } } }.isFailure) return@launch
+            piece.stop()
+            engine.player.playFile(file.toString())
+        }
     }
 
     /** Records [text], or stops and scores it, with the same engine as free practice. */

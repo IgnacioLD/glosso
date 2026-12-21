@@ -1,5 +1,6 @@
 package com.glosso.app
 
+import com.glosso.app.tutor.TutorPro
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -17,7 +18,8 @@ class FdroidFlavorTest {
         assertSame(UnavailableSignIn, accountSignIn)
         assertFalse(accountSignIn.isConfigured)
         assertNull("no in-app tips: support links to Ko-fi", tipJar)
-        assertNull("no store to sell a patron pass: a patron types a code", patronPass)
+        assertNull("no store to sell a pass", patronPass)
+        assertFalse("no Pro: the tutor's other way is the learner's own OpenRouter key", TutorPro.offered)
     }
 
     @Test
@@ -26,8 +28,10 @@ class FdroidFlavorTest {
             "com.google.android.libraries.identity.googleid.GetGoogleIdOption",
             "com.google.android.gms.common.GoogleApiAvailability",
             "androidx.credentials.playservices.CredentialProviderPlayServicesImpl",
-            // F-Droid's scanner flags Play Billing; tips go to Ko-fi in this build.
+            // F-Droid's scanner flags Play Billing; tips go to Ko-fi in this build and it has no Pro.
             "com.android.billingclient.api.BillingClient",
+            "com.glosso.app.PlayPatronPass",
+            "com.glosso.app.PlayTipJar",
         ).forEach { name ->
             try {
                 Class.forName(name)

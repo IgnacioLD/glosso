@@ -31,6 +31,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.CompareArrows
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Dns
+import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.PhoneAndroid
@@ -61,6 +62,8 @@ import com.glosso.app.designsystem.Sizes
 import com.glosso.app.designsystem.Space
 import com.glosso.app.download.WifiOnlyPreference
 import com.glosso.app.resources.*
+import com.glosso.app.tutor.TutorSettingsScreen
+import com.glosso.app.tutor.TutorStore
 import com.glosso.engine.model.LanguagePack
 import com.glosso.engine.model.LanguagePacks
 import kotlinx.coroutines.launch
@@ -80,6 +83,8 @@ fun SettingsScreen(onBack: () -> Unit, vm: ScoringViewModel = scoringViewModel()
     var showRecovery by rememberSaveable { mutableStateOf(false) }
     var showModelCompare by rememberSaveable { mutableStateOf(false) }
     var showServer by rememberSaveable { mutableStateOf(false) }
+    var showTutor by rememberSaveable { mutableStateOf(false) }
+    val tutor by TutorStore.settings.collectAsState()
     val server by ServerPreferences.base.collectAsState()
     val context = currentPlatformContext()
     val actions = rememberPlatformActions()
@@ -92,7 +97,10 @@ fun SettingsScreen(onBack: () -> Unit, vm: ScoringViewModel = scoringViewModel()
     var confirmAccountDelete by remember { mutableStateOf(false) }
     var accountDeleted by remember { mutableStateOf<Boolean?>(null) }
     val scope = rememberCoroutineScope()
-    LaunchedEffect(Unit) { DailyReminder.ensureInitialized(context) }
+    LaunchedEffect(Unit) {
+        DailyReminder.ensureInitialized(context)
+        TutorStore.init(context)
+    }
 
     if (showAbout) {
         TrackScreen("about")
@@ -106,6 +114,13 @@ fun SettingsScreen(onBack: () -> Unit, vm: ScoringViewModel = scoringViewModel()
         TrackScreen("recovery")
         PlatformBackHandler { showRecovery = false }
         ChangePhoneScreen(onBack = { showRecovery = false })
+        return
+    }
+
+    if (showTutor) {
+        TrackScreen("tutor_settings")
+        PlatformBackHandler { showTutor = false }
+        TutorSettingsScreen(onBack = { showTutor = false })
         return
     }
 
@@ -511,6 +526,15 @@ fun SettingsScreen(onBack: () -> Unit, vm: ScoringViewModel = scoringViewModel()
             Spacer(Modifier.height(Space.x20))
             SectionLabel(stringResource(Res.string.settings_advanced))
             Spacer(Modifier.height(Space.x8))
+            // Only once a server has shown it has a tutor: on one that has none the row would lead nowhere.
+            if (tutor.known) {
+                HubRow(
+                    icon = Icons.Outlined.Forum,
+                    title = stringResource(Res.string.tutor_name),
+                    subtitle = stringResource(Res.string.tutor_settings_about),
+                    onClick = { showTutor = true },
+                )
+            }
             HubRow(
                 icon = Icons.Outlined.Dns,
                 title = stringResource(Res.string.settings_server),

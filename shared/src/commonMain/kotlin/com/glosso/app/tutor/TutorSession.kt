@@ -1,0 +1,286 @@
+package com.glosso.app.tutor
+
+import com.glosso.app.api.GlossoApi
+import com.glosso.app.audio.AudioRecorder
+import com.glosso.app.platform.ioDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlin.io.encoding.Base64
+
+enum class TutorStage {
+    /** Asking the server whether there is a tutor today. */
+    CHECKING,
+
+    /** No tutor now: the learner says the recorded mission, as before the tutor existed. */
+    RECORDED,
+    CHAT,
+}
+
+data class TutorUi(
+    val stage: TutorStage = TutorStage.CHECKING,
+    val chat: Chat = Chat(),
+    /** Today's turns; null with the learner's own key, which has no limit of ours. */
+    val allowance: TutorAllowance? = null,
+    /** The cloud voice and what is left of it today; null when the server has none or the learner's own key pays. */
+    val cloudVoice: CloudVoice? = null,
+    val ownKey: Boolean = false,
+    /** The learner talks aloud: the microphone is offered beside the keyboard. */
+    val talking: Boolean = false,
+    val recording: Boolean = false,
+    /** Why the recorded mission stands in for the tutor; null when the server simply has no tutor. */
+    val rest: TutorProblem? = null,
+    /** Why the conversation went on in writing. */
+    val voiceNote: TutorProblem? = null,
+)
+
+/**
+ * The conversation of one mission: asks the server whether the tutor is on, opens the scene, and
+ * carries each turn through the Glosso server, the cloud voice or the learner's own key. Whatever
+ * fails, the step it lives in can still be finished: the recorded mission is the way out.
+ */
+class TutorSession(
+    private val scope: CoroutineScope,
+    private val api: GlossoApi,
+    private val openRouter: OpenRouter,
+    private val recorder: AudioRecorder,
+    /** How many of today's goals are done (contract, section 6). */
+    private val goals: () -> Int,
+    /** Plays the tutor's spoken reply (MP3). */
+    private val speak: (ByteArray) -> Unit,
+) {
+    private data class Mission(val course: String, val native: String, val unit: String)
+
+    private val _ui = MutableStateFlow(TutorUi())
+    val ui: StateFlow<TutorUi> = _ui.asStateFlow()
+
+    private var mission: Mission? = null
+    private var prompt: TutorPrompt? = null
+    private var job: Job? = null
+    private var talkLimit: Job? = null
+
+    /** Enters the mission of [unit]. A conversation under way with the same payer is picked up where it was. */
+    fun open(course: String, native: String, unit: String) {
+        val next = Mission(course, native, unit)
+        val now = _ui.value
+        val underWay = next == mission && now.stage == TutorStage.CHAT && now.chat.lines.isNotEmpty() && !now.chat.done
+        if (underWay && now.ownKey == (TutorStore.ownKey() != null)) {
+            if (!now.ownKey) refresh()
+            return
+        }
+        mission = next
+        start()
+    }
+
+    private fun start() {
+        val mission = mission ?: return
+        job?.cancel()
+        dropRecording()
+        _ui.value = TutorUi()
+        TutorStore.dropEndedPro()
+        job = scope.launch {
+            if (TutorStore.ownKey() != null) {
+                when (val answer = api.tutorPrompt(mission.course, mission.native, mission.unit)) {
+                    is TutorAnswer.Ok -> {
+                        TutorStore.markKnown()
+                        prompt = answer.value
+                        _ui.value = TutorUi(TutorStage.CHAT, Chat(maxChars = answer.value.maxMessageChars), ownKey = true)
+                        turn("")
+                    }
+                    is TutorAnswer.Refused -> recorded(answer.problem, null)
+                }
+                return@launch
+            }
+            when (val answer = api.tutorStatus(goals(), TutorStore.proCode())) {
+                is TutorAnswer.Ok -> {
+                    TutorStore.markKnown()
+                    val status = answer.value
+                    if (status.allowance.remaining <= 0) return@launch recorded(TutorProblem.OUT_FOR_TODAY, status.allowance)
+                    val talking = TutorStore.settings.value.voiceOn && (status.cloudVoice?.allowance?.remaining ?: 0) > 0
+                    _ui.value = TutorUi(
+                        TutorStage.CHAT,
+                        Chat(maxChars = status.maxMessageChars),
+                        allowance = status.allowance,
+                        cloudVoice = status.cloudVoice,
+                        talking = talking,
+                    )
+                    // With the voice on the tutor opens the scene aloud: an empty recording asks for that.
+                    if (talking) voiceTurn("") else turn("")
+                }
+                is TutorAnswer.Refused -> {
+                    if (answer.problem == TutorProblem.OFF) TutorStore.markKnown()
+                    recorded(answer.problem, answer.allowance)
+                }
+            }
+        }
+    }
+
+    /** Today's allowance again, after the learner has been away (goals done, a pass bought). */
+    private fun refresh() {
+        scope.launch {
+            val answer = api.tutorStatus(goals(), TutorStore.proCode()) as? TutorAnswer.Ok ?: return@launch
+            val allowance = answer.value.allowance
+            _ui.update {
+                // More turns since the learner left (a goal done, a pass bought): the conversation goes on.
+                val resumed = allowance.remaining > 0 && it.chat.problem == TutorProblem.OUT_FOR_TODAY
+                it.copy(
+                    chat = if (resumed) it.chat.copy(problem = null) else it.chat,
+                    allowance = allowance,
+                    cloudVoice = answer.value.cloudVoice ?: it.cloudVoice,
+                )
+            }
+        }
+    }
+
+    fun type(text: String) = _ui.update { it.copy(chat = it.chat.typing(text)) }
+
+    /** Sends what the learner wrote; or asks again for the opening when the scene never opened. */
+    fun send() {
+        val chat = _ui.value.chat
+        if (chat.waiting || chat.done) return
+        if (chat.lines.isEmpty()) {
+            job = scope.launch { turn("") }
+        } else if (chat.canSend) {
+            job = scope.launch { turn(chat.draft.trim()) }
+        }
+    }
+
+    private suspend fun turn(message: String) {
+        val mission = mission ?: return
+        _ui.update { it.copy(chat = it.chat.sending(message)) }
+        val now = _ui.value
+        val answer = if (now.ownKey) {
+            val key = TutorStore.ownKey()
+            val prompt = prompt
+            if (key == null || prompt == null) TutorAnswer.Refused(TutorProblem.KEY_REJECTED) else openRouter.turn(key, prompt, now.chat.history, message)
+        } else {
+            api.tutorChat(TutorChatRequest(mission.course, mission.native, mission.unit, now.chat.history, message, goals()), TutorStore.proCode())
+        }
+        when (answer) {
+            is TutorAnswer.Ok -> _ui.update { it.copy(chat = it.chat.answered(answer.value), allowance = answer.value.allowance ?: it.allowance) }
+            is TutorAnswer.Refused -> refused(answer.problem, answer.allowance)
+        }
+    }
+
+    private fun refused(problem: TutorProblem, allowance: TutorAllowance?) {
+        // Before the scene has opened there is no conversation to keep: what cannot be retried in a moment gives way to the recorded mission.
+        if (_ui.value.chat.lines.isEmpty() && problem in NOT_TODAY) return recorded(problem, allowance)
+        _ui.update { it.copy(chat = it.chat.refused(problem), allowance = allowance ?: it.allowance) }
+    }
+
+    private fun recorded(problem: TutorProblem, allowance: TutorAllowance?) {
+        // A server that never had a tutor keeps the step exactly as it was; one that has it says why it is not there now.
+        val known = TutorStore.settings.value.known
+        val rest = problem.takeIf { it != TutorProblem.OFF && it != TutorProblem.ABSENT && (known || it !in UNREACHABLE) }
+        _ui.value = TutorUi(TutorStage.RECORDED, allowance = allowance, ownKey = _ui.value.ownKey, rest = rest)
+    }
+
+    /** The microphone: a tap starts the learner's turn, the next one ends it and sends it. */
+    fun talk() {
+        val now = _ui.value
+        if (now.recording) return endTalk()
+        if (!now.talking || now.chat.waiting || now.chat.done || now.chat.lines.isEmpty()) return
+        if (runCatching { recorder.start() }.isFailure) return voiceStopped(TutorProblem.VOICE_UNAVAILABLE)
+        _ui.update { it.copy(recording = true, chat = it.chat.copy(problem = null)) }
+        val limit = (now.cloudVoice?.maxSeconds ?: 20) * 1000L - TALK_MARGIN_MS
+        talkLimit = scope.launch {
+            delay(limit)
+            endTalk()
+        }
+    }
+
+    private fun endTalk() {
+        if (!_ui.value.recording) return
+        _ui.update { it.copy(recording = false) }
+        job = scope.launch {
+            talkLimit?.cancel()
+            val wav = withContext(ioDispatcher) { runCatching { recorder.stop() }.getOrNull() }
+                ?: return@launch voiceStopped(TutorProblem.VOICE_UNAVAILABLE)
+            voiceTurn(withContext(ioDispatcher) { Base64.encode(wav) })
+        }
+    }
+
+    private suspend fun voiceTurn(audioBase64: String) {
+        val mission = mission ?: return
+        _ui.update { it.copy(chat = it.chat.sending("")) }
+        val settings = TutorStore.settings.value
+        val request = TutorVoiceRequest(
+            mission.course, mission.native, mission.unit, _ui.value.chat.history, audioBase64, goals(), settings.voice, settings.listener,
+        )
+        when (val answer = api.tutorVoice(request, TutorStore.proCode())) {
+            is TutorAnswer.Ok -> {
+                val spoken = answer.value.turn
+                _ui.update {
+                    it.copy(
+                        chat = it.chat.answered(spoken.turn, said = spoken.heard),
+                        allowance = spoken.turn.allowance ?: it.allowance,
+                        cloudVoice = it.cloudVoice?.copy(allowance = spoken.cloudVoice),
+                    )
+                }
+                if (answer.value.audio.isNotEmpty()) speak(answer.value.audio)
+                // Said between turns, so the next one is not lost: the voice is over for today, the conversation is not.
+                when {
+                    spoken.voiceError != null -> voiceStopped(tutorProblem(200, spoken.voiceError))
+                    spoken.cloudVoice.remaining <= 0 -> voiceStopped(TutorProblem.OUT_FOR_TODAY)
+                }
+            }
+            is TutorAnswer.Refused -> when (answer.problem) {
+                // The learner's turn was not understood or did not arrive: the same turn again, still aloud.
+                TutorProblem.NOT_HEARD, TutorProblem.TOO_LONG, TutorProblem.SLOW_DOWN, TutorProblem.OFFLINE ->
+                    _ui.update { it.copy(chat = it.chat.refused(answer.problem)) }
+                else -> voiceRefused(answer.problem)
+            }
+        }
+    }
+
+    /**
+     * The voice endpoint refused. Its "no more today" does not say whether the voice or the
+     * turns ran out, so the server is asked: with turns left the conversation goes on in writing.
+     */
+    private suspend fun voiceRefused(problem: TutorProblem) {
+        val opened = _ui.value.chat.lines.isNotEmpty()
+        val status = (api.tutorStatus(goals(), TutorStore.proCode()) as? TutorAnswer.Ok)?.value
+        if (status != null && status.allowance.remaining <= 0) {
+            _ui.update { it.copy(talking = false) }
+            return refused(TutorProblem.OUT_FOR_TODAY, status.allowance)
+        }
+        _ui.update { it.copy(chat = it.chat.copy(pending = null), allowance = status?.allowance ?: it.allowance) }
+        voiceStopped(problem)
+        if (!opened) turn("")
+    }
+
+    private fun voiceStopped(why: TutorProblem) {
+        dropRecording()
+        _ui.update { it.copy(talking = false, recording = false, voiceNote = why) }
+    }
+
+    private fun dropRecording() {
+        talkLimit?.cancel()
+        if (_ui.value.recording) runCatching { recorder.stop() }
+    }
+
+    /** The learner left the step: a turn being recorded is thrown away, the conversation stays for their return. */
+    fun leave() {
+        dropRecording()
+        _ui.update { it.copy(recording = false) }
+    }
+
+    private companion object {
+        /** Stops a little before the server's limit, so the recording it gets is never over it. */
+        const val TALK_MARGIN_MS = 500L
+
+        val UNREACHABLE = setOf(TutorProblem.OFFLINE, TutorProblem.UNAVAILABLE, TutorProblem.SLOW_DOWN)
+
+        /** Problems a retry in a moment does not solve. */
+        val NOT_TODAY = setOf(
+            TutorProblem.OFF, TutorProblem.ABSENT, TutorProblem.UNKNOWN_UNIT, TutorProblem.OUT_FOR_TODAY,
+            TutorProblem.RESTING, TutorProblem.BUG, TutorProblem.KEY_REJECTED, TutorProblem.NO_CREDIT,
+        )
+    }
+}

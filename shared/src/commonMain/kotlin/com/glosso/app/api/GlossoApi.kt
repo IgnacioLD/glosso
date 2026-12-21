@@ -26,11 +26,13 @@ import io.ktor.client.plugins.cache.storage.CacheStorage
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.plugins.plugin
+import io.ktor.client.plugins.retry
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.headers
 import io.ktor.client.request.post
 import io.ktor.client.request.prepareGet
+import io.ktor.client.request.request
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
@@ -723,6 +725,32 @@ class GlossoApi(
         }.getOrNull()
 
     /**
+     * One call to the conversation tutor (docs/TUTOR-CHAT-CONTRACT.md); the typed calls are in
+     * `tutor/TutorApi.kt`. Never retried: a turn must not be sent twice, and a server with the
+     * tutor off answers 503 at once instead of after the retries. [patron] is the Pro learner's code.
+     */
+    internal suspend fun tutorCall(
+        method: HttpMethod,
+        path: String,
+        patron: String? = null,
+        block: io.ktor.client.request.HttpRequestBuilder.() -> Unit = {},
+    ): io.ktor.client.statement.HttpResponse = client.request("$baseUrl/v1/tutor$path") {
+        this.method = method
+        noCache()
+        retry { noRetry() }
+        headers {
+            if (apiKey.isNotBlank()) append(API_KEY_HEADER, apiKey)
+            patron?.takeIf { it.isNotBlank() }?.let { append(TUTOR_PATRON_HEADER, it) }
+        }
+        // The server gives its models up to 20 s, and a spoken turn uploads a recording first.
+        timeout {
+            requestTimeoutMillis = TUTOR_TIMEOUT_MS
+            socketTimeoutMillis = TUTOR_TIMEOUT_MS
+        }
+        block()
+    }
+
+    /**
      * Tags a content request with the current content version, so a new catalog
      * is a new URL and the HTTP cache can never answer with the old one. The
      * server marks versioned content immutable, which is what makes it reusable
@@ -750,6 +778,11 @@ class GlossoApi(
 
 /** Shared client credential the scoring oracle expects; see [GlossoApi.apiKey]. */
 private const val API_KEY_HEADER = "X-Api-Key"
+
+/** The patron code of a Pro learner, on every tutor call. */
+private const val TUTOR_PATRON_HEADER = "X-Tutor-Patron"
+
+internal const val TUTOR_TIMEOUT_MS = 45_000L
 
 /** A score waits for the server queue (12 s at most) plus one inference. */
 internal const val SCORE_TIMEOUT_MS = 30_000L

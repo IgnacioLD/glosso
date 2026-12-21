@@ -1,0 +1,329 @@
+package com.glosso.app.course
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import com.glosso.app.BottomActionBar
+import com.glosso.app.Eyebrow
+import com.glosso.app.LessonHeroSurface
+import com.glosso.app.LoadingState
+import com.glosso.app.PrimaryButton
+import com.glosso.app.ProgressLine
+import com.glosso.app.QuietTextButton
+import com.glosso.app.cardBorder
+import com.glosso.app.designsystem.GlossoColors
+import com.glosso.app.designsystem.Radius
+import com.glosso.app.designsystem.Sizes
+import com.glosso.app.designsystem.Space
+import com.glosso.app.glossoTextFieldColors
+import com.glosso.app.platform.epochDayAt
+import com.glosso.app.platform.formatTimeOfDay
+import com.glosso.app.rememberMicAction
+import com.glosso.app.resources.*
+import com.glosso.app.tutor.Chat
+import com.glosso.app.tutor.TutorAllowance
+import com.glosso.app.tutor.TutorProblem
+import com.glosso.app.tutor.TutorSession
+import com.glosso.app.tutor.TutorStore
+import com.glosso.app.tutor.TutorUi
+import com.glosso.app.tutor.VoiceAllowance
+import com.glosso.app.tutor.allowanceFraction
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
+
+/*
+ * The conversation with the tutor inside the mission step (docs/TUTOR-CHAT-CONTRACT.md): the
+ * tutor opens the scene, the learner writes or speaks, each correction sits under the line it
+ * is about, and the end says what went well and what to work on.
+ */
+
+/** Today's goals for more tutor time (contract, section 6): the review finished, or nothing left to review, and a step of a unit done. */
+internal fun tutorGoalsDone(asksWords: Boolean = true): Int =
+    TutorStore.goalsDone(nothingDue = dueItems(CourseReview.items.value, CourseReview.today(), asksWords).isEmpty())
+
+/** The local time of day of [epochMillis], in minutes. Exact for an instant on a quarter of an hour, as the daily reset (UTC midnight) is in every time zone. */
+internal fun localMinuteOfDay(epochMillis: Long, dayAt: (Long) -> Long = ::epochDayAt): Int {
+    val day = dayAt(epochMillis)
+    val toMidnight = (15..24 * 60 step 15).first { dayAt(epochMillis + it * 60_000L) != day }
+    return 24 * 60 - toMidnight
+}
+
+/** When the day's allowance starts again, as the device writes a time ("01:00"). */
+internal fun resetTime(allowance: TutorAllowance?): String {
+    val resetsAt = allowance?.resetsAt?.takeIf { it > 0 } ?: ((TutorStore.today() + 1) * 86_400L)
+    return formatTimeOfDay(localMinuteOfDay(resetsAt * 1000))
+}
+
+/** What to say about [problem] when it is not the day's allowance running out (that is [TutorRest]). */
+internal fun problemText(problem: TutorProblem): StringResource = when (problem) {
+    TutorProblem.OFFLINE -> Res.string.error_offline
+    TutorProblem.SLOW_DOWN -> Res.string.tutor_slow_down
+    TutorProblem.UNKNOWN_UNIT -> Res.string.tutor_unknown_unit
+    TutorProblem.NOT_HEARD -> Res.string.tutor_not_heard
+    TutorProblem.TOO_LONG -> Res.string.tutor_too_long
+    TutorProblem.KEY_REJECTED -> Res.string.tutor_key_rejected
+    TutorProblem.NO_CREDIT -> Res.string.tutor_no_credit
+    TutorProblem.OFF, TutorProblem.ABSENT -> Res.string.tutor_unreachable
+    else -> Res.string.tutor_try_again
+}
+
+/** Whether [problem] is the tutor being over for today, which gets the calm card and not an error. */
+internal fun isRest(problem: TutorProblem?): Boolean = problem == TutorProblem.OUT_FOR_TODAY || problem == TutorProblem.RESTING
+
+/** The mission step as a conversation. */
+@Composable
+internal fun TutorChatStep(
+    tutor: TutorSession,
+    ui: TutorUi,
+    outline: UnitOutline,
+    eyebrow: String,
+    back: () -> Unit,
+    finish: () -> Unit,
+    options: () -> Unit,
+) {
+    val chat = ui.chat
+    val rest = isRest(chat.problem)
+    CourseScaffold(eyebrow, null, back, bottom = {
+        when {
+            chat.done -> CourseActions { PrimaryButton(stringResource(Res.string.course_finish), onClick = finish) }
+            rest -> CourseActions { PrimaryButton(stringResource(Res.string.tutor_rest_finish), onClick = finish) }
+            chat.lines.isEmpty() && chat.problem != null -> CourseActions {
+                PrimaryButton(stringResource(Res.string.retry), onClick = { tutor.send() })
+            }
+            chat.lines.isEmpty() -> Unit
+            else -> TutorInput(tutor, ui)
+        }
+    }, follow = listOf(chat.lines.size, chat.waiting, chat.problem, ui.voiceNote, ui.recording)) {
+        LessonHeroSurface(kicker = stringResource(Res.string.course_task_kicker)) {
+            Text(outline.task, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+        }
+        TutorAllowanceBars(ui.allowance, ui.cloudVoice?.allowance?.takeIf { ui.talking })
+        chat.lines.forEach { line ->
+            if (line.tutor) TutorLineCard(line.text) else LearnerLineCard(line.text, line.correction)
+        }
+        chat.pending?.takeIf { it.isNotBlank() }?.let { LearnerLineCard(it, null, Modifier.alpha(0.6f)) }
+        if (chat.waiting) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.x12), verticalAlignment = Alignment.CenterVertically) {
+                CircularProgressIndicator(strokeWidth = 2.dp, color = GlossoColors.accentText, modifier = Modifier.size(Sizes.iconSmall))
+                Text(
+                    stringResource(if (chat.lines.isEmpty()) Res.string.tutor_checking else Res.string.tutor_thinking),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        ui.voiceNote?.let { why ->
+            val used = why == TutorProblem.OUT_FOR_TODAY || why == TutorProblem.VOICE_RESTING
+            Note(stringResource(if (used) Res.string.tutor_voice_used else Res.string.tutor_voice_failed))
+        }
+        when {
+            chat.done -> TutorClosing(chat)
+            rest -> TutorRest(chat.problem, ui.allowance, options)
+            chat.problem != null -> Note(stringResource(problemText(chat.problem)))
+        }
+        if (!rest && !chat.done) QuietTextButton(stringResource(Res.string.tutor_options), onClick = options, modifier = Modifier.fillMaxWidth())
+    }
+}
+
+/** The tutor checking whether it is there today: the mission, and a quiet wait under it. */
+@Composable
+internal fun TutorChecking(outline: UnitOutline, eyebrow: String, back: () -> Unit) {
+    CourseScaffold(eyebrow, null, back, bottom = {}) {
+        LessonHeroSurface(kicker = stringResource(Res.string.course_task_kicker)) {
+            Text(outline.task, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+        }
+        LoadingState(Modifier.padding(top = Space.x24), label = stringResource(Res.string.tutor_checking))
+    }
+}
+
+/** Today's turns as a figure and a bar, and the cloud voice as a bar alone: its unit is money, which is no learner's business. */
+@Composable
+internal fun TutorAllowanceBars(turns: TutorAllowance?, voice: VoiceAllowance?) {
+    if (turns == null && voice == null) return
+    Column(verticalArrangement = Arrangement.spacedBy(Space.x8)) {
+        if (turns != null) {
+            Text(
+                stringResource(Res.string.tutor_turns_left, turns.remaining),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            ProgressLine(allowanceFraction(turns.remaining, turns.limit))
+        }
+        if (voice != null) {
+            Text(
+                stringResource(Res.string.tutor_voice_left),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            ProgressLine(allowanceFraction(voice.remaining, voice.limit))
+        }
+    }
+}
+
+@Composable
+private fun TutorLineCard(text: String) {
+    Surface(
+        color = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(Radius.l),
+        border = cardBorder(),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(Space.x16), verticalArrangement = Arrangement.spacedBy(Space.x8)) {
+            Eyebrow(stringResource(Res.string.tutor_name))
+            CourseLanguageText(text)
+        }
+    }
+}
+
+@Composable
+private fun LearnerLineCard(text: String, correction: String?, modifier: Modifier = Modifier) {
+    Surface(
+        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+        shape = RoundedCornerShape(Radius.l),
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(Space.x16), verticalArrangement = Arrangement.spacedBy(Space.x8)) {
+            Eyebrow(stringResource(Res.string.course_you))
+            CourseLanguageText(text)
+            if (correction != null) {
+                Text(
+                    stringResource(Res.string.tutor_correction),
+                    Modifier.padding(top = Space.x4),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = GlossoColors.accentText,
+                )
+                Text(correction, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+            }
+        }
+    }
+}
+
+/** A line of the conversation: the language being learned reads left to right in every interface language. */
+@Composable
+private fun CourseLanguageText(text: String) {
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Text(text, Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+    }
+}
+
+/** The end of the mission: what went well and what to work on, in the learner's language. */
+@Composable
+private fun TutorClosing(chat: Chat) {
+    Note(stringResource(Res.string.tutor_done))
+    chat.didWell?.let { CourseSection(stringResource(Res.string.tutor_did_well)) { ClosingText(it) } }
+    chat.workOn?.let { CourseSection(stringResource(Res.string.tutor_work_on)) { ClosingText(it) } }
+}
+
+@Composable
+private fun ClosingText(text: String) {
+    Text(text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+}
+
+/**
+ * The day's tutor time is used: when it is back, the goal that unlocks more today, and where
+ * more comes from. Shown between turns or in place of the tutor, never over one, and the step
+ * can always be finished without it.
+ */
+@Composable
+internal fun TutorRest(problem: TutorProblem?, allowance: TutorAllowance?, options: () -> Unit) {
+    Surface(
+        color = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(Radius.l),
+        border = cardBorder(),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(Space.x16), verticalArrangement = Arrangement.spacedBy(Space.x8)) {
+            Text(stringResource(Res.string.tutor_rest_title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+            Text(
+                stringResource(
+                    if (problem == TutorProblem.RESTING) Res.string.tutor_resting_body else Res.string.tutor_rest_body,
+                    resetTime(allowance),
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            val canEarn = allowance?.canEarn ?: 0
+            if (canEarn > 0 && problem != TutorProblem.RESTING) {
+                Text(
+                    stringResource(Res.string.tutor_goal_card, canEarn),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+            QuietTextButton(stringResource(Res.string.tutor_rest_more), onClick = options)
+        }
+    }
+}
+
+/** Where the learner answers: a line to write, and the microphone beside it when they talk aloud. */
+@Composable
+private fun TutorInput(tutor: TutorSession, ui: TutorUi) {
+    val chat = ui.chat
+    val mic = rememberMicAction { tutor.talk() }
+    BottomActionBar {
+        Row(horizontalArrangement = Arrangement.spacedBy(Space.x8), verticalAlignment = Alignment.CenterVertically) {
+            if (ui.recording) {
+                Text(
+                    stringResource(Res.string.tutor_listening),
+                    Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                RoundAction(Icons.Filled.Stop, stringResource(Res.string.tutor_talk_stop), enabled = true, onClick = mic.onMic)
+            } else {
+                OutlinedTextField(
+                    value = chat.draft,
+                    onValueChange = { tutor.type(it.replace("\n", "")) },
+                    // Stays open while the tutor answers: closing it would drop the keyboard after every turn.
+                    placeholder = { Text(stringResource(Res.string.tutor_write_hint)) },
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Send),
+                    keyboardActions = KeyboardActions(onSend = { tutor.send() }),
+                    maxLines = 4,
+                    shape = RoundedCornerShape(Radius.m),
+                    colors = glossoTextFieldColors(),
+                    textStyle = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.weight(1f).onEnter { tutor.send() },
+                )
+                if (ui.talking && chat.draft.isBlank()) {
+                    RoundAction(Icons.Filled.Mic, stringResource(Res.string.tutor_talk), enabled = !chat.waiting, onClick = mic.onMic)
+                } else {
+                    RoundAction(Icons.AutoMirrored.Filled.Send, stringResource(Res.string.tutor_send), enabled = chat.canSend) { tutor.send() }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RoundAction(icon: ImageVector, label: String, enabled: Boolean, onClick: () -> Unit) {
+    FilledIconButton(onClick, Modifier.size(Sizes.touch), enabled, CircleShape) { Icon(icon, contentDescription = label) }
+}
