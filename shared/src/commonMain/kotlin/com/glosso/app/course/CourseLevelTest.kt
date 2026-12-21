@@ -72,7 +72,7 @@ fun LevelTestScreen(vm: CourseViewModel, onBack: () -> Unit, onPlaced: (level: S
         }
 
         else -> key(test.answers.size) {
-            TestQuestion(item, test.answers.size, LEVEL_TEST_QUESTIONS, eyebrow, onBack, play = { vm.playTestItem(item) }) {
+            TestQuestion(item, test.answers.size, LEVEL_TEST_QUESTIONS, eyebrow, onBack, play = { vm.playTestItem(item) }, test = "level test") {
                 vm.answerLevelTest(item, it)
             }
         }
@@ -133,7 +133,7 @@ internal fun JumpTestScreen(vm: CourseViewModel, target: UnitState, onBack: () -
         }
 
         else -> key(test.answers.size) {
-            TestQuestion(item, test.answers.size, test.total, eyebrow, onBack, play = { vm.playTestItem(item) }) {
+            TestQuestion(item, test.answers.size, test.total, eyebrow, onBack, play = { vm.playTestItem(item) }, test = "jump test") {
                 vm.answerJumpTest(item, it)
             }
         }
@@ -149,6 +149,8 @@ internal fun TestQuestion(
     eyebrow: String,
     onBack: () -> Unit,
     play: () -> Unit,
+    /** Which test asks, as a mistake report names it. */
+    test: String,
     onAnswer: (correct: Boolean) -> Unit,
 ) {
     val e = item.exercise
@@ -175,7 +177,7 @@ internal fun TestQuestion(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-    }) {
+    }, report = ReportItem(item.unitId, test, e.id, shownOf(e), answer, expectedOf(e))) {
         Text(
             stringResource(Res.string.course_test_progress, asked + 1, total),
             style = MaterialTheme.typography.labelMedium,

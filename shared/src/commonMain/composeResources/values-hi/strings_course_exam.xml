@@ -28,4 +28,10 @@
     <string name="grammar_partial">खोज इस डिवाइस पर सेव यूनिटों (%1$d) की पूरी व्याख्या पढ़ती है, और बाकी (%2$d) का सिर्फ़ शीर्षक और व्याकरण के बिंदु। हर जगह खोजने के लिए कोई लेवल डाउनलोड करें।</string>
     <string name="grammar_practice">इस नियम का अभ्यास करें</string>
     <string name="grammar_all">सारे नियम</string>
+    <string name="report_action">गलती बताएँ</string>
+    <string name="report_privacy">सिर्फ़ यही संदेश भेजा जाता है, आपके अपने ईमेल खाते से। जो आप साझा नहीं करना चाहते, उसे हटा दें।</string>
+    <string name="report_prompt">क्या गलत है? नीचे अपनी भाषा में लिखें:</string>
+    <string name="report_no_mail_title">कोई ईमेल ऐप नहीं मिला</string>
+    <string name="report_no_mail_body">रिपोर्ट कॉपी करें और जहाँ से आप ईमेल लिखते हैं, वहाँ से %1$s पर भेज दें।</string>
+    <string name="report_copy">टेक्स्ट कॉपी करें</string>
 </resources>

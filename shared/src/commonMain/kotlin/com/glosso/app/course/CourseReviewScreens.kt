@@ -248,7 +248,24 @@ private fun ReviewQuestionScreen(vm: CourseViewModel, session: ReviewSession, qu
                 )
             }
         }
-    }) {
+    }, report = ReportItem(
+        question.item.unit, "review", question.item.id,
+        shown = when (question) {
+            is ReviewQuestion.Recognise -> (listOf(question.word) + question.options).joinToString("\n")
+            is ReviewQuestion.Produce -> question.meaning
+            is ReviewQuestion.Grammar -> shownOf(question.exercise)
+        },
+        given = when (question) {
+            is ReviewQuestion.Recognise -> picked?.let(question.options::getOrNull)
+            is ReviewQuestion.Produce -> typed
+            is ReviewQuestion.Grammar -> picked?.let(question.exercise.options::getOrNull) ?: typed.ifBlank { built.joinToString(" ") { question.exercise.words[it] } }
+        },
+        expected = when (question) {
+            is ReviewQuestion.Recognise -> question.options.getOrNull(question.answer)
+            is ReviewQuestion.Produce -> question.item.id
+            is ReviewQuestion.Grammar -> expectedOf(question.exercise)
+        },
+    )) {
         when (question) {
             is ReviewQuestion.Recognise -> {
                 Eyebrow(stringResource(Res.string.review_kind_word))

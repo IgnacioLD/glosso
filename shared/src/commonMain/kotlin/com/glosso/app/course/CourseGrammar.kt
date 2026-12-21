@@ -193,6 +193,7 @@ internal fun RuleScreen(vm: CourseViewModel, state: CourseState, unitState: Unit
                 }
             }
         },
+        report = unit?.let { ReportItem(it.id, "explanation", shown = blocksOf(it.explanation)) },
     ) {
         Text(
             outline.grammar.firstOrNull() ?: unit?.focus?.label?.takeIf { it.isNotBlank() } ?: outline.title,

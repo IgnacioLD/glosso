@@ -61,7 +61,7 @@ internal fun ExamScreen(vm: CourseViewModel, course: CourseState, outline: Cours
         }
 
         item != null -> key(state.exam?.answers?.size) {
-            TestQuestion(item, state.exam?.answers?.size ?: 0, state.exam?.items?.size ?: 1, eyebrow, back, play = { vm.playTestItem(item) }) {
+            TestQuestion(item, state.exam?.answers?.size ?: 0, state.exam?.items?.size ?: 1, eyebrow, back, play = { vm.playTestItem(item) }, test = "exam") {
                 vm.answerExam(item, it)
             }
         }

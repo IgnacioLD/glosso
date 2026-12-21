@@ -183,6 +183,7 @@ private fun wire(): AppServices {
             debug = WebBuild.DEBUG,
             versionName = WebBuild.VERSION_NAME,
             versionCode = WebBuild.VERSION_CODE,
+            flavor = "web",
             offlineDownloads = false,
         ),
         connectivity = connectivity,

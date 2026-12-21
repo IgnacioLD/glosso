@@ -28,4 +28,10 @@
     <string name="grammar_partial">La búsqueda lee la explicación entera de las unidades guardadas en este dispositivo (%1$d) y solo el título y los puntos de gramática del resto (%2$d). Descarga un nivel para buscar en todo.</string>
     <string name="grammar_practice">Practicar esta regla</string>
     <string name="grammar_all">Todas las reglas</string>
+    <string name="report_action">Avisar de un error</string>
+    <string name="report_privacy">Este mensaje es todo lo que se envía, desde tu propia cuenta de correo. Borra lo que prefieras no compartir.</string>
+    <string name="report_prompt">¿Qué está mal? Escríbelo aquí debajo, en tu idioma:</string>
+    <string name="report_no_mail_title">No hay ninguna app de correo</string>
+    <string name="report_no_mail_body">Copia el aviso y envíalo a %1$s desde donde escribas tu correo.</string>
+    <string name="report_copy">Copiar el texto</string>
 </resources>

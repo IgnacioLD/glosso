@@ -28,4 +28,10 @@
     <string name="grammar_partial">The search reads the whole explanation of the units kept on this device (%1$d) and only the title and grammar points of the rest (%2$d). Download a level to search all of it.</string>
     <string name="grammar_practice">Practice this rule</string>
     <string name="grammar_all">All the rules</string>
+    <string name="report_action">Report a mistake</string>
+    <string name="report_privacy">This message is all that is sent, from your own email account. Delete anything you would rather not share.</string>
+    <string name="report_prompt">What is wrong? Write it below, in your own language:</string>
+    <string name="report_no_mail_title">No email app found</string>
+    <string name="report_no_mail_body">Copy the report and send it to %1$s from wherever you write your email.</string>
+    <string name="report_copy">Copy the text</string>
 </resources>

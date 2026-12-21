@@ -133,6 +133,7 @@ private object IosHost {
                 debug = build.debug,
                 versionName = bundle.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String ?: "",
                 versionCode = (bundle.objectForInfoDictionaryKey("CFBundleVersion") as? String)?.toIntOrNull() ?: 0,
+                flavor = "ios",
                 usageStatistics = false,
             ),
             connectivity = connectivity,

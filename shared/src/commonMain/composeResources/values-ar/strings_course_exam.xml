@@ -28,4 +28,10 @@
     <string name="grammar_partial">يقرأ البحث الشرح كاملًا في الوحدات المحفوظة على هذا الجهاز (%1$d)، وفي البقية (%2$d) العنوان ونقاط القواعد فقط. نزّل مستوى للبحث في كل شيء.</string>
     <string name="grammar_practice">تمرّن على هذه القاعدة</string>
     <string name="grammar_all">كل القواعد</string>
+    <string name="report_action">أبلغ عن خطأ</string>
+    <string name="report_privacy">هذه الرسالة هي كل ما يُرسَل، من حساب بريدك أنت. احذف ما لا تريد مشاركته.</string>
+    <string name="report_prompt">ما الخطأ؟ اكتبه في الأسفل بلغتك:</string>
+    <string name="report_no_mail_title">لم يُعثر على تطبيق بريد</string>
+    <string name="report_no_mail_body">انسخ البلاغ وأرسله إلى %1$s من حيث تكتب بريدك.</string>
+    <string name="report_copy">انسخ النص</string>
 </resources>

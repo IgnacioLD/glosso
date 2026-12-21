@@ -1,5 +1,21 @@
 package com.glosso.app.course
 
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.outlined.Flag
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalUriHandler
+import com.glosso.app.LocalAppConfig
+import com.glosso.app.UiLanguage
+import com.glosso.app.accentTextButtonColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -87,6 +103,8 @@ internal fun CourseScaffold(
     bottom: @Composable () -> Unit,
     /** Set by a screen that grows downwards (a dialogue line by line): each change, and the growth it brings, is scrolled into view. */
     follow: Any? = null,
+    /** What the screen shows, when a learner can report a mistake in it: the action sits under the content. */
+    report: ReportItem? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     PlatformBackHandler(onBack = onBack)
@@ -121,9 +139,58 @@ internal fun CourseScaffold(
                 .padding(horizontal = Space.gutter)
                 .padding(top = Space.x12, bottom = Space.x24),
             verticalArrangement = Arrangement.spacedBy(Space.x16),
-            content = content,
-        )
+        ) {
+            content()
+            if (report != null) ReportMistake(report)
+        }
         bottom()
+    }
+}
+
+/**
+ * "Report a mistake": opens the learner's email app on a message about [item] ([mistakeReport]),
+ * through the same handler as the app's other links. With no email app, it offers the text to copy.
+ */
+@Composable
+internal fun ReportMistake(item: ReportItem) {
+    val config = LocalAppConfig.current
+    val course = courseViewModel().state.collectAsState().value
+    val uiLanguage by UiLanguage.current.collectAsState()
+    val uriHandler = LocalUriHandler.current
+    // shortcut: the clipboard API that takes plain text in common code; its successor needs a clip built per platform.
+    @Suppress("DEPRECATION")
+    val clipboard = LocalClipboardManager.current
+    val privacy = stringResource(Res.string.report_privacy)
+    val prompt = stringResource(Res.string.report_prompt)
+    var unsent by remember { mutableStateOf<MistakeReport?>(null) }
+    TextButton(
+        onClick = {
+            val context = ReportContext(course.outline?.language ?: FALLBACK_LANGUAGE, course.language, uiLanguage, config.versionName, config.flavor)
+            val report = mistakeReport(item, context, privacy, prompt)
+            runCatching { uriHandler.openUri(report.mailto) }.onFailure { unsent = report }
+        },
+        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
+        contentPadding = PaddingValues(horizontal = Space.x4),
+    ) {
+        Icon(Icons.Outlined.Flag, contentDescription = null, modifier = Modifier.size(Sizes.iconSmall))
+        Spacer(Modifier.width(Space.x8))
+        Text(stringResource(Res.string.report_action), style = MaterialTheme.typography.labelMedium)
+    }
+    unsent?.let { report ->
+        AlertDialog(
+            onDismissRequest = { unsent = null },
+            title = { Text(stringResource(Res.string.report_no_mail_title)) },
+            text = { Text(stringResource(Res.string.report_no_mail_body, REPORT_ADDRESS)) },
+            confirmButton = {
+                TextButton(colors = accentTextButtonColors(), onClick = {
+                    clipboard.setText(AnnotatedString(report.text))
+                    unsent = null
+                }) { Text(stringResource(Res.string.report_copy)) }
+            },
+            dismissButton = {
+                TextButton(colors = accentTextButtonColors(), onClick = { unsent = null }) { Text(stringResource(Res.string.close)) }
+            },
+        )
     }
 }
 

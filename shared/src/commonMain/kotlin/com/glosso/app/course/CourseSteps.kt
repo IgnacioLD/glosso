@@ -79,13 +79,13 @@ internal fun StepScreen(vm: CourseViewModel, course: CourseOutline, state: UnitS
     key(unit.id, step) {
         when (step) {
             "episode" -> EpisodeStep(vm, unit, names, eyebrow, back, finish)
-            "discover" -> QuestionsStep(eyebrow, unit.discover, back, finish) { vm.play(unit, NARRATOR, it) }
+            "discover" -> QuestionsStep(unit.id, step, eyebrow, unit.discover, back, finish) { vm.play(unit, NARRATOR, it) }
             "explanation" -> CourseScaffold(eyebrow, null, back, bottom = {
                 CourseActions {
                     PrimaryButton(stringResource(Res.string.course_got_it), onClick = finish)
                     QuietTextButton(stringResource(Res.string.grammar_all), onClick = { vm.open(CourseRoute.Grammar) }, modifier = Modifier.fillMaxWidth())
                 }
-            }) {
+            }, report = ReportItem(unit.id, step, shown = blocksOf(unit.explanation))) {
                 unit.explanation.forEach { block -> ExplanationBlock(block) { vm.play(unit, NARRATOR, it) } }
             }
             "practice" -> PracticeStep(vm, unit, eyebrow, back, finish)
@@ -128,7 +128,7 @@ private fun EpisodeStep(vm: CourseViewModel, unit: CourseUnit, names: Map<String
     LaunchedEffect(unit.id) { vm.loadPiece(unit, lines) }
     LaunchedEffect(slow) { vm.setPieceSlow(slow) }
     if (questions) {
-        QuestionsStep(eyebrow, unit.episode.questions, { questions = false }, finish) { vm.play(unit, NARRATOR, it) }
+        QuestionsStep(unit.id, "episode", eyebrow, unit.episode.questions, { questions = false }, finish) { vm.play(unit, NARRATOR, it) }
         return
     }
     CourseScaffold(eyebrow, null, back, bottom = {
@@ -199,7 +199,7 @@ private fun EpisodeStep(vm: CourseViewModel, unit: CourseUnit, names: Map<String
 
 /** Multiple-choice questions one at a time, each with the reason for its answer. */
 @Composable
-private fun QuestionsStep(eyebrow: String, items: List<Question>, back: () -> Unit, finish: () -> Unit, play: (String) -> Unit) {
+private fun QuestionsStep(unit: String, step: String, eyebrow: String, items: List<Question>, back: () -> Unit, finish: () -> Unit, play: (String) -> Unit) {
     if (items.isEmpty()) {
         LaunchedEffect(Unit) { finish() }
         return
@@ -216,7 +216,7 @@ private fun QuestionsStep(eyebrow: String, items: List<Question>, back: () -> Un
                 enabled = picked != null,
             )
         }
-    }) {
+    }, report = ReportItem(unit, step, "question ${index + 1}", (q.examples + q.prompt).joinToString("\n"), picked?.let(q.options::getOrNull), q.options.getOrNull(q.answer))) {
         q.examples.forEach { example ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PlayButton(onClick = { play(example) })
@@ -335,7 +335,11 @@ private fun PracticeStep(vm: CourseViewModel, unit: CourseUnit, eyebrow: String,
                 }
             }
         }
-    }) {
+    }, report = ReportItem(
+        unit.id, "practice", e.id, shownOf(e),
+        given = picked?.let(e.options::getOrNull) ?: typed.ifBlank { built.joinToString(" ") { e.words[it] } },
+        expected = expectedOf(e),
+    )) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Eyebrow(kindLabel(e.type), Modifier.weight(1f))
             if (e.id !in core) GlossoTag(stringResource(Res.string.course_one_more))
@@ -503,6 +507,10 @@ private fun SoundStep(vm: CourseViewModel, unit: CourseUnit, eyebrow: String, ba
                 )
             }
         }
+    }, report = listen.getOrNull(index)?.let { item ->
+        val options = item.options.ifEmpty { listOf("1", "2", "3") }
+        val answer = if (item.options.isEmpty()) item.syllables - 1 else item.answer
+        ReportItem(unit.id, "sound", "listen ${index + 1}", "(audio) ${item.audio}", picked?.let(options::getOrNull), options.getOrNull(answer))
     }) {
         Text(unit.sound.focus, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
         if (index == 0 || saying) Note(unit.sound.explain)
