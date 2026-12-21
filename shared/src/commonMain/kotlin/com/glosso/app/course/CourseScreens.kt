@@ -300,7 +300,7 @@ private fun LevelSection(
     /** A quiet word under the heading of the open level. */
     note: (@Composable () -> Unit)?,
     jump: (UnitState) -> Unit,
-    /** The way into the level's exam, shown under its units once they are all behind the learner. */
+    /** The way into the level's exam, shown once its units are all behind the learner. */
     exam: @Composable () -> Unit,
     open: (UnitState) -> Unit,
 ) {
@@ -361,6 +361,11 @@ private fun LevelSection(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+        // Under the heading, not after the units: a finished level stays folded.
+        if (states.all { it.finished || it.skipped }) {
+            Spacer(Modifier.height(Space.x8))
+            exam()
+        }
         AnimatedVisibility(expanded) {
             Column(Modifier.padding(top = Space.x8)) {
                 if (note != null) {
@@ -376,10 +381,6 @@ private fun LevelSection(
                     ) {
                         UnitRow(state, waiting = state == waiting) { open(state) }
                     }
-                }
-                if (states.all { it.finished || it.skipped }) {
-                    Spacer(Modifier.height(Space.x12))
-                    exam()
                 }
             }
         }
