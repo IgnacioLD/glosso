@@ -88,7 +88,7 @@ class TutorSession(
             if (TutorStore.ownKey() != null) {
                 when (val answer = api.tutorPrompt(mission.course, mission.native, mission.unit)) {
                     is TutorAnswer.Ok -> {
-                        TutorStore.markKnown()
+                        TutorStore.markKnown(on = true)
                         prompt = answer.value
                         _ui.value = TutorUi(TutorStage.CHAT, Chat(maxChars = answer.value.maxMessageChars), ownKey = true)
                         turn("")
@@ -99,7 +99,7 @@ class TutorSession(
             }
             when (val answer = api.tutorStatus(goals(), TutorStore.proCode())) {
                 is TutorAnswer.Ok -> {
-                    TutorStore.markKnown()
+                    TutorStore.markKnown(on = true)
                     val status = answer.value
                     if (status.allowance.remaining <= 0) return@launch recorded(TutorProblem.OUT_FOR_TODAY, status.allowance)
                     val talking = TutorStore.settings.value.voiceOn && (status.cloudVoice?.allowance?.remaining ?: 0) > 0
@@ -114,7 +114,11 @@ class TutorSession(
                     if (talking) voiceTurn("") else turn("")
                 }
                 is TutorAnswer.Refused -> {
-                    if (answer.problem == TutorProblem.OFF) TutorStore.markKnown()
+                    when (answer.problem) {
+                        TutorProblem.OFF -> TutorStore.markKnown(on = false)
+                        TutorProblem.ABSENT -> TutorStore.markAbsent()
+                        else -> Unit
+                    }
                     recorded(answer.problem, answer.allowance)
                 }
             }

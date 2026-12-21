@@ -80,13 +80,13 @@ class TutorStoreTest {
     @Test
     fun theChoicesSurviveARestart() {
         val store = freshTutorStore()
-        TutorStore.markKnown()
+        TutorStore.markKnown(on = true)
         TutorStore.setVoiceOn(true)
         TutorStore.setVoice("hexgrad/kokoro-82m|bf_emma")
         TutorStore.setListener("elevenlabs/scribe-v2")
         TutorStore.use(store, { "sealed:$it" }) { it.removePrefix("sealed:") }
         assertEquals(
-            TutorSettings(known = true, voiceOn = true, voice = "hexgrad/kokoro-82m|bf_emma", listener = "elevenlabs/scribe-v2"),
+            TutorSettings(known = true, on = true, voiceOn = true, voice = "hexgrad/kokoro-82m|bf_emma", listener = "elevenlabs/scribe-v2"),
             TutorStore.settings.value,
         )
     }

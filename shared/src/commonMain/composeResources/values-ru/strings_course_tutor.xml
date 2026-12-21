@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="course_help_task_tutor">Поговорите с репетитором</string>
     <string name="tutor_name">Репетитор</string>
     <string name="tutor_checking">Ищем вашего репетитора</string>
     <string name="tutor_write_hint">Напишите ответ</string>

@@ -65,6 +65,7 @@ import com.glosso.app.designsystem.Sizes
 import com.glosso.app.designsystem.Space
 import com.glosso.app.rememberCollapse
 import com.glosso.app.resources.*
+import com.glosso.app.tutor.TutorStore
 import com.glosso.app.shownDailyStreak
 import org.jetbrains.compose.resources.stringResource
 
@@ -624,7 +625,9 @@ private fun StepRow(step: String, enabled: Boolean, onClick: () -> Unit) {
             .padding(vertical = Space.x12, horizontal = Space.x4),
     ) {
         Text(stepName(step), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-        STEP_HELP[step]?.let {
+        // The mission is a conversation where the tutor answers; elsewhere it is still the recorded one.
+        val tutorOn = step == "task" && TutorStore.settings.collectAsState().value.on
+        (if (tutorOn) Res.string.course_help_task_tutor else STEP_HELP[step])?.let {
             Spacer(Modifier.height(Space.x2))
             Text(stringResource(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }

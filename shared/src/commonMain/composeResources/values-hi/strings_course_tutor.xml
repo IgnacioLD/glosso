@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="course_help_task_tutor">ट्यूटर से बातचीत करें</string>
     <string name="tutor_name">ट्यूटर</string>
     <string name="tutor_checking">आपका ट्यूटर ढूँढ़ा जा रहा है</string>
     <string name="tutor_write_hint">अपना जवाब लिखें</string>

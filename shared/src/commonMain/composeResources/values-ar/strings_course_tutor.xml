@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="course_help_task_tutor">تحدّث مع المدرّس</string>
     <string name="tutor_name">المدرّس</string>
     <string name="tutor_checking">جارٍ البحث عن مدرّسك</string>
     <string name="tutor_write_hint">اكتب إجابتك</string>

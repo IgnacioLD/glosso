@@ -65,6 +65,7 @@ class TutorSessionTest {
         assertEquals(TutorStage.RECORDED, session.ui.value.stage)
         assertNull(session.ui.value.rest)
         assertTrue(TutorStore.settings.value.known, "the server has a tutor: the learner's own key can still use its prompt")
+        assertFalse(TutorStore.settings.value.on, "and the step does not promise a conversation")
     }
 
     @Test

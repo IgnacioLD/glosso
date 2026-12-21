@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="course_help_task_tutor">Parle avec le tuteur</string>
     <string name="tutor_name">Tuteur</string>
     <string name="tutor_checking">Recherche de ton tuteur</string>
     <string name="tutor_write_hint">Écris ta réponse</string>
