@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="exam_title">Examen de %1$s</string>
+    <string name="exam_intro_body">Una prueba de todo el nivel: %1$d preguntas sacadas de todas las unidades, unos %2$d minutos. No hay correcciones hasta el final. Entonces ves qué dominas y qué conviene repasar. El siguiente nivel sigue abierto salga como salga.</string>
+    <string name="exam_start">Empezar el examen</string>
+    <string name="exam_again">Repetir el examen</string>
+    <string name="exam_see_latest">Ver el último resultado</string>
+    <string name="exam_results">Tus resultados</string>
+    <string name="exam_latest_best">Último: %1$d de %2$d · Mejor: %3$d de %4$d</string>
+    <string name="exam_map_hint">Todo el nivel en diez o quince minutos</string>
+    <string name="exam_done_title">Nivel %1$s terminado</string>
+    <string name="exam_score">%1$d de %2$d aciertos</string>
+    <string name="exam_best">Tu mejor resultado: %1$d de %2$d</string>
+    <string name="exam_all_held">Dominas todo lo que ha preguntado el examen. Es un nivel entero de inglés a tus espaldas.</string>
+    <string name="exam_some_missed">Has recorrido el nivel entero. Abajo tienes qué conviene repasar y qué dominas, unidad por unidad. Lo que has fallado vuelve en tu repaso a partir de mañana.</string>
+    <string name="exam_go_over">Para repasar</string>
+    <string name="exam_held">Lo que dominas</string>
+    <string name="exam_unit_score">Unidad %1$d · %2$d de %3$d aciertos</string>
+    <string name="exam_open_unit">Repasar esta unidad</string>
+    <string name="exam_continue">Seguir con %1$s</string>
+    <string name="exam_back_course">Volver al curso</string>
+    <string name="exam_take">Hacer el examen de %1$s</string>
+    <string name="exam_offer">Era la última unidad de %1$s. El examen repasa el nivel entero y te dice qué conviene volver a ver. Lleva de diez a quince minutos, y el siguiente nivel está abierto lo hagas o no.</string>
+</resources>

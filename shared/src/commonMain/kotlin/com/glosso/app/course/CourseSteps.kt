@@ -254,7 +254,7 @@ internal fun defaultPrompt(type: String): String? = when (type) {
     else -> null
 }?.let { stringResource(it) }
 
-private val GAP = Regex("_{2,}")
+internal val GAP = Regex("_{2,}")
 
 /**
  * The exercise ladder, one at a time: the core items, and after a mistake one more

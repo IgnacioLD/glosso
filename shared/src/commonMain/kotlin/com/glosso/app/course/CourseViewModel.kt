@@ -52,6 +52,8 @@ sealed interface CourseRoute {
     data class JumpTest(val id: String) : CourseRoute
     /** The unit [id] just finished: what the learner can do now, and the way on; with the [notice] on learning outside the app when it is its turn. */
     data class UnitDone(val id: String, val notice: Boolean = false) : CourseRoute
+    /** The exam that closes [level] ([LevelExam]): its way in, the paper, and its result. */
+    data class Exam(val level: String) : CourseRoute
     /** A session of what is due today ([CourseReview]). */
     data object Review : CourseRoute
     /** The words met so far. */
@@ -78,6 +80,22 @@ data class JumpTestState(val loading: Boolean = true, val error: String? = null,
 
 /** The level test while it runs: its units loading, or the test itself. */
 data class LevelTestState(val loading: Boolean = true, val error: String? = null, val test: LevelTest? = null)
+
+/**
+ * A level exam: its pool once the level's units are loaded, the paper while it runs, and
+ * [shown], the paper whose result is on screen (the one just finished, or the latest on record).
+ */
+data class ExamState(
+    val level: String = "",
+    val loading: Boolean = true,
+    val error: String? = null,
+    val pool: List<TestItem> = emptyList(),
+    val exam: LevelExam? = null,
+    val shown: List<ExamAnswer>? = null,
+) {
+    /** The questions a paper of this level asks. */
+    val questions: Int get() = examItems(pool, seed = 0).size
+}
 
 data class CourseState(
     val loading: Boolean = true,
@@ -125,6 +143,9 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
     private var levelTestJob: Job? = null
     private val _jumpTest = MutableStateFlow(JumpTestState())
     val jumpTest: StateFlow<JumpTestState> = _jumpTest.asStateFlow()
+
+    private val _exam = MutableStateFlow(ExamState())
+    val exam: StateFlow<ExamState> = _exam.asStateFlow()
 
     private val _review = MutableStateFlow(ReviewSession())
     val review: StateFlow<ReviewSession> = _review.asStateFlow()
@@ -205,6 +226,7 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
             is CourseRoute.Step -> loadUnit(route.id)
             is CourseRoute.Reading -> loadUnit(route.id)
             is CourseRoute.JumpTest -> startJumpTest(route.id)
+            is CourseRoute.Exam -> prepareExam(route.level)
             CourseRoute.Review -> startReview()
             CourseRoute.Vocabulary -> loadVocabulary()
             is CourseRoute.UnitDone, CourseRoute.LevelTest, CourseRoute.Map, CourseRoute.Notice -> Unit
@@ -277,6 +299,52 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
                     UsageEvents.appError("content_failed", "lessons", e)
                 }
         }
+    }
+
+    /**
+     * Loads every unit of [level] for its exam, the kept copy first, so a downloaded level is
+     * examined offline. A level with a unit that cannot be had is not examined in part.
+     */
+    fun prepareExam(level: String) {
+        levelTestJob?.cancel()
+        _exam.value = ExamState(level)
+        levelTestJob = viewModelScope.launch {
+            val ready = state.first { !it.loading || it.outline != null }
+            val outlines = ready.outline?.units.orEmpty().filter { it.level == level }
+            val units = unitsFor(outlines.map { it.id })
+            val pool = outlines.mapNotNull { units[it.id] }.flatMap { examPool(level, it) }
+            _exam.value = if (units.size < outlines.size || pool.isEmpty()) {
+                ExamState(level, loading = false, error = ready.error ?: networkOrServerError(services.connectivity))
+            } else {
+                ExamState(level, loading = false, pool = pool)
+            }
+        }
+    }
+
+    /** Starts a new paper over the level prepared. */
+    fun startExam() = _exam.update { it.copy(exam = LevelExam(it.level, examItems(it.pool, Random.nextInt())), shown = null) }
+
+    /** Shows the latest paper on record again. */
+    fun showLatestExam() = _exam.update { s ->
+        s.copy(shown = CourseProgress.exams.value[examKey(_state.value.outline?.language.orEmpty(), s.level)]?.latest)
+    }
+
+    /**
+     * Answers [item]; a second tap is ignored. The last answer keeps the paper and sends what
+     * was missed to the review at once, so leaving the result screen loses nothing.
+     */
+    fun answerExam(item: TestItem, correct: Boolean) {
+        val before = _exam.value.exam?.takeIf { it.current == item } ?: return
+        val exam = before.answered(correct)
+        stopAudio()
+        if (!exam.finished) {
+            _exam.update { it.copy(exam = exam) }
+            return
+        }
+        val language = _state.value.outline?.language.orEmpty()
+        CourseProgress.recordExam(language, exam.level, exam.record)
+        CourseReview.update { failedInExam(it, exam.record, _state.value.units, CourseReview.today()) }
+        _exam.update { it.copy(exam = null, shown = exam.record) }
     }
 
     /**

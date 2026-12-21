@@ -44,6 +44,8 @@ data class UnitOutline(
     @SerialName("can_do") val canDo: List<String> = emptyList(),
     /** The speaking task, as the learner reads it before the (future) tutor call. */
     val task: String = "",
+    /** The grammar points the unit teaches, one a line, in the learner's language. */
+    val grammar: List<String> = emptyList(),
 )
 
 /** One unit's content; docs/PEDAGOGIA.md in Glossaria explains each part. */

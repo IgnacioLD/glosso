@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="exam_title">Examen %1$s</string>
+    <string name="exam_intro_body">Un test sur tout le niveau : %1$d questions tirées de toutes les unités, environ %2$d minutes. Pas de correction avant la fin. Tu vois alors ce que tu maîtrises et ce qu’il vaut mieux revoir. Le niveau suivant reste ouvert quel que soit le résultat.</string>
+    <string name="exam_start">Commencer l’examen</string>
+    <string name="exam_again">Repasser l’examen</string>
+    <string name="exam_see_latest">Voir le dernier résultat</string>
+    <string name="exam_results">Tes résultats</string>
+    <string name="exam_latest_best">Dernier : %1$d sur %2$d · Meilleur : %3$d sur %4$d</string>
+    <string name="exam_map_hint">Tout le niveau en dix à quinze minutes</string>
+    <string name="exam_done_title">Niveau %1$s terminé</string>
+    <string name="exam_score">%1$d bonnes réponses sur %2$d</string>
+    <string name="exam_best">Ton meilleur résultat : %1$d sur %2$d</string>
+    <string name="exam_all_held">Tu maîtrises tout ce que l’examen a demandé. C’est un niveau entier d’anglais derrière toi.</string>
+    <string name="exam_some_missed">Tu as parcouru tout le niveau. Ci-dessous, ce qu’il vaut mieux revoir et ce que tu maîtrises, unité par unité. Ce que tu as raté revient dans ta révision dès demain.</string>
+    <string name="exam_go_over">À revoir</string>
+    <string name="exam_held">Ce que tu maîtrises</string>
+    <string name="exam_unit_score">Unité %1$d · %2$d sur %3$d</string>
+    <string name="exam_open_unit">Revoir cette unité</string>
+    <string name="exam_continue">Passer au niveau %1$s</string>
+    <string name="exam_back_course">Retour au cours</string>
+    <string name="exam_take">Passer l’examen %1$s</string>
+    <string name="exam_offer">C’était la dernière unité de %1$s. L’examen reprend tout le niveau et te montre ce qu’il vaut mieux revoir. Il prend dix à quinze minutes, et le niveau suivant est ouvert dans tous les cas.</string>
+</resources>

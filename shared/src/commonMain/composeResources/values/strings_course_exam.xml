@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="exam_title">%1$s exam</string>
+    <string name="exam_intro_body">A test over the whole level: %1$d questions drawn from every unit, about %2$d minutes. There are no verdicts until the end. Then you see what you hold and what to go over. The next level stays open whatever the result.</string>
+    <string name="exam_start">Start the exam</string>
+    <string name="exam_again">Take it again</string>
+    <string name="exam_see_latest">See the latest result</string>
+    <string name="exam_results">Your results</string>
+    <string name="exam_latest_best">Latest: %1$d of %2$d · Best: %3$d of %4$d</string>
+    <string name="exam_map_hint">The whole level in ten to fifteen minutes</string>
+    <string name="exam_done_title">Level %1$s complete</string>
+    <string name="exam_score">%1$d of %2$d right</string>
+    <string name="exam_best">Your best: %1$d of %2$d</string>
+    <string name="exam_all_held">You hold everything the exam asked. That is a whole level of English behind you.</string>
+    <string name="exam_some_missed">You have been through the whole level. Below is what to go over and what you hold, unit by unit. What you missed comes back in your review from tomorrow.</string>
+    <string name="exam_go_over">To go over</string>
+    <string name="exam_held">What you hold</string>
+    <string name="exam_unit_score">Unit %1$d · %2$d of %3$d right</string>
+    <string name="exam_open_unit">Go over this unit</string>
+    <string name="exam_continue">Go on to %1$s</string>
+    <string name="exam_back_course">Back to the course</string>
+    <string name="exam_take">Take the %1$s exam</string>
+    <string name="exam_offer">That was the last unit of %1$s. The exam goes over the whole level and shows you what to revisit. It takes ten to fifteen minutes, and the next level is open either way.</string>
+</resources>
