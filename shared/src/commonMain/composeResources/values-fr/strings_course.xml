@@ -138,5 +138,5 @@
     <string name="course_test_result_below">Les unités des niveaux précédents restent ouvertes, elles aussi.</string>
     <string name="course_test_start">Commencer au niveau %1$s</string>
     <string name="course_test_take">Passer le test de niveau</string>
-    <string name="course_news_title">Glosso est maintenant un cours d’anglais complet</string>
+    <string name="course_news_title">Glosso est maintenant un cours d’anglais guidé</string>
 </resources>

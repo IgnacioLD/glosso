@@ -678,7 +678,7 @@
     <string name="reminder_time_ok">हो गया</string>
 
     <!-- Onboarding for the English course -->
-    <string name="onboarding_course_title">पहले दिन से बोलकर अंग्रेज़ी सीखें।</string>
+    <string name="onboarding_course_title">A1 से C1 तक अंग्रेज़ी, पहली यूनिट से बोलते हुए।</string>
     <string name="onboarding_course_body">A1 से C1 तक का एक मुफ़्त और ओपन सोर्स कोर्स। हर यूनिट एक एपिसोड है जिसे आप सुनते हैं, समझते हैं और ज़ोर से बोलते हैं, और Glosso बताता है कि किन साउंड पर काम करना है।</string>
     <string name="onboarding_course_how_body">हर यूनिट ब्रिस्टल में बिताए एक साल की कहानी आगे बढ़ाती है, और उसके स्टेप हमेशा एक जैसे रहते हैं।</string>
     <string name="onboarding_course_how_listen_title">एपिसोड सुनें</string>

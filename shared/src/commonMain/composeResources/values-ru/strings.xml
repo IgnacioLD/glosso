@@ -659,7 +659,7 @@
     <string name="reminder_time_ok">Готово</string>
 
     <!-- Onboarding for the English course -->
-    <string name="onboarding_course_title">Учите английский и говорите с первого дня.</string>
+    <string name="onboarding_course_title">Английский от A1 до C1: говорите с первого раздела.</string>
     <string name="onboarding_course_body">Бесплатный курс с открытым исходным кодом, от A1 до C1. В каждом разделе вы слушаете эпизод, разбираетесь в нём и произносите его вслух, а Glosso показывает, над какими звуками поработать.</string>
     <string name="onboarding_course_how_body">Разделы рассказывают о годе в Бристоле и всегда идут по одним и тем же шагам.</string>
     <string name="onboarding_course_how_listen_title">Послушайте эпизод</string>

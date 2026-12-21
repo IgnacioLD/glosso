@@ -18,7 +18,7 @@ pronunciation feedback.** No ads, no subscription, no account.
   <img src="docs/screenshots/today.webp" width="240" alt="The Today screen: today's lesson, the day streak and the sounds to work on">
 </p>
 
-Glosso is a full English course, A1 to C1: 72 units that follow a year in Bristol. Each unit is
+Glosso is a guided English course, A1 to C1: 72 units that follow a year in Bristol. Each unit is
 an episode you listen to, understand, practice and then say out loud, with explanations in
 English, Spanish, French, German, Russian, Hindi or Arabic. A short level test places you, or you
 start from zero. A spoken conversation with a tutor at the end of each unit is coming soon; it is

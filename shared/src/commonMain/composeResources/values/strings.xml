@@ -688,7 +688,7 @@
     <string name="reminder_time_ok">Done</string>
 
     <!-- Onboarding for the English course -->
-    <string name="onboarding_course_title">Learn English by speaking from day one.</string>
+    <string name="onboarding_course_title">English from A1 to C1, speaking from the first unit.</string>
     <string name="onboarding_course_body">A free, open source course from A1 to C1. Each unit is an episode you listen to, understand and say out loud, and Glosso shows which sounds to work on.</string>
     <string name="onboarding_course_how_body">Each unit follows a year in Bristol, always in the same steps.</string>
     <string name="onboarding_course_how_listen_title">Listen to the episode</string>

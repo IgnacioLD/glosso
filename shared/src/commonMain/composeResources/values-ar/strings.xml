@@ -689,7 +689,7 @@
     <string name="reminder_time_ok">تم</string>
 
     <!-- Onboarding for the English course -->
-    <string name="onboarding_course_title">تعلّم الإنجليزية بالتحدّث من اليوم الأول.</string>
+    <string name="onboarding_course_title">الإنجليزية من A1 إلى C1، مع التحدّث من الوحدة الأولى.</string>
     <string name="onboarding_course_body">دورة مجانية ومفتوحة المصدر من A1 إلى C1. كل وحدة حلقة تستمع إليها وتفهمها ثم تقولها بصوت عالٍ، ويريك Glosso الأصوات التي تحتاج إلى تحسينها.</string>
     <string name="onboarding_course_how_body">كل وحدة تروي جزءًا من عام في بريستول، وتسير دائمًا بالخطوات نفسها.</string>
     <string name="onboarding_course_how_listen_title">استمع إلى الحلقة</string>

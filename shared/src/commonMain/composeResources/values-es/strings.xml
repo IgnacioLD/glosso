@@ -662,7 +662,7 @@
     <string name="reminder_time_ok">Hecho</string>
 
     <!-- Onboarding for the English course -->
-    <string name="onboarding_course_title">Aprende inglés hablando desde el primer día.</string>
+    <string name="onboarding_course_title">Inglés de A1 a C1, hablando desde la primera unidad.</string>
     <string name="onboarding_course_body">Un curso gratuito y de código abierto, de A1 a C1. Cada unidad es un episodio que escuchas, entiendes y dices en voz alta, y Glosso te indica qué sonidos mejorar.</string>
     <string name="onboarding_course_how_body">Cada unidad sigue un año en Bristol, siempre con los mismos pasos.</string>
     <string name="onboarding_course_how_listen_title">Escucha el episodio</string>
