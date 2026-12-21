@@ -23,6 +23,9 @@ object CourseProgress {
     /** True while the "Glosso is now a course" card waits on Today for a learner from before the course. */
     const val NEWS = "course_news"
 
+    /** Every level exam on record ([encodeExams]). */
+    const val EXAMS = "exams"
+
     private var prefs: KeyValueStore? = null
 
     private val _done = MutableStateFlow<Set<String>>(emptySet())
@@ -43,6 +46,11 @@ object CourseProgress {
     private val _news = MutableStateFlow(false)
     val news: StateFlow<Boolean> = _news.asStateFlow()
 
+    private val _exams = MutableStateFlow<Map<String, ExamRecord>>(emptyMap())
+
+    /** The level exams taken, by [examKey]. */
+    val exams: StateFlow<Map<String, ExamRecord>> = _exams.asStateFlow()
+
     fun init(context: PlatformContext) {
         if (prefs != null) return
         val store = keyValueStore(context, FILE)
@@ -51,6 +59,15 @@ object CourseProgress {
         _start.value = store.getString(START)
         _startUnit.value = store.getString(START_UNIT)
         _news.value = store.getBoolean(NEWS, false)
+        _exams.value = decodeExams(store.getString(EXAMS))
+    }
+
+    /** Keeps a finished paper of the [level] exam as the latest, and as the best when it is. */
+    fun recordExam(language: String, level: String, answers: List<ExamAnswer>) {
+        val key = examKey(language, level)
+        val next = _exams.value + (key to recorded(_exams.value[key], answers))
+        _exams.value = next
+        prefs?.edit { putString(EXAMS, encodeExams(next)) }
     }
 
     /** Starts the course at [level]: from the level test, "from zero", or a retake. */

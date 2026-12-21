@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="exam_title">लेवल %1$s की परीक्षा</string>
+    <string name="exam_intro_body">पूरे लेवल का टेस्ट: सभी यूनिटों से %1$d सवाल, लगभग %2$d मिनट। आख़िर तक कोई जवाब जाँचा नहीं जाता। फिर आप देखते हैं कि क्या पक्का है और क्या दोहराना चाहिए। नतीजा जो भी हो, अगला लेवल खुला रहता है।</string>
+    <string name="exam_start">परीक्षा शुरू करें</string>
+    <string name="exam_again">परीक्षा फिर से दें</string>
+    <string name="exam_see_latest">पिछला नतीजा देखें</string>
+    <string name="exam_results">आपके नतीजे</string>
+    <string name="exam_latest_best">पिछला: %2$d में से %1$d · सबसे अच्छा: %4$d में से %3$d</string>
+    <string name="exam_map_hint">पूरा लेवल, दस से पंद्रह मिनट में</string>
+    <string name="exam_done_title">लेवल %1$s पूरा हुआ</string>
+    <string name="exam_score">%2$d में से %1$d सही</string>
+    <string name="exam_best">आपका सबसे अच्छा नतीजा: %2$d में से %1$d</string>
+    <string name="exam_all_held">परीक्षा में जो भी पूछा गया, वह आपको आता है। अंग्रेज़ी का एक पूरा लेवल आपने पार कर लिया।</string>
+    <string name="exam_some_missed">आपने पूरा लेवल तय कर लिया। नीचे यूनिट-दर-यूनिट देखिए कि क्या दोहराना चाहिए और क्या पक्का है। जो गलत हुए, वे कल से आपके दोहराव में फिर आएँगे।</string>
+    <string name="exam_go_over">दोहराने के लिए</string>
+    <string name="exam_held">जो पक्का है</string>
+    <string name="exam_unit_score">यूनिट %1$d · %3$d में से %2$d सही</string>
+    <string name="exam_open_unit">यह यूनिट दोहराएँ</string>
+    <string name="exam_continue">लेवल %1$s पर आगे बढ़ें</string>
+    <string name="exam_back_course">कोर्स पर वापस</string>
+    <string name="exam_take">लेवल %1$s की परीक्षा दें</string>
+    <string name="exam_offer">यह लेवल %1$s की आख़िरी यूनिट थी। परीक्षा पूरे लेवल को दोहराती है और बताती है कि क्या फिर से देखना चाहिए। इसमें दस से पंद्रह मिनट लगते हैं, और अगला लेवल हर हाल में खुला है।</string>
+</resources>

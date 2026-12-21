@@ -140,8 +140,9 @@ internal fun JumpTestScreen(vm: CourseViewModel, target: UnitState, onBack: () -
     }
 }
 
+/** One question of a test: answered once, with no verdict, and "I don't know" as a way on. */
 @Composable
-private fun TestQuestion(
+internal fun TestQuestion(
     item: TestItem,
     asked: Int,
     total: Int,

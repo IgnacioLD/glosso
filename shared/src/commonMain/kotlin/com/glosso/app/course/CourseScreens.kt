@@ -89,6 +89,10 @@ fun CourseTab(vm: CourseViewModel) {
         CourseRoute.Review -> return ReviewScreen(vm, onBack = { vm.back() })
         CourseRoute.Vocabulary -> return VocabularyScreen(vm, onBack = { vm.back() })
         CourseRoute.Notice -> return NoticeScreen(onBack = { vm.back() })
+        is CourseRoute.Exam -> if (outline != null) {
+            val after = outline.units.dropWhile { it.level != route.level }.firstOrNull { it.level != route.level }
+            return ExamScreen(vm, state, outline, route.level, after)
+        }
         else -> Unit
     }
     val unitId = when (route) {
@@ -97,7 +101,7 @@ fun CourseTab(vm: CourseViewModel) {
         is CourseRoute.Unit -> route.id
         is CourseRoute.Step -> route.id
         is CourseRoute.Reading -> route.id
-        CourseRoute.Map, CourseRoute.LevelTest, CourseRoute.Review, CourseRoute.Vocabulary, CourseRoute.Notice -> null
+        CourseRoute.Map, CourseRoute.LevelTest, CourseRoute.Review, CourseRoute.Vocabulary, CourseRoute.Notice, is CourseRoute.Exam -> null
     }
     val unitOutline = outline?.units?.firstOrNull { it.id == unitId }
     if (outline == null || unitOutline == null) {
@@ -274,6 +278,7 @@ private fun CourseMap(vm: CourseViewModel, state: CourseState, done: Set<String>
                         download = { LevelDownload(vm, state.language, level) },
                         note = if (level == LAST_LEVEL) { { C1Note { vm.open(CourseRoute.Notice) } } } else null,
                         jump = { vm.open(CourseRoute.JumpTest(it.unit.id)) },
+                        exam = { ExamRow(outline.language, level) { vm.open(CourseRoute.Exam(level)) } },
                     ) {
                         vm.open(CourseRoute.Unit(it.unit.id))
                     }
@@ -295,6 +300,8 @@ private fun LevelSection(
     /** A quiet word under the heading of the open level. */
     note: (@Composable () -> Unit)?,
     jump: (UnitState) -> Unit,
+    /** The way into the level's exam, shown once its units are all behind the learner. */
+    exam: @Composable () -> Unit,
     open: (UnitState) -> Unit,
 ) {
     var expanded by rememberSaveable(level) { mutableStateOf(startOpen) }
@@ -354,6 +361,11 @@ private fun LevelSection(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+        // Under the heading, not after the units: a finished level stays folded.
+        if (states.all { it.finished || it.skipped }) {
+            Spacer(Modifier.height(Space.x8))
+            exam()
+        }
         AnimatedVisibility(expanded) {
             Column(Modifier.padding(top = Space.x8)) {
                 if (note != null) {
@@ -373,6 +385,19 @@ private fun LevelSection(
             }
         }
     }
+}
+
+/** The level's exam on the map: its marks once taken, what it is before. */
+@Composable
+private fun ExamRow(language: String, level: String, onOpen: () -> Unit) {
+    val exams by CourseProgress.exams.collectAsState()
+    val record = exams[examKey(language, level)]
+    LinkCard(
+        title = stringResource(Res.string.exam_title, level),
+        detail = if (record == null) stringResource(Res.string.exam_map_hint)
+        else stringResource(Res.string.exam_latest_best, record.latestRight, record.latest.size, record.bestRight, record.bestTotal),
+        onClick = onOpen,
+    )
 }
 
 @Composable
@@ -427,13 +452,24 @@ private fun UnitRow(state: UnitState, waiting: Boolean, onClick: () -> Unit) {
 @Composable
 private fun UnitDoneScreen(vm: CourseViewModel, unitState: UnitState, next: UnitState?, notice: Boolean) {
     val outline = unitState.unit
+    val lastOfLevel = next?.unit?.level != outline.level
     CourseScaffold(
         eyebrow = stringResource(Res.string.course_level_unit, outline.level, unitState.number),
         progress = 1f,
         onBack = { vm.back() },
         bottom = {
             CourseActions {
-                if (next != null) {
+                if (lastOfLevel) {
+                    PrimaryButton(stringResource(Res.string.exam_take, outline.level), onClick = { vm.open(CourseRoute.Exam(outline.level)) })
+                    // The exam gates nothing: the next level is one tap away as before.
+                    if (next != null) {
+                        QuietTextButton(
+                            stringResource(Res.string.course_done_next, next.unit.title),
+                            onClick = { vm.open(CourseRoute.Unit(next.unit.id)) },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                } else if (next != null) {
                     PrimaryButton(
                         stringResource(Res.string.course_done_next, next.unit.title),
                         onClick = { vm.open(CourseRoute.Unit(next.unit.id)) },
@@ -465,6 +501,15 @@ private fun UnitDoneScreen(vm: CourseViewModel, unitState: UnitState, next: Unit
         }
         val words by CourseReview.items.collectAsState()
         if (words.any { it.unit == outline.id && it.kind == WORD }) Note(stringResource(Res.string.review_unit_words))
+        if (lastOfLevel) {
+            CourseSection(stringResource(Res.string.exam_title, outline.level)) {
+                Text(
+                    stringResource(Res.string.exam_offer, outline.level),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+        }
         when {
             // The first C1 unit says what the course is at this level; the general notice is a tap away.
             outline.level == LAST_LEVEL && unitState.number == 1 ->

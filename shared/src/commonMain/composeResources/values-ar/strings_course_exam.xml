@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="exam_title">امتحان المستوى %1$s</string>
+    <string name="exam_intro_body">اختبار على المستوى كله: عدد الأسئلة %1$d من جميع الوحدات، والمدة نحو %2$d دقيقة. لا تصحيح قبل النهاية. بعدها ترى ما أتقنته وما يحسن أن تراجعه. المستوى التالي يبقى مفتوحًا مهما كانت النتيجة.</string>
+    <string name="exam_start">ابدأ الامتحان</string>
+    <string name="exam_again">أعد الامتحان</string>
+    <string name="exam_see_latest">اعرض آخر نتيجة</string>
+    <string name="exam_results">نتائجك</string>
+    <string name="exam_latest_best">الأخيرة: %1$d من %2$d · الأفضل: %3$d من %4$d</string>
+    <string name="exam_map_hint">المستوى كله في عشر إلى خمس عشرة دقيقة</string>
+    <string name="exam_done_title">اكتمل المستوى %1$s</string>
+    <string name="exam_score">إجاباتك الصحيحة: %1$d من %2$d</string>
+    <string name="exam_best">أفضل نتيجة لك: %1$d من %2$d</string>
+    <string name="exam_all_held">أتقنت كل ما سأل عنه الامتحان. مستوى كامل من الإنجليزية صار خلفك.</string>
+    <string name="exam_some_missed">أنهيت المستوى كله. في الأسفل ما يحسن أن تراجعه وما أتقنته، وحدةً وحدة. ما أخطأت فيه يعود في مراجعتك ابتداءً من الغد.</string>
+    <string name="exam_go_over">للمراجعة</string>
+    <string name="exam_held">ما أتقنته</string>
+    <string name="exam_unit_score">الوحدة %1$d · الصحيح %2$d من %3$d</string>
+    <string name="exam_open_unit">راجع هذه الوحدة</string>
+    <string name="exam_continue">انتقل إلى المستوى %1$s</string>
+    <string name="exam_back_course">العودة إلى الدورة</string>
+    <string name="exam_take">أجرِ امتحان المستوى %1$s</string>
+    <string name="exam_offer">كانت هذه آخر وحدة في المستوى %1$s. الامتحان يمرّ على المستوى كله ويبيّن لك ما يحسن أن تراجعه. يستغرق من عشر إلى خمس عشرة دقيقة، والمستوى التالي مفتوح في كل الأحوال.</string>
+</resources>
