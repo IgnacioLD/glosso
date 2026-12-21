@@ -299,6 +299,8 @@ class GlossoApi(
             retryIf(maxRetries = 2) { request, response ->
                 retriesRequest(request.method) && response.status.value in 500..599
             }
+            // The plugin retries every failed exchange unless told otherwise, posts included.
+            retryOnExceptionIf(maxRetries = 2) { _, _ -> false }
             exponentialDelay(base = 2.0, maxDelayMs = 4_000)
         }
     }.also { client ->
