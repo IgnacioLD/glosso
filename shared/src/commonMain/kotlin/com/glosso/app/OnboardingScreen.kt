@@ -1,5 +1,7 @@
 package com.glosso.app
 
+import com.glosso.app.course.Toggle
+import com.glosso.app.tutor.TutorStore
 import com.glosso.app.course.FROM_ZERO
 import com.glosso.app.course.courseFor
 import com.glosso.app.course.courseText
@@ -45,6 +47,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.CloudOff
+import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.Quiz
 import androidx.compose.material3.Icon
@@ -658,6 +661,7 @@ private fun HowPage(
             title = stringResource(if (course != null) Res.string.onboarding_course_how_speak_title else Res.string.onboarding_how_speak_title),
             detail = stringResource(if (course != null) Res.string.onboarding_course_how_speak_detail else Res.string.onboarding_how_speak_detail),
         )
+        if (course != null) TutorModeChoice()
         // The pack scores English only: a learner of another language is not offered a download that would not serve them.
         if (LocalAppServices.current.onDevice.supported && LanguagePreferences.current.onDeviceScoring) {
             Spacer(Modifier.height(Space.x24))
@@ -952,6 +956,21 @@ private fun SeedMessage(
             Spacer(Modifier.height(Space.x32))
             action()
         }
+    }
+}
+
+/** Talking with the tutor (like a call) or writing to it; the same switch as in the tutor options. */
+@Composable
+private fun TutorModeChoice() {
+    val settings by TutorStore.settings.collectAsState()
+    HowStep(
+        icon = Icons.Outlined.Forum,
+        title = stringResource(Res.string.tutor_mode_title),
+        detail = stringResource(Res.string.tutor_mode_detail),
+    )
+    Row(Modifier.padding(start = Sizes.touch + Space.x16), horizontalArrangement = Arrangement.spacedBy(Space.x8)) {
+        Toggle(stringResource(Res.string.tutor_mode_talk), on = settings.voiceOn) { TutorStore.setVoiceOn(true) }
+        Toggle(stringResource(Res.string.tutor_mode_write), on = !settings.voiceOn) { TutorStore.setVoiceOn(false) }
     }
 }
 

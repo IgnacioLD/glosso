@@ -5,10 +5,12 @@
     <string name="tutor_checking">Ищем вашего репетитора</string>
     <string name="tutor_write_hint">Напишите ответ</string>
     <string name="tutor_send">Отправить</string>
-    <string name="tutor_talk">Говорить</string>
-    <string name="tutor_talk_stop">Остановить и отправить</string>
-    <string name="tutor_listening">Слушаю. Отпустите кнопку, когда закончите.</string>
-    <string name="tutor_hold_to_talk">Удерживайте микрофон, пока говорите.</string>
+    <string name="tutor_listening">Слушаю</string>
+    <string name="tutor_speaking">Говорит репетитор. Удерживайте кнопку, чтобы ответить.</string>
+    <string name="tutor_your_turn">Ваша очередь</string>
+    <string name="tutor_hold_to_talk">Удерживайте, чтобы говорить</string>
+    <string name="tutor_release_to_send">Отпустите, чтобы отправить</string>
+    <string name="tutor_hold_hint">Удерживайте кнопку, пока говорите, и отпустите, чтобы отправить.</string>
     <string name="tutor_thinking">Репетитор отвечает</string>
     <string name="tutor_correction">Как сказать лучше</string>
     <string name="tutor_turns_left">Осталось реплик на сегодня: %1$d</string>
@@ -75,4 +77,8 @@
     <string name="tutor_privacy_kept">Glosso не хранит ни разговоров, ни записей. Хранится только счётчик использования за сегодня, который стирается каждый день.</string>
     <string name="tutor_privacy_own_key">Со своим ключом разговор идёт с этого устройства прямо в OpenRouter и не проходит через Glosso.</string>
     <string name="tutor_privacy_care">Не сообщайте репетитору личные данные: полное имя, адрес или школу.</string>
+    <string name="tutor_mode_title">Говорите или пишите репетитору</string>
+    <string name="tutor_mode_detail">Разговор похож на звонок: удерживайте кнопку, пока говорите. Это можно изменить в настройках репетитора.</string>
+    <string name="tutor_mode_talk">Говорить</string>
+    <string name="tutor_mode_write">Писать</string>
 </resources>

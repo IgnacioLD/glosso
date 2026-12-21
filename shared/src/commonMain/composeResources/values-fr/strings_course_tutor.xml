@@ -5,10 +5,12 @@
     <string name="tutor_checking">Recherche de ton tuteur</string>
     <string name="tutor_write_hint">Écris ta réponse</string>
     <string name="tutor_send">Envoyer</string>
-    <string name="tutor_talk">Parler</string>
-    <string name="tutor_talk_stop">Arrêter et envoyer</string>
-    <string name="tutor_listening">Je t'écoute. Relâche le bouton quand tu as fini.</string>
-    <string name="tutor_hold_to_talk">Maintiens le micro appuyé pendant que tu parles.</string>
+    <string name="tutor_listening">Je t'écoute</string>
+    <string name="tutor_speaking">Le tuteur parle. Maintiens le bouton pour répondre.</string>
+    <string name="tutor_your_turn">À toi</string>
+    <string name="tutor_hold_to_talk">Maintiens pour parler</string>
+    <string name="tutor_release_to_send">Relâche pour envoyer</string>
+    <string name="tutor_hold_hint">Maintiens le bouton appuyé pendant que tu parles, puis relâche-le pour envoyer.</string>
     <string name="tutor_thinking">Le tuteur répond</string>
     <string name="tutor_correction">Une meilleure façon de le dire</string>
     <string name="tutor_turns_left">Tours restants aujourd'hui : %1$d</string>
@@ -75,4 +77,8 @@
     <string name="tutor_privacy_kept">Glosso ne conserve aucune conversation ni aucun enregistrement. Il garde seulement un compteur de l'utilisation du jour, effacé chaque jour.</string>
     <string name="tutor_privacy_own_key">Avec ta propre clé, la conversation va directement de cet appareil à OpenRouter et ne passe pas par Glosso.</string>
     <string name="tutor_privacy_care">Ne donne pas au tuteur d'informations personnelles comme ton nom complet, ton adresse ou ton école.</string>
+    <string name="tutor_mode_title">Parle ou écris avec le tuteur</string>
+    <string name="tutor_mode_detail">Parler, c'est comme un appel : tu maintiens le bouton pendant que tu parles. Tu peux le changer dans les options du tuteur.</string>
+    <string name="tutor_mode_talk">Parler</string>
+    <string name="tutor_mode_write">Écrire</string>
 </resources>

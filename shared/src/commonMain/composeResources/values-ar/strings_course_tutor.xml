@@ -5,10 +5,12 @@
     <string name="tutor_checking">جارٍ البحث عن مدرّسك</string>
     <string name="tutor_write_hint">اكتب إجابتك</string>
     <string name="tutor_send">إرسال</string>
-    <string name="tutor_talk">تحدّث</string>
-    <string name="tutor_talk_stop">إيقاف وإرسال</string>
-    <string name="tutor_listening">أستمع إليك. اترك الزر عندما تنتهي.</string>
-    <string name="tutor_hold_to_talk">اضغط مطولًا على الميكروفون أثناء حديثك.</string>
+    <string name="tutor_listening">أستمع إليك</string>
+    <string name="tutor_speaking">المدرّس يتحدّث. اضغط مطولًا على الزر للرد.</string>
+    <string name="tutor_your_turn">دورك</string>
+    <string name="tutor_hold_to_talk">اضغط مطولًا للتحدّث</string>
+    <string name="tutor_release_to_send">اترك الزر للإرسال</string>
+    <string name="tutor_hold_hint">اضغط مطولًا على الزر أثناء حديثك، ثم اتركه للإرسال.</string>
     <string name="tutor_thinking">المدرّس يجيب</string>
     <string name="tutor_correction">طريقة أفضل لقولها</string>
     <string name="tutor_turns_left">الأدوار المتبقية اليوم: %1$d</string>
@@ -75,4 +77,8 @@
     <string name="tutor_privacy_kept">لا يحتفظ Glosso بأي محادثة ولا بأي تسجيل. يحتفظ فقط بعدّاد لاستخدام اليوم، ويُمحى كل يوم.</string>
     <string name="tutor_privacy_own_key">مع مفتاحك الخاص، تذهب المحادثة من هذا الجهاز مباشرة إلى OpenRouter ولا تمرّ عبر Glosso.</string>
     <string name="tutor_privacy_care">لا تخبر المدرّس بمعلومات شخصية مثل اسمك الكامل أو عنوانك أو مدرستك.</string>
+    <string name="tutor_mode_title">تحدّث مع المدرّس أو اكتب له</string>
+    <string name="tutor_mode_detail">التحدّث يشبه المكالمة: تضغط مطولًا على الزر أثناء حديثك. يمكنك تغيير ذلك من خيارات المدرّس.</string>
+    <string name="tutor_mode_talk">التحدّث</string>
+    <string name="tutor_mode_write">الكتابة</string>
 </resources>

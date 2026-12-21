@@ -5,10 +5,10 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -37,13 +37,13 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.glosso.app.BottomActionBar
@@ -106,7 +106,7 @@ internal fun problemText(problem: TutorProblem): StringResource = when (problem)
     TutorProblem.SLOW_DOWN -> Res.string.tutor_slow_down
     TutorProblem.UNKNOWN_UNIT -> Res.string.tutor_unknown_unit
     TutorProblem.NOT_HEARD -> Res.string.tutor_not_heard
-    TutorProblem.HOLD_TO_TALK -> Res.string.tutor_hold_to_talk
+    TutorProblem.HOLD_TO_TALK -> Res.string.tutor_hold_hint
     TutorProblem.TOO_LONG -> Res.string.tutor_too_long
     TutorProblem.KEY_REJECTED -> Res.string.tutor_key_rejected
     TutorProblem.NO_CREDIT -> Res.string.tutor_no_credit
@@ -317,58 +317,71 @@ internal fun TutorRest(problem: TutorProblem?, allowance: TutorAllowance?, optio
 @Composable
 private fun TutorInput(tutor: TutorSession, ui: TutorUi) {
     val chat = ui.chat
-    val mic = rememberMicAction { tutor.talk() }
-    val hold = rememberHoldToTalk(tutor::hold)
     BottomActionBar {
+        if (ui.talking) return@BottomActionBar TutorCallBar(tutor, ui)
         Row(horizontalArrangement = Arrangement.spacedBy(Space.x8), verticalAlignment = Alignment.CenterVertically) {
-            if (ui.recording) {
-                Text(
-                    stringResource(Res.string.tutor_listening),
-                    Modifier.weight(1f),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-            } else {
-                OutlinedTextField(
-                    value = chat.draft,
-                    onValueChange = { tutor.type(it.replace("\n", "")) },
-                    // Stays open while the tutor answers: closing it would drop the keyboard after every turn.
-                    placeholder = { Text(stringResource(Res.string.tutor_write_hint)) },
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Send),
-                    keyboardActions = KeyboardActions(onSend = { tutor.send() }),
-                    maxLines = 4,
-                    shape = RoundedCornerShape(Radius.m),
-                    colors = glossoTextFieldColors(),
-                    textStyle = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.weight(1f).onEnter { tutor.send() },
-                )
-            }
-            // One call site whether recording or not, so the press that started a turn is the one let go.
-            if (ui.recording || (ui.talking && chat.draft.isBlank())) {
-                TalkButton(
-                    down = ui.recording,
-                    label = stringResource(if (ui.recording) Res.string.tutor_talk_stop else Res.string.tutor_talk),
-                    enabled = ui.recording || !chat.waiting,
-                    onHold = hold,
-                    onToggle = mic.onMic,
-                )
-            } else {
-                RoundAction(Icons.AutoMirrored.Filled.Send, stringResource(Res.string.tutor_send), enabled = chat.canSend) { tutor.send() }
-            }
+            OutlinedTextField(
+                value = chat.draft,
+                onValueChange = { tutor.type(it.replace("\n", "")) },
+                // Stays open while the tutor answers: closing it would drop the keyboard after every turn.
+                placeholder = { Text(stringResource(Res.string.tutor_write_hint)) },
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Send),
+                keyboardActions = KeyboardActions(onSend = { tutor.send() }),
+                maxLines = 4,
+                shape = RoundedCornerShape(Radius.m),
+                colors = glossoTextFieldColors(),
+                textStyle = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.weight(1f).onEnter { tutor.send() },
+            )
+            RoundAction(Icons.AutoMirrored.Filled.Send, stringResource(Res.string.tutor_send), enabled = chat.canSend) { tutor.send() }
         }
     }
 }
 
-/** Hold to talk, let go to send. TalkBack cannot hold: there a double tap starts the turn and the next one sends it. */
+/** Talking aloud, like a call: who has the floor, and the button held to speak. */
 @Composable
-private fun TalkButton(down: Boolean, label: String, enabled: Boolean, onHold: (Boolean) -> Unit, onToggle: () -> Unit) {
+private fun TutorCallBar(tutor: TutorSession, ui: TutorUi) {
+    val mic = rememberMicAction { tutor.talk() }
+    val hold = rememberHoldToTalk(tutor::hold)
+    Column(verticalArrangement = Arrangement.spacedBy(Space.x8)) {
+        Text(
+            stringResource(
+                when {
+                    ui.recording -> Res.string.tutor_listening
+                    ui.chat.waiting -> Res.string.tutor_thinking
+                    ui.speaking -> Res.string.tutor_speaking
+                    else -> Res.string.tutor_your_turn
+                },
+            ),
+            Modifier.fillMaxWidth(),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        TalkButton(
+            down = ui.recording,
+            label = stringResource(if (ui.recording) Res.string.tutor_release_to_send else Res.string.tutor_hold_to_talk),
+            enabled = ui.recording || !ui.chat.waiting,
+            modifier = Modifier.fillMaxWidth(),
+            onHold = hold,
+            onToggle = mic.onMic,
+        )
+    }
+}
+
+/**
+ * Hold to talk, let go to send; it says so on its face, so a tap that sends nothing is not taken
+ * for a broken app. TalkBack cannot hold: there a double tap starts the turn and the next one sends it.
+ */
+@Composable
+private fun TalkButton(down: Boolean, label: String, enabled: Boolean, modifier: Modifier, onHold: (Boolean) -> Unit, onToggle: () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    Box(
-        Modifier.size(Sizes.touch).clip(CircleShape)
+    val content = if (!enabled) colors.onSurface.copy(alpha = 0.38f) else if (down) colors.onError else colors.onPrimary
+    Row(
+        modifier.heightIn(min = Sizes.touch).clip(CircleShape)
             .background(if (!enabled) colors.onSurface.copy(alpha = 0.12f) else if (down) colors.error else colors.primary)
-            .semantics {
+            .semantics(mergeDescendants = true) {
                 role = Role.Button
-                contentDescription = label
                 if (enabled) onClick { onToggle(); true } else disabled()
             }
             .pointerInput(enabled) {
@@ -379,14 +392,13 @@ private fun TalkButton(down: Boolean, label: String, enabled: Boolean, onHold: (
                     waitForUpOrCancellation()
                     onHold(false)
                 }
-            },
-        contentAlignment = Alignment.Center,
+            }
+            .padding(horizontal = Space.x16, vertical = Space.x8),
+        horizontalArrangement = Arrangement.spacedBy(Space.x8, Alignment.CenterHorizontally),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(
-            Icons.Filled.Mic,
-            contentDescription = null,
-            tint = if (!enabled) colors.onSurface.copy(alpha = 0.38f) else if (down) colors.onError else colors.onPrimary,
-        )
+        Icon(Icons.Filled.Mic, contentDescription = null, tint = content)
+        Text(label, style = MaterialTheme.typography.labelLarge, color = content, textAlign = TextAlign.Center)
     }
 }
 

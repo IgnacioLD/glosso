@@ -5,10 +5,12 @@
     <string name="tutor_checking">Buscando a tu tutor</string>
     <string name="tutor_write_hint">Escribe tu respuesta</string>
     <string name="tutor_send">Enviar</string>
-    <string name="tutor_talk">Hablar</string>
-    <string name="tutor_talk_stop">Parar y enviar</string>
-    <string name="tutor_listening">Te escucho. Suelta el botón cuando termines.</string>
-    <string name="tutor_hold_to_talk">Mantén pulsado el micrófono mientras hablas.</string>
+    <string name="tutor_listening">Te escucho</string>
+    <string name="tutor_speaking">El tutor está hablando. Mantén pulsado para contestar.</string>
+    <string name="tutor_your_turn">Tu turno</string>
+    <string name="tutor_hold_to_talk">Mantén pulsado para hablar</string>
+    <string name="tutor_release_to_send">Suelta para enviar</string>
+    <string name="tutor_hold_hint">Mantén pulsado el botón mientras hablas y suéltalo para enviar.</string>
     <string name="tutor_thinking">El tutor está respondiendo</string>
     <string name="tutor_correction">Una forma mejor de decirlo</string>
     <string name="tutor_turns_left">Turnos que te quedan hoy: %1$d</string>
@@ -75,4 +77,8 @@
     <string name="tutor_privacy_kept">Glosso no guarda ninguna conversación ni ninguna grabación. Solo guarda un recuento del uso de hoy, que se borra cada día.</string>
     <string name="tutor_privacy_own_key">Con tu propia clave, la conversación va de este dispositivo directamente a OpenRouter y no pasa por Glosso.</string>
     <string name="tutor_privacy_care">No le cuentes al tutor datos personales como tu nombre completo, tu dirección o tu colegio.</string>
+    <string name="tutor_mode_title">Habla o escribe con el tutor</string>
+    <string name="tutor_mode_detail">Hablar es como una llamada: mantienes pulsado el botón mientras hablas. Puedes cambiarlo en las opciones del tutor.</string>
+    <string name="tutor_mode_talk">Hablar</string>
+    <string name="tutor_mode_write">Escribir</string>
 </resources>

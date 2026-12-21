@@ -5,10 +5,12 @@
     <string name="tutor_checking">Dein Tutor wird gesucht</string>
     <string name="tutor_write_hint">Schreib deine Antwort</string>
     <string name="tutor_send">Senden</string>
-    <string name="tutor_talk">Sprechen</string>
-    <string name="tutor_talk_stop">Stoppen und senden</string>
-    <string name="tutor_listening">Ich höre zu. Lass den Knopf los, wenn du fertig bist.</string>
-    <string name="tutor_hold_to_talk">Halte das Mikrofon gedrückt, während du sprichst.</string>
+    <string name="tutor_listening">Ich höre zu</string>
+    <string name="tutor_speaking">Der Tutor spricht. Halte den Knopf gedrückt, um zu antworten.</string>
+    <string name="tutor_your_turn">Du bist dran</string>
+    <string name="tutor_hold_to_talk">Gedrückt halten zum Sprechen</string>
+    <string name="tutor_release_to_send">Loslassen zum Senden</string>
+    <string name="tutor_hold_hint">Halte den Knopf gedrückt, während du sprichst, und lass ihn zum Senden los.</string>
     <string name="tutor_thinking">Der Tutor antwortet</string>
     <string name="tutor_correction">So sagt man es besser</string>
     <string name="tutor_turns_left">Runden übrig für heute: %1$d</string>
@@ -75,4 +77,8 @@
     <string name="tutor_privacy_kept">Glosso bewahrt kein Gespräch und keine Aufnahme auf. Es behält nur einen Zähler der heutigen Nutzung, der jeden Tag gelöscht wird.</string>
     <string name="tutor_privacy_own_key">Mit deinem eigenen Schlüssel geht das Gespräch von diesem Gerät direkt an OpenRouter und nicht über Glosso.</string>
     <string name="tutor_privacy_care">Erzähle dem Tutor keine persönlichen Dinge wie deinen vollen Namen, deine Adresse oder deine Schule.</string>
+    <string name="tutor_mode_title">Mit dem Tutor sprechen oder schreiben</string>
+    <string name="tutor_mode_detail">Sprechen ist wie ein Anruf: Du hältst den Knopf gedrückt, während du sprichst. Du kannst das in den Tutor-Optionen ändern.</string>
+    <string name="tutor_mode_talk">Sprechen</string>
+    <string name="tutor_mode_write">Schreiben</string>
 </resources>

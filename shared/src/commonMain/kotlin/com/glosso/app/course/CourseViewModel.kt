@@ -30,6 +30,7 @@ import com.glosso.app.audio.platformRecorder
 import com.glosso.app.tutor.OpenRouter
 import com.glosso.app.tutor.TutorSession
 import com.glosso.app.tutor.TutorStore
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -151,7 +152,7 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
     val state: StateFlow<CourseState> = _state.asStateFlow()
 
     /** The conversation of the mission step ([openTutor]). */
-    val tutor = TutorSession(viewModelScope, api, OpenRouter(), platformRecorder(), { tutorGoalsDone(_state.value.outline?.asksWords ?: true) }, ::speakTutor, engine.player::stop)
+    val tutor = TutorSession(viewModelScope, api, OpenRouter(), platformRecorder(), { tutorGoalsDone(_state.value.outline?.asksWords ?: true) }, ::speakTutor, ::hushTutor)
 
     val done: StateFlow<Set<String>> get() = CourseProgress.done
 
@@ -631,15 +632,23 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
     /** Enters the conversation of [unit]'s mission, in the course and the interface language on screen. */
     fun openTutor(unit: String) = tutor.open(_state.value.course, _state.value.language, unit)
 
-    /** Plays the tutor's spoken reply. The player takes a file, so the reply passes through the cache folder. */
-    private fun speakTutor(mp3: ByteArray) {
+    private var tutorReply: CompletableDeferred<Unit>? = null
+
+    /** Plays the tutor's spoken reply to its end. The player takes a file, so the reply passes through the cache folder. */
+    private suspend fun speakTutor(mp3: ByteArray) {
         // shortcut: the reply is played once it has all arrived (about half a second for a line), feed the player the stream if replies get long.
-        viewModelScope.launch {
-            val file = files.cacheDir / "tutor-reply.mp3"
-            if (withContext(ioDispatcher) { runCatching { files.fileSystem.write(file) { write(mp3) } } }.isFailure) return@launch
-            piece.stop()
-            engine.player.playFile(file.toString())
-        }
+        val file = files.cacheDir / "tutor-reply.mp3"
+        if (withContext(ioDispatcher) { runCatching { files.fileSystem.write(file) { write(mp3) } } }.isFailure) return
+        piece.stop()
+        val done = CompletableDeferred<Unit>().also { tutorReply = it }
+        engine.player.playFile(file.toString()) { done.complete(Unit) }
+        done.await()
+    }
+
+    /** Stops the tutor's reply; the player says nothing when stopped, so the wait for it ends here. */
+    private fun hushTutor() {
+        engine.player.stop()
+        tutorReply?.complete(Unit)
     }
 
     /** Records [text] of [unit], or stops and scores it, with the same engine as free practice; the unit's level lets the scorer judge how it flowed. */

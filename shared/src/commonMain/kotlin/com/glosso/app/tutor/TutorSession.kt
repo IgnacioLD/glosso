@@ -32,9 +32,14 @@ data class TutorUi(
     /** The cloud voice and what is left of it today; null when the server has none or the learner's own key pays. */
     val cloudVoice: CloudVoice? = null,
     val ownKey: Boolean = false,
-    /** The learner talks aloud: the microphone is offered beside the keyboard. */
+    /**
+     * The learner talks aloud, like a call: the tutor's replies play by themselves and the learner
+     * holds to answer. Off (in the options, or once the voice is over for today) they write.
+     */
     val talking: Boolean = false,
     val recording: Boolean = false,
+    /** The tutor's reply is playing. */
+    val speaking: Boolean = false,
     /** Why the recorded mission stands in for the tutor; null when the server simply has no tutor. */
     val rest: TutorProblem? = null,
     /** Why the conversation went on in writing. */
@@ -53,8 +58,8 @@ class TutorSession(
     private val recorder: AudioRecorder,
     /** How many of today's goals are done (contract, section 6). */
     private val goals: () -> Int,
-    /** Plays the tutor's spoken reply (MP3). */
-    private val speak: (ByteArray) -> Unit,
+    /** Plays the tutor's spoken reply (MP3) and returns once it has been heard, or [hush] stopped it. */
+    private val speak: suspend (ByteArray) -> Unit,
     /** Stops the tutor's reply, if it is still playing. */
     private val hush: () -> Unit = {},
 ) {
@@ -199,7 +204,7 @@ class TutorSession(
     private fun startTalk() {
         val now = _ui.value
         if (now.recording || !now.talking || now.chat.waiting || now.chat.done || now.chat.lines.isEmpty()) return
-        // The tutor stops talking first, so the microphone never hears it.
+        // The tutor stops talking first (the learner may speak over it), so the microphone never hears it.
         hush()
         if (runCatching { recorder.start() }.isFailure) return voiceStopped(TutorProblem.VOICE_UNAVAILABLE)
         _ui.update { it.copy(recording = true, chat = it.chat.copy(problem = null)) }
@@ -244,7 +249,11 @@ class TutorSession(
                         cloudVoice = it.cloudVoice?.copy(allowance = spoken.cloudVoice),
                     )
                 }
-                if (answer.value.audio.isNotEmpty()) speak(answer.value.audio)
+                if (answer.value.audio.isNotEmpty()) {
+                    _ui.update { it.copy(speaking = true) }
+                    speak(answer.value.audio)
+                    _ui.update { it.copy(speaking = false) }
+                }
                 // Said between turns, so the next one is not lost: the voice is over for today, the conversation is not.
                 when {
                     spoken.voiceError != null -> voiceStopped(tutorProblem(200, spoken.voiceError))
@@ -289,6 +298,7 @@ class TutorSession(
     /** The learner left the step: a turn being recorded is thrown away, the conversation stays for their return. */
     fun leave() {
         dropRecording()
+        hush()
         _ui.update { it.copy(recording = false) }
     }
 

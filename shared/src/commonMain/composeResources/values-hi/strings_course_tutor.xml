@@ -5,10 +5,12 @@
     <string name="tutor_checking">आपका ट्यूटर ढूँढ़ा जा रहा है</string>
     <string name="tutor_write_hint">अपना जवाब लिखें</string>
     <string name="tutor_send">भेजें</string>
-    <string name="tutor_talk">बोलें</string>
-    <string name="tutor_talk_stop">रोकें और भेजें</string>
-    <string name="tutor_listening">सुन रहा हूँ। बात पूरी होने पर बटन छोड़ दें।</string>
-    <string name="tutor_hold_to_talk">बोलते समय माइक्रोफ़ोन को दबाए रखें।</string>
+    <string name="tutor_listening">सुन रहा हूँ</string>
+    <string name="tutor_speaking">ट्यूटर बोल रहा है। जवाब देने के लिए बटन दबाए रखें।</string>
+    <string name="tutor_your_turn">आपकी बारी</string>
+    <string name="tutor_hold_to_talk">बोलने के लिए दबाए रखें</string>
+    <string name="tutor_release_to_send">भेजने के लिए छोड़ें</string>
+    <string name="tutor_hold_hint">बोलते समय बटन दबाए रखें और भेजने के लिए छोड़ दें।</string>
     <string name="tutor_thinking">ट्यूटर जवाब दे रहा है</string>
     <string name="tutor_correction">इसे कहने का बेहतर तरीका</string>
     <string name="tutor_turns_left">आज बची हुई बारियाँ: %1$d</string>
@@ -75,4 +77,8 @@
     <string name="tutor_privacy_kept">Glosso कोई बातचीत या रिकॉर्डिंग नहीं रखता। वह सिर्फ़ आज के इस्तेमाल की गिनती रखता है, जो हर दिन मिटा दी जाती है।</string>
     <string name="tutor_privacy_own_key">अपनी कुंजी के साथ बातचीत इस डिवाइस से सीधे OpenRouter को जाती है और Glosso से होकर नहीं गुज़रती।</string>
     <string name="tutor_privacy_care">ट्यूटर को अपना पूरा नाम, पता या स्कूल जैसी निजी जानकारी न बताएँ।</string>
+    <string name="tutor_mode_title">ट्यूटर से बोलें या लिखें</string>
+    <string name="tutor_mode_detail">बोलना एक कॉल जैसा है: बोलते समय बटन दबाए रखें। आप इसे ट्यूटर के विकल्पों में बदल सकते हैं।</string>
+    <string name="tutor_mode_talk">बोलें</string>
+    <string name="tutor_mode_write">लिखें</string>
 </resources>
