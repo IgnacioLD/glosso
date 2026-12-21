@@ -117,15 +117,16 @@ data class VoiceConfig(
     companion object {
         // Every model here started speaking within 0.7 s, or heard 5 s of speech within 0.8 s, when measured
         // on 2026-12-20 (docs/TUTOR-CHAT-CONTRACT.md has the table and what was left out). Prices are OpenRouter's.
+        // The first of each course is the one the owner chose by ear on 2026-12-21.
         val DEFAULT_VOICES: List<TtsVoice> = listOf(
+            TtsVoice("en", "microsoft/mai-voice-2.1-flash", "en-GB-Emily:MAI-Voice-2.1-Flash", 15.0),
             TtsVoice("en", "hexgrad/kokoro-82m", "bf_emma", 0.99),
             TtsVoice("en", "fish-audio/s3-pro", "", 15.0),
             TtsVoice("en", "x-ai/grok-voice-tts-1.0", "eve", 15.0),
-            TtsVoice("en", "microsoft/mai-voice-2.1-flash", "en-GB-Emily:MAI-Voice-2.1-Flash", 15.0),
             TtsVoice("en", "elevenlabs/eleven-flash-v2.5", "george", 40.0),
+            TtsVoice("ru", "fish-audio/s3-pro", "", 15.0),
             TtsVoice("ru", "microsoft/mai-voice-2.1-flash", "ru-RU-Masha:MAI-Voice-2.1-Flash", 15.0),
             TtsVoice("ru", "fish-audio/drama-3", "", 10.0),
-            TtsVoice("ru", "fish-audio/s3-pro", "", 15.0),
             TtsVoice("ru", "x-ai/grok-voice-tts-1.0", "eve", 15.0),
             TtsVoice("ru", "elevenlabs/eleven-v4-turbo", "george", 40.0),
         )

@@ -410,10 +410,9 @@ this test on 2026-12-20, cheapest acceptable first:
 | `elevenlabs/eleven-flash-v2.5` (`george`) | en | 40 | 0.28 s | 0.38 s |
 | `elevenlabs/eleven-v4-turbo` (`george`) | ru | 40 | 0.24 s | 0.79 s |
 
-The English default is the cheapest model that passed. The Russian default is `mai-voice-2.1-flash` because it
-has voices made for Russian; `fish-audio/drama-3` is cheaper and was understood, but it is built for acted
-lines. Nobody has listened to these yet: the samples are in the scratchpad folder named in the report, and
-the order is the owner's to change.
+The owner listened to the samples on 2026-12-21 and chose the defaults by ear: `microsoft/mai-voice-2.1-flash`
+for English and `fish-audio/s3-pro` for Russian, both at $15 a million characters. `hexgrad/kokoro-82m` stays
+in the English list as the cheap choice ($0.99).
 
 Left out: too slow to start (`microsoft/mai-voice-2.1` 0.95 s, `mai-voice-2` 0.99 s, `mai-voice-2-flash`
 1.0 s, `qwen/qwen3-tts-1.7b` 1.0 s, `qwen/qwen-audio-3.1-tts-plus` 1.2 s, `bytedance-seed/seed-tts-3-0`
