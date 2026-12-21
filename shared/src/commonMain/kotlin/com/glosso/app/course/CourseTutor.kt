@@ -14,6 +14,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.outlined.Key
+import androidx.compose.material.icons.outlined.WorkspacePremium
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
@@ -34,6 +36,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.glosso.app.BottomActionBar
 import com.glosso.app.Eyebrow
+import com.glosso.app.HubRow
 import com.glosso.app.LessonHeroSurface
 import com.glosso.app.LoadingState
 import com.glosso.app.PrimaryButton
@@ -51,6 +54,7 @@ import com.glosso.app.rememberMicAction
 import com.glosso.app.resources.*
 import com.glosso.app.tutor.Chat
 import com.glosso.app.tutor.TutorAllowance
+import com.glosso.app.tutor.TutorPro
 import com.glosso.app.tutor.TutorProblem
 import com.glosso.app.tutor.TutorSession
 import com.glosso.app.tutor.TutorStore
@@ -141,7 +145,8 @@ internal fun TutorChatStep(
                 )
             }
         }
-        ui.voiceNote?.let { why ->
+        // Once the day is over the voice having run out first is old news.
+        ui.voiceNote?.takeIf { !rest }?.let { why ->
             val used = why == TutorProblem.OUT_FOR_TODAY || why == TutorProblem.VOICE_RESTING
             Note(stringResource(if (used) Res.string.tutor_voice_used else Res.string.tutor_voice_failed))
         }
@@ -279,7 +284,17 @@ internal fun TutorRest(problem: TutorProblem?, allowance: TutorAllowance?, optio
                     color = MaterialTheme.colorScheme.onSurface,
                 )
             }
-            QuietTextButton(stringResource(Res.string.tutor_rest_more), onClick = options)
+            Text(
+                stringResource(Res.string.tutor_rest_more),
+                Modifier.padding(top = Space.x8),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            // Both lead to the tutor's options, where the key is entered and the store's own prices are shown.
+            HubRow(Icons.Outlined.Key, stringResource(Res.string.tutor_own_key), stringResource(Res.string.tutor_own_key_about), options)
+            if (TutorPro.offered) {
+                HubRow(Icons.Outlined.WorkspacePremium, stringResource(Res.string.tutor_pro), stringResource(Res.string.tutor_pro_about), options)
+            }
         }
     }
 }

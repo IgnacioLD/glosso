@@ -16,7 +16,7 @@
     <string name="tutor_work_on">ما تحتاج إلى التدرّب عليه</string>
     <string name="tutor_done">لقد أنهيت المحادثة.</string>
     <string name="tutor_options">خيارات المدرّس</string>
-    <string name="tutor_goal_card">أنجز مراجعة اليوم وخطوة واحدة من وحدتك لتفتح أدوارًا إضافية اليوم: %1$d.</string>
+    <string name="tutor_goal_card">أنجز مراجعة اليوم وخطوة واحدة من وحدتك لتفتح %1$d من الأدوار الإضافية اليوم.</string>
     <string name="tutor_rest_title">هذا كل شيء لليوم</string>
     <string name="tutor_rest_body">يعود المدرّس الساعة %1$s. بقية الدورة مفتوحة كما هي دائمًا.</string>
     <string name="tutor_resting_body">المدرّس يستريح حتى الساعة %1$s. بقية الدورة مفتوحة كما هي دائمًا.</string>

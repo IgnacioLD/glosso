@@ -178,6 +178,7 @@ android {
 
     buildTypes {
         debug {
+            applicationIdSuffix = ".tutortest" // TEMP-EMULATOR
             // Upgrade testing: sign the debuggable build with the published release
             // key so it can be installed *over* glosso-studio and inspected with
             // `run-as me.shirobyte42.glosso`. Off by default so ordinary debug

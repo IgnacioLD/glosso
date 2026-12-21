@@ -137,6 +137,8 @@ class TutorSession(
                     chat = if (resumed) it.chat.copy(problem = null) else it.chat,
                     allowance = allowance,
                     cloudVoice = answer.value.cloudVoice ?: it.cloudVoice,
+                    // The voice may have been turned on or off in the options meanwhile.
+                    talking = it.voiceNote == null && TutorStore.settings.value.voiceOn && (answer.value.cloudVoice?.allowance?.remaining ?: 0) > 0,
                 )
             }
         }
