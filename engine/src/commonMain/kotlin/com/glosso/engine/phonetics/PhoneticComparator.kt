@@ -1948,7 +1948,7 @@ object PhoneticComparator {
      * was trained on. English is the only pack today; the same symbols recur in
      * the eSpeak inventories of other languages.
      */
-    private val DIPHTHONGS = setOf("aɪ", "eɪ", "oʊ", "aʊ", "ɔɪ")
+    internal val DIPHTHONGS = setOf("aɪ", "eɪ", "oʊ", "aʊ", "ɔɪ")
 
     private fun getSimilarity(p1: String, p2: String, profile: ScoringProfile): Double {
         if (p1 == p2) return 1.0
