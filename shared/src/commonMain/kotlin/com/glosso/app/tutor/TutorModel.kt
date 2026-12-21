@@ -148,6 +148,9 @@ enum class TutorProblem {
     TOO_LONG,
     NOT_HEARD,
 
+    /** A tap on the microphone, which is held while speaking (the app's own, never the server's). */
+    HOLD_TO_TALK,
+
     /** Today's turns (or today's cloud voice) are used. */
     OUT_FOR_TODAY,
 

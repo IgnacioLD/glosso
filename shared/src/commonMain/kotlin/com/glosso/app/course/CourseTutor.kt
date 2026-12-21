@@ -1,6 +1,11 @@
 package com.glosso.app.course
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,7 +18,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.WorkspacePremium
 import androidx.compose.material3.CircularProgressIndicator
@@ -28,8 +32,16 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.LayoutDirection
@@ -50,6 +62,7 @@ import com.glosso.app.designsystem.Space
 import com.glosso.app.glossoTextFieldColors
 import com.glosso.app.platform.epochDayAt
 import com.glosso.app.platform.formatTimeOfDay
+import com.glosso.app.rememberHoldToTalk
 import com.glosso.app.rememberMicAction
 import com.glosso.app.resources.*
 import com.glosso.app.tutor.Chat
@@ -93,6 +106,7 @@ internal fun problemText(problem: TutorProblem): StringResource = when (problem)
     TutorProblem.SLOW_DOWN -> Res.string.tutor_slow_down
     TutorProblem.UNKNOWN_UNIT -> Res.string.tutor_unknown_unit
     TutorProblem.NOT_HEARD -> Res.string.tutor_not_heard
+    TutorProblem.HOLD_TO_TALK -> Res.string.tutor_hold_to_talk
     TutorProblem.TOO_LONG -> Res.string.tutor_too_long
     TutorProblem.KEY_REJECTED -> Res.string.tutor_key_rejected
     TutorProblem.NO_CREDIT -> Res.string.tutor_no_credit
@@ -304,6 +318,7 @@ internal fun TutorRest(problem: TutorProblem?, allowance: TutorAllowance?, optio
 private fun TutorInput(tutor: TutorSession, ui: TutorUi) {
     val chat = ui.chat
     val mic = rememberMicAction { tutor.talk() }
+    val hold = rememberHoldToTalk(tutor::hold)
     BottomActionBar {
         Row(horizontalArrangement = Arrangement.spacedBy(Space.x8), verticalAlignment = Alignment.CenterVertically) {
             if (ui.recording) {
@@ -313,7 +328,6 @@ private fun TutorInput(tutor: TutorSession, ui: TutorUi) {
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
-                RoundAction(Icons.Filled.Stop, stringResource(Res.string.tutor_talk_stop), enabled = true, onClick = mic.onMic)
             } else {
                 OutlinedTextField(
                     value = chat.draft,
@@ -328,13 +342,51 @@ private fun TutorInput(tutor: TutorSession, ui: TutorUi) {
                     textStyle = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.weight(1f).onEnter { tutor.send() },
                 )
-                if (ui.talking && chat.draft.isBlank()) {
-                    RoundAction(Icons.Filled.Mic, stringResource(Res.string.tutor_talk), enabled = !chat.waiting, onClick = mic.onMic)
-                } else {
-                    RoundAction(Icons.AutoMirrored.Filled.Send, stringResource(Res.string.tutor_send), enabled = chat.canSend) { tutor.send() }
-                }
+            }
+            // One call site whether recording or not, so the press that started a turn is the one let go.
+            if (ui.recording || (ui.talking && chat.draft.isBlank())) {
+                TalkButton(
+                    down = ui.recording,
+                    label = stringResource(if (ui.recording) Res.string.tutor_talk_stop else Res.string.tutor_talk),
+                    enabled = ui.recording || !chat.waiting,
+                    onHold = hold,
+                    onToggle = mic.onMic,
+                )
+            } else {
+                RoundAction(Icons.AutoMirrored.Filled.Send, stringResource(Res.string.tutor_send), enabled = chat.canSend) { tutor.send() }
             }
         }
+    }
+}
+
+/** Hold to talk, let go to send. TalkBack cannot hold: there a double tap starts the turn and the next one sends it. */
+@Composable
+private fun TalkButton(down: Boolean, label: String, enabled: Boolean, onHold: (Boolean) -> Unit, onToggle: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Box(
+        Modifier.size(Sizes.touch).clip(CircleShape)
+            .background(if (!enabled) colors.onSurface.copy(alpha = 0.12f) else if (down) colors.error else colors.primary)
+            .semantics {
+                role = Role.Button
+                contentDescription = label
+                if (enabled) onClick { onToggle(); true } else disabled()
+            }
+            .pointerInput(enabled) {
+                if (!enabled) return@pointerInput
+                awaitEachGesture {
+                    awaitFirstDown()
+                    onHold(true)
+                    waitForUpOrCancellation()
+                    onHold(false)
+                }
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            Icons.Filled.Mic,
+            contentDescription = null,
+            tint = if (!enabled) colors.onSurface.copy(alpha = 0.38f) else if (down) colors.onError else colors.onPrimary,
+        )
     }
 }
 

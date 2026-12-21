@@ -7,7 +7,8 @@
     <string name="tutor_send">إرسال</string>
     <string name="tutor_talk">تحدّث</string>
     <string name="tutor_talk_stop">إيقاف وإرسال</string>
-    <string name="tutor_listening">أستمع إليك. اضغط الزر عندما تنتهي.</string>
+    <string name="tutor_listening">أستمع إليك. اترك الزر عندما تنتهي.</string>
+    <string name="tutor_hold_to_talk">اضغط مطولًا على الميكروفون أثناء حديثك.</string>
     <string name="tutor_thinking">المدرّس يجيب</string>
     <string name="tutor_correction">طريقة أفضل لقولها</string>
     <string name="tutor_turns_left">الأدوار المتبقية اليوم: %1$d</string>

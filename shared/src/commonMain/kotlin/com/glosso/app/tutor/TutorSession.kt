@@ -3,6 +3,7 @@ package com.glosso.app.tutor
 import com.glosso.app.api.GlossoApi
 import com.glosso.app.audio.AudioRecorder
 import com.glosso.app.platform.ioDispatcher
+import com.glosso.engine.phonetics.SpeechGate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -54,6 +55,8 @@ class TutorSession(
     private val goals: () -> Int,
     /** Plays the tutor's spoken reply (MP3). */
     private val speak: (ByteArray) -> Unit,
+    /** Stops the tutor's reply, if it is still playing. */
+    private val hush: () -> Unit = {},
 ) {
     private data class Mission(val course: String, val native: String, val unit: String)
 
@@ -187,11 +190,17 @@ class TutorSession(
         _ui.value = TutorUi(TutorStage.RECORDED, allowance = allowance, ownKey = _ui.value.ownKey, rest = rest)
     }
 
-    /** The microphone: a tap starts the learner's turn, the next one ends it and sends it. */
-    fun talk() {
+    /** The microphone as a toggle (TalkBack, where holding is not possible): starts the learner's turn, or ends and sends it. */
+    fun talk() = if (_ui.value.recording) endTalk() else startTalk()
+
+    /** Hold to talk: the learner presses (true) or lets go (false). */
+    fun hold(down: Boolean) = if (down) startTalk() else endTalk()
+
+    private fun startTalk() {
         val now = _ui.value
-        if (now.recording) return endTalk()
-        if (!now.talking || now.chat.waiting || now.chat.done || now.chat.lines.isEmpty()) return
+        if (now.recording || !now.talking || now.chat.waiting || now.chat.done || now.chat.lines.isEmpty()) return
+        // The tutor stops talking first, so the microphone never hears it.
+        hush()
         if (runCatching { recorder.start() }.isFailure) return voiceStopped(TutorProblem.VOICE_UNAVAILABLE)
         _ui.update { it.copy(recording = true, chat = it.chat.copy(problem = null)) }
         val limit = (now.cloudVoice?.maxSeconds ?: 20) * 1000L - TALK_MARGIN_MS
@@ -208,7 +217,13 @@ class TutorSession(
             talkLimit?.cancel()
             val wav = withContext(ioDispatcher) { runCatching { recorder.stop() }.getOrNull() }
                 ?: return@launch voiceStopped(TutorProblem.VOICE_UNAVAILABLE)
-            voiceTurn(withContext(ioDispatcher) { Base64.encode(wav) })
+            when (heard(wav)) {
+                // A press let go at once is a tap, not a turn: the learner is shown how the microphone works.
+                Heard.TOO_SHORT -> _ui.update { it.copy(chat = it.chat.copy(problem = TutorProblem.HOLD_TO_TALK)) }
+                // Nothing said: not sent, so it costs neither a turn nor voice.
+                Heard.SILENT -> _ui.update { it.copy(chat = it.chat.copy(problem = TutorProblem.NOT_HEARD)) }
+                Heard.SPEECH -> voiceTurn(withContext(ioDispatcher) { Base64.encode(wav) })
+            }
         }
     }
 
@@ -277,7 +292,22 @@ class TutorSession(
         _ui.update { it.copy(recording = false) }
     }
 
+    private enum class Heard { TOO_SHORT, SILENT, SPEECH }
+
+    /** Reads the recorder's WAV (a 44-byte header, then 16-bit samples) with the scorer's own thresholds. */
+    private fun heard(wav: ByteArray): Heard {
+        val count = (wav.size - WAV_HEADER) / 2
+        if (SpeechGate.isTooShort(count)) return Heard.TOO_SHORT
+        val pcm = FloatArray(count) { i ->
+            val at = WAV_HEADER + 2 * i
+            ((wav[at].toInt() and 0xFF) or (wav[at + 1].toInt() shl 8)).toShort() / 32768f
+        }
+        return if (SpeechGate.isTooQuiet(SpeechGate.rms(pcm))) Heard.SILENT else Heard.SPEECH
+    }
+
     private companion object {
+        const val WAV_HEADER = 44
+
         /** Stops a little before the server's limit, so the recording it gets is never over it. */
         const val TALK_MARGIN_MS = 500L
 

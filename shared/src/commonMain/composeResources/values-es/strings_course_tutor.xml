@@ -7,7 +7,8 @@
     <string name="tutor_send">Enviar</string>
     <string name="tutor_talk">Hablar</string>
     <string name="tutor_talk_stop">Parar y enviar</string>
-    <string name="tutor_listening">Te escucho. Toca el botón cuando termines.</string>
+    <string name="tutor_listening">Te escucho. Suelta el botón cuando termines.</string>
+    <string name="tutor_hold_to_talk">Mantén pulsado el micrófono mientras hablas.</string>
     <string name="tutor_thinking">El tutor está respondiendo</string>
     <string name="tutor_correction">Una forma mejor de decirlo</string>
     <string name="tutor_turns_left">Turnos que te quedan hoy: %1$d</string>

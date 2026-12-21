@@ -7,7 +7,8 @@
     <string name="tutor_send">Отправить</string>
     <string name="tutor_talk">Говорить</string>
     <string name="tutor_talk_stop">Остановить и отправить</string>
-    <string name="tutor_listening">Слушаю. Нажмите кнопку, когда закончите.</string>
+    <string name="tutor_listening">Слушаю. Отпустите кнопку, когда закончите.</string>
+    <string name="tutor_hold_to_talk">Удерживайте микрофон, пока говорите.</string>
     <string name="tutor_thinking">Репетитор отвечает</string>
     <string name="tutor_correction">Как сказать лучше</string>
     <string name="tutor_turns_left">Осталось реплик на сегодня: %1$d</string>

@@ -20,8 +20,8 @@ data class TutorSettings(
     val ownKey: Boolean = false,
     /** The last day (ISO date) of the Pro pass, or null. */
     val proUntil: String? = null,
-    /** The learner chose to talk aloud through the cloud voice. */
-    val voiceOn: Boolean = false,
+    /** The tutor speaks and the microphone is offered, where the server has a voice. On until the learner turns it off: nothing is recorded before they tap the microphone. */
+    val voiceOn: Boolean = true,
     /** Ids from the server's lists; "" is the server's default. */
     val voice: String = "",
     val listener: String = "",
@@ -71,7 +71,7 @@ object TutorStore {
             on = store.getBoolean(ON, false),
             ownKey = secret(OWN_KEY) != null,
             proUntil = store.getString(PRO_UNTIL)?.takeIf { secret(PRO_CODE) != null },
-            voiceOn = store.getBoolean(VOICE_ON, false),
+            voiceOn = store.getBoolean(VOICE_ON, true),
             voice = store.getString(VOICE).orEmpty(),
             listener = store.getString(LISTENER).orEmpty(),
         )

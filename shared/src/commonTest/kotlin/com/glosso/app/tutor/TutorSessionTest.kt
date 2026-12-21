@@ -1,6 +1,7 @@
 package com.glosso.app.tutor
 
 import com.glosso.app.audio.AudioRecorder
+import com.glosso.app.audio.Wav
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.respondError
@@ -29,12 +30,30 @@ class TutorSessionTest {
 
     private val spoken = mutableListOf<ByteArray>()
 
+    /** The voice is on by default: these tests are written conversations unless one turns it on. */
+    private fun freshTutorStore() = com.glosso.app.tutor.freshTutorStore().also { TutorStore.setVoiceOn(false) }
+
     private fun TestScope.session(
         seen: MutableList<HttpRequestData> = mutableListOf(),
         openRouter: MockEngine = MockEngine { error("OpenRouter must not be called") },
         goals: Int = 0,
+        mic: AudioRecorder = NoMicrophone,
         server: io.ktor.client.engine.mock.MockRequestHandleScope.(HttpRequestData) -> io.ktor.client.request.HttpResponseData,
-    ) = TutorSession(this, glossoApi(seen, server), OpenRouter(openRouter), NoMicrophone, { goals }) { spoken += it }
+    ) = TutorSession(this, glossoApi(seen, server), OpenRouter(openRouter), mic, { goals }, { spoken += it }, { hushed++ })
+
+    private var hushed = 0
+
+    /** Hands back the next of [takes], each so many 16 kHz samples of a tone this loud (0 is silence). */
+    private class Takes(vararg takes: Pair<Int, Float>) : AudioRecorder {
+        private val left = takes.toMutableList()
+        override val amplitude = 0f
+        override fun start() = Unit
+        override fun stop(): ByteArray {
+            val (samples, loudness) = left.removeAt(0)
+            val tone = ShortArray(samples) { (loudness * 32767 * kotlin.math.sin(it * 0.2)).toInt().toShort() }
+            return Wav.pcm16Mono(Wav.bytesOf(tone))
+        }
+    }
 
     private fun HttpRequestData.path() = url.encodedPath
 
@@ -217,6 +236,40 @@ class TutorSessionTest {
         assertNull(ui.voiceNote)
         assertEquals(19_000, ui.cloudVoice?.allowance?.remaining)
         assertEquals(listOf(7.toByte(), 7.toByte()), spoken.single().toList())
+    }
+
+    @Test
+    fun aHeldMicrophoneHushesTheTutorAndSendsOnlyWhatWasSaid() = runTest {
+        freshTutorStore()
+        TutorStore.setVoiceOn(true)
+        val seen = mutableListOf<HttpRequestData>()
+        val takes = Takes(1_600 to 0.5f, 16_000 to 0f, 16_000 to 0.5f)
+        val session = session(seen, mic = takes) { request ->
+            if (request.path() == "/v1/tutor") {
+                json(STATUS)
+            } else {
+                respond(byteArrayOf(7, 7), HttpStatusCode.OK, headersOf("X-Tutor-Turn" to listOf(voiceTurn(null)), HttpHeaders.ContentType to listOf("audio/mpeg")))
+            }
+        }
+        session.open("en", "es", "a1-u01")
+        session.settled()
+
+        session.hold(true)
+        assertTrue(session.ui.value.recording)
+        assertEquals(1, hushed, "the tutor stops talking before the microphone opens")
+        session.hold(false)
+        assertEquals(TutorProblem.HOLD_TO_TALK, session.ui.first { it.chat.problem != null }.chat.problem, "a tap shows how to talk")
+
+        session.hold(true)
+        session.hold(false)
+        assertEquals(TutorProblem.NOT_HEARD, session.ui.first { it.chat.problem == TutorProblem.NOT_HEARD }.chat.problem)
+        assertEquals(2, seen.size, "neither the tap nor the silence was sent")
+
+        session.hold(true)
+        session.hold(false)
+        session.ui.first { it.chat.lines.size > 1 && !it.chat.waiting }
+        assertEquals("/v1/tutor/voice", seen[2].path())
+        assertFalse("\"audioBase64\":\"\"" in (seen[2].body as TextContent).text)
     }
 
     @Test

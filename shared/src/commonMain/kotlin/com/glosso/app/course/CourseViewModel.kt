@@ -151,7 +151,7 @@ class CourseViewModel(private val services: AppServices) : ViewModel() {
     val state: StateFlow<CourseState> = _state.asStateFlow()
 
     /** The conversation of the mission step ([openTutor]). */
-    val tutor = TutorSession(viewModelScope, api, OpenRouter(), platformRecorder(), { tutorGoalsDone(_state.value.outline?.asksWords ?: true) }, ::speakTutor)
+    val tutor = TutorSession(viewModelScope, api, OpenRouter(), platformRecorder(), { tutorGoalsDone(_state.value.outline?.asksWords ?: true) }, ::speakTutor, engine.player::stop)
 
     val done: StateFlow<Set<String>> get() = CourseProgress.done
 

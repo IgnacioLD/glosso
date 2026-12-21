@@ -33,3 +33,30 @@ fun rememberMicAction(onToggle: () -> Unit): MicAction {
         permissionDenied = denied,
     )
 }
+
+/**
+ * Hold to talk with the same permission flow: a press without the permission asks for it (the
+ * learner presses again once it is given), a press with it talks until it is let go.
+ */
+@Composable
+fun rememberHoldToTalk(onHold: (Boolean) -> Unit): (Boolean) -> Unit {
+    val haptics = rememberHaptics()
+    val permission = rememberPermissionRequest(AppPermission.MICROPHONE) { granted ->
+        if (!granted) Analytics.track("mic_permission_denied", mapOf("flow" to "tutor"))
+    }
+    val pressed = remember { booleanArrayOf(false) }
+    return { down ->
+        when {
+            down && !permission.isGranted() -> permission.request()
+            down -> {
+                pressed[0] = true
+                haptics.press()
+                onHold(true)
+            }
+            pressed[0] -> {
+                pressed[0] = false
+                onHold(false)
+            }
+        }
+    }
+}

@@ -7,7 +7,8 @@
     <string name="tutor_send">भेजें</string>
     <string name="tutor_talk">बोलें</string>
     <string name="tutor_talk_stop">रोकें और भेजें</string>
-    <string name="tutor_listening">सुन रहा हूँ। बात पूरी होने पर बटन दबाएँ।</string>
+    <string name="tutor_listening">सुन रहा हूँ। बात पूरी होने पर बटन छोड़ दें।</string>
+    <string name="tutor_hold_to_talk">बोलते समय माइक्रोफ़ोन को दबाए रखें।</string>
     <string name="tutor_thinking">ट्यूटर जवाब दे रहा है</string>
     <string name="tutor_correction">इसे कहने का बेहतर तरीका</string>
     <string name="tutor_turns_left">आज बची हुई बारियाँ: %1$d</string>
