@@ -424,6 +424,10 @@ internal fun VocabularyScreen(vm: CourseViewModel, onBack: () -> Unit) {
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                        if (outline?.asksWords != false) {
+                            Spacer(Modifier.height(Space.x20))
+                            PrimaryButton(stringResource(Res.string.course_today_unit), onClick = onBack)
+                        }
                     } else {
                         Text(
                             stringResource(Res.string.vocab_met, words.size) + " · " +
@@ -546,18 +550,20 @@ private fun unitLabel(outline: CourseOutline?, id: String): String? {
 
 @Composable
 private fun WordRow(entry: VocabEntry, unit: String?, onClick: () -> Unit) {
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = Sizes.touch)
-            .clip(RoundedCornerShape(Radius.m))
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(vertical = Space.x12),
-        verticalArrangement = Arrangement.spacedBy(Space.x2),
+    Surface(
+        color = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(Radius.l),
+        border = cardBorder(),
+        modifier = Modifier.fillMaxWidth().padding(top = Space.x8),
     ) {
-        Text(entry.item.id, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-        entry.meaning?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface) }
-        unit?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        Column(
+            Modifier.heightIn(min = Sizes.touch).clickable(role = Role.Button, onClick = onClick).padding(horizontal = Space.x16, vertical = Space.x12),
+            verticalArrangement = Arrangement.spacedBy(Space.x2),
+        ) {
+            Text(entry.item.id, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+            entry.meaning?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            unit?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = GlossoColors.accentText, modifier = Modifier.padding(top = Space.x2)) }
+        }
     }
 }
 
