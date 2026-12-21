@@ -36,22 +36,46 @@ class CourseSyncStorageTest {
     fun reset() {
         CourseReview.onChange = {}
         CourseProgress.onChange = {}
+        CourseProgress.now = { System.currentTimeMillis() / 1000 }
     }
 
     @Test
-    fun `progress merged in from another device is stored and never shrinks what was here`() {
+    fun `progress merged in from another device is stored and the start chosen last stands`() {
         newProcess()
-        CourseProgress.place("A2")
+        var clock = 1_000L
+        CourseProgress.now = { clock }
+        CourseProgress.place("B1")
         CourseProgress.complete("a2-u01", "story")
 
-        val merged = CourseProgress.mergeIn(CourseProgressState(setOf("a1-u01:story"), start = "A1", startUnit = "a2-u03"))
+        // An older placement elsewhere, with a jump: the steps come in, the start does not.
+        val kept = CourseProgress.mergeIn(CourseProgressState(setOf("a1-u01:story"), start = "C1", startUnit = "c1-u03", placedAt = 500))
+        assertEquals(CourseProgressState(setOf("a1-u01:story", "a2-u01:story"), "B1", null, 1_000), kept)
 
-        assertEquals(CourseProgressState(setOf("a1-u01:story", "a2-u01:story"), "A2", "a2-u03"), merged)
+        // A retake on the other device, later and lower: it stands here too, and after the app is closed.
+        val retaken = CourseProgress.mergeIn(CourseProgressState(start = "A2", startUnit = "a2-u03", placedAt = 2_000))
+        assertEquals(CourseProgressState(setOf("a1-u01:story", "a2-u01:story"), "A2", "a2-u03", 2_000), retaken)
         newProcess()
         assertEquals(setOf("a1-u01:story", "a2-u01:story"), CourseProgress.done.value)
         assertEquals("A2" to "a2-u03", CourseProgress.start.value to CourseProgress.startUnit.value)
         // A blank device on the other side changes nothing.
-        assertEquals(merged, CourseProgress.mergeIn(CourseProgressState()))
+        assertEquals(retaken, CourseProgress.mergeIn(CourseProgressState()))
+
+        // A retake here places lower and drops the jump: that is what goes to the other devices.
+        clock = 3_000
+        CourseProgress.place("A1")
+        assertEquals(CourseProgressState(setOf("a1-u01:story", "a2-u01:story"), "A1", null, 3_000), CourseProgress.mergeIn(retaken))
+        // A start the app filled in by itself carries no time.
+        CourseProgress.place("A1", chosen = false)
+        assertEquals("A2", CourseProgress.mergeIn(retaken).start)
+    }
+
+    @Test
+    fun `an install from before placements had a time keeps its start`() {
+        app.getSharedPreferences(CourseProgress.FILE, Context.MODE_PRIVATE).edit()
+            .putString(CourseProgress.KEY, "a1-u01:story").putString(CourseProgress.START, "A2").putString(CourseProgress.START_UNIT, "a2-u02").commit()
+        newProcess()
+
+        assertEquals(CourseProgressState(setOf("a1-u01:story"), "A2", "a2-u02", 0), CourseProgress.mergeIn(CourseProgressState()))
     }
 
     @Test

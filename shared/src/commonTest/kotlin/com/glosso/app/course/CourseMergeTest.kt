@@ -26,23 +26,55 @@ class CourseMergeTest {
     }
 
     @Test
-    fun `a start level moved forward on one device is not moved back by the other`() {
-        assertEquals("B1", both(CourseProgressState(start = "B1"), CourseProgressState(start = "A2")).start)
-        assertEquals("B1", both(CourseProgressState(start = "A1"), CourseProgressState(start = "B1")).start)
-        assertEquals("A2", both(CourseProgressState(start = "A2"), CourseProgressState()).start)
-        assertEquals(null, both(CourseProgressState(), CourseProgressState()).start)
-        // A level this app does not know never beats one it does.
-        assertEquals("A1", both(CourseProgressState(start = "A1"), CourseProgressState(start = "Z9")).start)
+    fun `the start chosen last stands on both devices even when it is lower`() {
+        val placed = CourseProgressState(start = "B1", startUnit = "b1-u04", placedAt = 100)
+        // A retake on the other device, later, that places the learner lower: level and jump go together.
+        val retaken = CourseProgressState(start = "A2", placedAt = 200)
+        assertEquals(retaken, both(placed, retaken))
+        // And a jump made after that stands in its turn.
+        val jumped = CourseProgressState(start = "A2", startUnit = "a2-u05", placedAt = 300)
+        assertEquals(jumped, both(retaken, jumped))
+        assertEquals(jumped, both(placed, jumped))
     }
 
     @Test
-    fun `a jump made on one device is not taken back by the other`() {
-        assertEquals("a2-u03", both(CourseProgressState(startUnit = "a2-u03"), CourseProgressState(startUnit = "a1-u09")).startUnit)
-        assertEquals("b1-u01", both(CourseProgressState(startUnit = "a2-u12"), CourseProgressState(startUnit = "b1-u01")).startUnit)
-        assertEquals("a1-u04", both(CourseProgressState(startUnit = "a1-u04"), CourseProgressState()).startUnit)
-        // Level and jump each keep their furthest, whichever device they came from.
-        val merged = both(CourseProgressState(start = "A2", startUnit = "a1-u04"), CourseProgressState(start = "A1", startUnit = "a2-u05"))
-        assertEquals("A2" to "a2-u05", merged.start to merged.startUnit)
+    fun `a start nobody chose or from before placements had a time yields to one that was chosen`() {
+        val chosen = CourseProgressState(start = "A2", placedAt = 100)
+        // A new phone whose onboarding was skipped starts at A1 with no time: signing in does not drag the account there.
+        assertEquals("A2", both(CourseProgressState(start = "A1"), chosen).start)
+        assertEquals("A2", both(CourseProgressState(start = "C1", startUnit = "c1-u02"), chosen).start)
+        assertEquals(chosen, both(CourseProgressState(), chosen))
+        // Two old records: every device picks the same one, the further.
+        val old = both(CourseProgressState(start = "A2", startUnit = "a2-u03"), CourseProgressState(start = "B1"))
+        assertEquals("B1" to null, old.start to old.startUnit)
+        assertEquals("a2-u05", both(CourseProgressState(start = "A2", startUnit = "a2-u03"), CourseProgressState(start = "A2", startUnit = "a2-u05")).startUnit)
+        assertEquals(null, both(CourseProgressState(), CourseProgressState()).start)
+    }
+
+    @Test
+    fun `any order of merging any starts gives the same result and steps only add up`() {
+        val states = listOf(
+            CourseProgressState(setOf("a1-u01:story"), "B1", "b1-u04", 100),
+            CourseProgressState(setOf("a1-u02:story"), "A2", null, 200),
+            CourseProgressState(setOf("a1-u03:story"), "A2", "a2-u05", 200),
+            CourseProgressState(setOf("a1-u04:story"), "C1"),
+            CourseProgressState(setOf("a1-u05:story")),
+            CourseProgressState(emptySet(), "A1", null, 200),
+        )
+        for (a in states) for (b in states) for (c in states) {
+            assertEquals(mergeCourseProgress(mergeCourseProgress(a, b), c), mergeCourseProgress(a, mergeCourseProgress(b, c)), "grouping matters for $a, $b, $c")
+            assertEquals(mergeCourseProgress(a, b), mergeCourseProgress(b, a))
+        }
+        val all = states.reduce(::mergeCourseProgress)
+        assertEquals(all, states.reversed().reduce(::mergeCourseProgress))
+        assertEquals(5, all.done.size)
+        assertEquals(Triple("A2", "a2-u05", 200L), Triple(all.start, all.startUnit, all.placedAt))
+    }
+
+    @Test
+    fun `a record from before placements had a time still reads`() {
+        val old = kotlinx.serialization.json.Json.decodeFromString<CourseProgressState>("""{"done":["a1-u01:story"],"start":"A2","startUnit":"a2-u02"}""")
+        assertEquals(CourseProgressState(setOf("a1-u01:story"), "A2", "a2-u02", placedAt = 0), old)
     }
 
     private val day = 20_000L
@@ -184,6 +216,7 @@ class CourseMergeTest {
         CourseReview.now = { 0 }
         CourseReview.onChange = {}
         CourseProgress.onChange = {}
+        CourseProgress.now = { 0 }
     }
 
     @Test
