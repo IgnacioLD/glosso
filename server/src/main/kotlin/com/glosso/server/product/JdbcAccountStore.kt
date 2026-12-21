@@ -369,6 +369,17 @@ class JdbcAccountStore(private val dataSource: DataSource) : AccountStore {
                 where a.user_id = :account and a.provider = p.provider
             )
             """,
+            // The placeholder was an account of its own (another provider): its
+            // devices stay signed in, now to the merged account.
+            "update glosso.account_sessions set user_id = :account where user_id = :placeholder",
+            // Record bodies are opaque here; where both sides hold one the account's
+            // stays and the placeholder's devices merge theirs in on their next sync.
+            """
+            update glosso.sync_records p set user_id = :account
+            where p.user_id = :placeholder and not exists (
+                select 1 from glosso.sync_records a where a.user_id = :account and a.name = p.name
+            )
+            """,
             // Beta Founder is a permanent status: the union of both sides.
             """
             update glosso.users a

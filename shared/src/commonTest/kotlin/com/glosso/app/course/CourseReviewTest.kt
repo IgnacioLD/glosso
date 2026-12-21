@@ -115,14 +115,19 @@ class CourseReviewTest {
         // The tag has no more exercises to give.
         assertEquals(3, answered(items, items[0], correct = false, unit = content, today = today + 3).size)
 
-        // Answered right three times in a row, an exercise fades out.
+        // Answered right three times in a row, an exercise fades out: it stays, retired, and is never due.
         var one = listOf(items[1])
         var day = today + 2
         repeat(GRAMMAR_STEPS - 1) {
             one = answered(one, one.single(), correct = true, unit = content, today = day)
             day = one.single().due
         }
-        assertTrue(answered(one, one.single(), correct = true, unit = content, today = day).isEmpty())
+        val faded = answered(one, one.single(), correct = true, unit = content, today = day)
+        assertTrue(faded.single().retired)
+        assertTrue(dueItems(faded, day + 10_000).isEmpty())
+        assertNull(nextDue(faded, day))
+        // Failed again in practice, it is back tomorrow.
+        assertEquals(day + 1, failedInPractice(faded, "a1-u01", (content.exercises + content.extra).first { it.id == faded.single().id }, day).single().due)
     }
 
     @Test

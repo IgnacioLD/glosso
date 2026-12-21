@@ -57,6 +57,29 @@ class ContentRetryTest {
     }
 
     @Test
+    fun aRequestThatGetsNoAnswerIsSentOnce() = runTest {
+        var calls = 0
+        val engine = MockEngine {
+            calls++
+            throw IllegalStateException("connection reset")
+        }
+        val scope = object : ContentScope {
+            override val language = "en"
+            override val accent = "en-GB"
+            override val authoredAccent = "en-GB"
+            override val uiLanguage = "en"
+        }
+        val api = GlossoApi({ "http://test" }, engine, null, AssetVersionStore.None, "", { null }, { false }, scope)
+
+        // A post may have reached the server: sending it again could score or sign in twice.
+        assertFailsWith<IllegalStateException> { api.syncPush(emptyMap()) }
+        assertEquals(1, calls)
+        // And no connection must show as offline at once, not after two more tries.
+        assertFailsWith<IllegalStateException> { api.syncPull() }
+        assertEquals(2, calls)
+    }
+
+    @Test
     fun aClientErrorIsNotRetried() = runTest {
         val (api, calls) = api(HttpStatusCode.NotFound)
         assertFailsWith<Exception> { api.lessons() }

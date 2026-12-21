@@ -611,13 +611,9 @@
     <string name="settings_account">अकाउंट</string>
     <string name="settings_recovery">फ़ोन बदलें</string>
     <string name="settings_recovery_subtitle">अपना अकाउंट नए फ़ोन पर ले जाएँ</string>
-    <string name="recovery_title">फ़ोन बदलें</string>
     <string name="recovery_intro">अपने अकाउंट को Google से लिंक करें, ताकि वह आपके साथ नए फ़ोन पर आ सके।</string>
-    <string name="google_section">अपने Google अकाउंट से</string>
-    <string name="google_desc">इस फ़ोन पर मौजूद कोई Google अकाउंट चुनें, पासवर्ड की ज़रूरत नहीं। नए फ़ोन पर उसी अकाउंट से यही करें।</string>
     <string name="google_linked">%1$s से लिंक है। नए फ़ोन पर इसी अकाउंट से साइन इन करें।</string>
     <string name="google_continue">Google के साथ जारी रखें</string>
-    <string name="google_privacy">हम सिर्फ़ वह ID रखते हैं जो Google आपके अकाउंट को देता है, आपका ईमेल या नाम नहीं। Gmail या Drive का कोई एक्सेस नहीं।</string>
     <string name="google_success">हो गया। आपका अकाउंट अब आपके Google अकाउंट के साथ जुड़ गया है।</string>
     <string name="google_error_no_account">इस फ़ोन पर कोई Google अकाउंट नहीं है। सिस्टम सेटिंग्स में एक जोड़ें।</string>
     <string name="google_error_failed">Google से साइन इन नहीं हो सका। फिर से कोशिश करें।</string>
@@ -660,7 +656,6 @@
     <string name="usage_consent_decline">अस्वीकार करें</string>
     <string name="settings_account_delete">मेरा खाता और डेटा डिलीट करें</string>
     <string name="settings_account_delete_title">अपना खाता डिलीट करें?</string>
-    <string name="settings_account_delete_body">इससे हमारे सर्वर से आपका खाता, Google से जुड़ाव, प्रोफ़ाइल, खाते से जुड़े लाभ और इस्तेमाल का डेटा हमेशा के लिए मिट जाएगा। इसे वापस नहीं किया जा सकता। इस फ़ोन पर सहेजे गए पाठ और प्रगति ऐप अनइंस्टॉल करने तक बने रहेंगे।</string>
     <string name="settings_account_delete_confirm">डिलीट करें</string>
     <string name="settings_account_delete_cancel">रद्द करें</string>
     <string name="settings_account_deleted">आपका खाता और डेटा डिलीट कर दिया गया है।</string>

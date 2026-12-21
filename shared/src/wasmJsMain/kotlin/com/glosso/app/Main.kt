@@ -33,6 +33,7 @@ import com.glosso.app.download.WifiOnlyPreference
 import com.glosso.app.platform.PlatformContext
 import com.glosso.app.platform.platformConnectivity
 import com.glosso.app.product.ProductConfigRepository
+import com.glosso.app.sync.AccountSync
 import com.glosso.app.resources.Res
 import com.glosso.app.resources.noto_sans_mono_ipa
 import kotlinx.browser.document
@@ -129,6 +130,7 @@ private fun wire(): AppServices {
             analyticsEnabled = { Analytics.enabled.value },
             anonymousAnalytics = true,
             scope = AppContentScope,
+            session = { AccountSync.session },
         )
     }
     val connectivity = platformConnectivity(context)
@@ -160,6 +162,13 @@ private fun wire(): AppServices {
     UiLanguage.init(context)
     OnboardingStore.init(context)
     GoogleAccountStore.init(context)
+    // A browser sign-in comes back to this very page, with its one-time code in the address.
+    AccountSync.returnAddress = pageAddress()
+    AccountSync.init(context)
+    signInQuery().takeIf { "code=" in it || "error=" in it }?.let { query ->
+        AccountSync.browserReturned(query)
+        clearQuery()
+    }
     VoicePreferences.init(context)
     AccentScoringFlag.init(context)
     ProfileStore.get(context).setLanguage(LanguagePreferences.current.code)
@@ -193,3 +202,11 @@ private fun wire(): AppServices {
 }
 
 private fun visibilityState(): String = js("document.visibilityState")
+
+private fun pageAddress(): String = js("window.location.origin + window.location.pathname")
+
+private fun signInQuery(): String = js("window.location.search")
+
+private fun clearQuery() {
+    js("window.history.replaceState(null, '', window.location.pathname)")
+}

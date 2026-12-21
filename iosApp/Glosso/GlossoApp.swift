@@ -9,6 +9,8 @@ struct GlossoApp: App {
             // Compose draws edge to edge and pads itself with the safe area and
             // keyboard insets, as the Android app does with enableEdgeToEdge.
             ComposeView().ignoresSafeArea()
+                // The browser handing a sign-in back (CFBundleURLTypes in Info.plist).
+                .onOpenURL { url in MainViewControllerKt.signInReturned(url: url.absoluteString) }
         }
     }
 }

@@ -4,6 +4,7 @@ import com.glosso.app.api.ApiCache
 import com.glosso.app.api.GlossoApi
 import com.glosso.app.api.defaultHttpEngine
 import com.glosso.app.download.Downloader
+import com.glosso.app.sync.AccountSync
 import com.glosso.app.platform.KeyValueStore
 import com.glosso.app.platform.PlatformContext
 import com.glosso.app.platform.keyValueStore
@@ -150,7 +151,7 @@ private fun jsonObjectOrNull(text: String): JsonObject? =
  * Moves the app to another server. Everything that belonged to the old one is
  * dropped first, so nothing from server A is used against server B: queued
  * downloads, the HTTP cache and content version, the cached product config and
- * account, the linked Google account and unsent usage events. Downloaded lesson
+ * account, the sign-in session and the linked Google account, and unsent usage events. Downloaded lesson
  * packs are kept only when the new server publishes the exact content
  * fingerprint they were downloaded for. The learner's own progress (lessons, sounds, streak) is local and kept.
  * The scoring model is kept only if its digest is one the new server accepts.
@@ -172,10 +173,10 @@ object ServerSwitch {
         // whether it serves the same content (see keepOnly below).
         OfflineStore.setContentVersion("")
         ProductConfigRepository.forget()
-        GoogleAccountStore.forget()
         Analytics.dropPending()
         // Last, so every client resets against an already empty content version.
         ServerPreferences.set(url)
+        AccountSync.serverChanged()
         onDevice.onServerChanged()
         ProductConfigRepository.refresh()
         api.ensureAssetVersion()

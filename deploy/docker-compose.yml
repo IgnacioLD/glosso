@@ -136,6 +136,11 @@ services:
       # 6.1, docs/GOOGLE-SIGNIN.md). Sin secreto o sin client id responde 503.
       GLOSSO_ACCOUNT_SECRET: ${GLOSSO_ACCOUNT_SECRET:-}
       GLOSSO_GOOGLE_CLIENT_ID: ${GLOSSO_GOOGLE_CLIENT_ID:-}
+      # Entrar en el navegador con proveedores OpenID Connect (docs/GOOGLE-SIGNIN.md,
+      # "Entrar en el navegador"). Vacio = la app no ofrece ninguno.
+      GLOSSO_OIDC_PROVIDERS: ${GLOSSO_OIDC_PROVIDERS:-}
+      GLOSSO_PUBLIC_URL: ${GLOSSO_PUBLIC_URL:-}
+      GLOSSO_SIGNIN_RETURNS: ${GLOSSO_SIGNIN_RETURNS:-}
       # Product config (docs/PRODUCT-CONFIG-CONTRACT.md). Empty = the server's
       # safe default (ProductConfig.fromEnv). A new GLOSSO_FLAG_<NAME> is added
       # to this list.

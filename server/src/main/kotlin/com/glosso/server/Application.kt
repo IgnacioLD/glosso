@@ -115,8 +115,13 @@ import com.glosso.server.product.AccountService
 import com.glosso.server.product.AccountStore
 import com.glosso.server.product.GoogleIdTokenVerifier
 import com.glosso.server.product.GoogleSignInConfig
-import com.glosso.server.product.GoogleSignInResult
+import com.glosso.server.product.SignInResult
 import com.glosso.server.product.JdbcAccountStore
+import com.glosso.server.product.JdbcSyncStore
+import com.glosso.server.product.OidcSignIn
+import com.glosso.server.product.SyncStore
+import com.glosso.server.product.sessionOrNull
+import com.glosso.server.product.syncRoutes
 import com.glosso.server.product.ProductConfig
 import com.glosso.server.product.toResponse
 import com.glosso.server.content.ContentDb
@@ -668,6 +673,8 @@ fun Application.module(assetsDir: File) {
         accountSecret = AccountSecret.fromEnv(),
         googleVerifier = GoogleSignInConfig.verifierFromEnv(),
         tutor = TutorChat.fromEnv(assetsDir),
+        syncStore = database?.let { JdbcSyncStore(it.dataSource) },
+        oidc = OidcSignIn.fromEnv(parseCorsOrigins(System.getenv("GLOSSO_CORS_ORIGINS"))),
     )
 }
 
@@ -705,6 +712,10 @@ fun Application.module(assetsDir: File) {
  *   `GLOSSO_GOOGLE_CLIENT_ID`. Null disables Sign in with Google with a 503.
  * @param tutor the conversation tutor; production builds it when `GLOSSO_TUTOR_CHAT=1`
  *   and `OPENROUTER_API_KEY` are set. Null answers 503 on `/v1/tutor` and `/v1/tutor/chat`.
+ * @param syncStore sessions and synced state of signed-in learners; production uses
+ *   the control plane's PostgreSQL. Null signs in without a session and answers 503 on `/v1/sync`.
+ * @param oidc browser sign-in with OpenID Connect providers; production reads
+ *   `GLOSSO_OIDC_PROVIDERS`. Null offers none.
  */
 fun Application.module(
     assetsDir: File,
@@ -726,6 +737,8 @@ fun Application.module(
     accountSecret: AccountSecret? = null,
     googleVerifier: GoogleIdTokenVerifier? = null,
     tutor: TutorChat? = null,
+    syncStore: SyncStore? = null,
+    oidc: OidcSignIn? = null,
 ) {
     val state = AssetState()
     logger.info { "Tutor chat: ${if (tutor != null) "on" else "off"}; patron codes: ${if (tutor?.patronCodes != null) "on" else "off"}; cloud voice: ${if (tutor?.voice != null) "on" else "off"}" }
@@ -740,10 +753,12 @@ fun Application.module(
             it,
             accountSecret = accountSecret,
             googleVerifier = googleVerifier,
+            sync = syncStore,
         )
     }
     logger.info {
-        "Google sign-in: ${if (accountSecret != null && googleVerifier != null) "on" else "off"}"
+        "Google sign-in: ${if (accountSecret != null && googleVerifier != null) "on" else "off"}; " +
+            "browser sign-in: ${oidc?.providers?.joinToString { it.first } ?: "off"}; sync: ${if (syncStore != null) "on" else "off"}"
     }
 
     // Inference is CPU-bound and parallel runs thrash the CPU (measured: two
@@ -997,6 +1012,12 @@ fun Application.module(
             rateLimiter(limit = 10, refillPeriod = 60.seconds)
             requestKey { call -> call.clientLimitKey() }
         }
+        // A signed-in app syncs at start and a few seconds after the learner
+        // stops; a family behind one address still fits.
+        register(RateLimitName("sync")) {
+            rateLimiter(limit = 60, refillPeriod = 60.seconds)
+            requestKey { call -> call.clientLimitKey() }
+        }
         // Content is read-heavy and cacheable; a modest per-IP budget stops a
         // single client scraping the catalogue page by page (SEC-13).
         // A tutor turn is a model call: a learner speaks every few seconds at most,
@@ -1126,7 +1147,7 @@ fun Application.module(
                             HttpStatusCode.BadRequest,
                             ErrorResponse("X-Device-Id is required"),
                         )
-                    val me = withContext(Dispatchers.IO) { service.me(deviceId) }
+                    val me = withContext(Dispatchers.IO) { service.me(deviceId, call.sessionOrNull()) }
                     call.response.header(HttpHeaders.CacheControl, "no-store")
                     call.respond(me.toResponse())
                 }
@@ -1278,6 +1299,8 @@ fun Application.module(
                 }
             }
 
+            syncRoutes(accountService, syncStore, oidc)
+
             rateLimit(RateLimitName("account")) {
                 post("/auth/google/nonce") {
                     val service = accountService?.takeIf { it.googleSignInEnabled }
@@ -1315,12 +1338,12 @@ fun Application.module(
                     val result = withContext(Dispatchers.IO) { service.signInWithGoogle(deviceId, idToken) }
                     call.response.header(HttpHeaders.CacheControl, "no-store")
                     when (result) {
-                        is GoogleSignInResult.SignedIn -> call.respond(result.me.toResponse())
-                        GoogleSignInResult.InvalidToken -> call.respond(
+                        is SignInResult.SignedIn -> call.respond(result.toResponse())
+                        SignInResult.InvalidToken -> call.respond(
                             HttpStatusCode.Unauthorized,
                             ErrorResponse("Invalid Google sign-in"),
                         )
-                        GoogleSignInResult.Conflict -> call.respond(
+                        SignInResult.Conflict -> call.respond(
                             HttpStatusCode.Conflict,
                             ErrorResponse("This device is linked to another Google account"),
                         )
@@ -1343,6 +1366,9 @@ fun Application.module(
                         withContext(Dispatchers.IO) {
                             mirror?.erase(deviceId)
                             analytics?.deleteDevice(deviceId)
+                            // The signed-in account may live on another device's row: it goes too,
+                            // with its sessions and synced progress, and signs every device out.
+                            accountService?.sessionUser(call.sessionOrNull())?.let { syncStore?.deleteAccount(it) }
                             store.deleteUser(deviceId)
                         }
                     } catch (e: Exception) {

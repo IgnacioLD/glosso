@@ -592,13 +592,9 @@
     <string name="settings_account">Аккаунт</string>
     <string name="settings_recovery">Смена телефона</string>
     <string name="settings_recovery_subtitle">Перенесите аккаунт на новый телефон</string>
-    <string name="recovery_title">Смена телефона</string>
     <string name="recovery_intro">Привяжите аккаунт к Google, чтобы перенести его на новый телефон.</string>
-    <string name="google_section">Через аккаунт Google</string>
-    <string name="google_desc">Выберите один из аккаунтов Google на этом телефоне, пароли не нужны. На новом телефоне сделайте то же самое с тем же аккаунтом.</string>
     <string name="google_linked">Привязано к %1$s. На новом телефоне войдите в этот же аккаунт.</string>
     <string name="google_continue">Продолжить с Google</string>
-    <string name="google_privacy">Мы храним только идентификатор, который Google присваивает вашему аккаунту, но не адрес почты и не имя. Доступа к Gmail и Диску у нас нет.</string>
     <string name="google_success">Готово. Теперь ваш прогресс привязан к аккаунту Google.</string>
     <string name="google_error_no_account">На этом телефоне нет аккаунта Google. Добавьте его в настройках системы.</string>
     <string name="google_error_failed">Не удалось войти через Google. Попробуйте ещё раз.</string>
@@ -641,7 +637,6 @@
     <string name="usage_consent_decline">Отказаться</string>
     <string name="settings_account_delete">Удалить мой аккаунт и данные</string>
     <string name="settings_account_delete_title">Удалить аккаунт?</string>
-    <string name="settings_account_delete_body">С наших серверов будут навсегда удалены ваш аккаунт, связь с Google, профиль, преимущества, привязанные к аккаунту, и данные об использовании. Это действие нельзя отменить. Уроки и прогресс на этом телефоне сохранятся, пока вы не удалите приложение.</string>
     <string name="settings_account_delete_confirm">Удалить</string>
     <string name="settings_account_delete_cancel">Отмена</string>
     <string name="settings_account_deleted">Ваш аккаунт и данные удалены.</string>
