@@ -554,7 +554,7 @@ fun GlossoApp() {
             Box(Modifier.widthIn(max = Sizes.contentMaxWidth)) {
                 OnboardingScreen(onFinish = {
                     // A learner who skipped the level test starts from the beginning.
-                    if (CourseProgress.start.value == null) CourseProgress.place(FROM_ZERO)
+                    if (CourseProgress.start.value == null) CourseProgress.place(FROM_ZERO, chosen = false)
                     OnboardingStore.complete()
                 })
             }

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_row_title">Sauvegarde ta progression</string>
+    <string name="sync_row_subtitle">Facultatif : connecte-toi pour la garder en sécurité et sur tous tes appareils</string>
+    <string name="sync_row_signed_in">Ta progression est sauvegardée sur ton compte</string>
+    <string name="sync_intro">Si tu te connectes, la progression de ton cours et tes mots à réviser sont sauvegardés sur ton compte et te suivent sur chaque téléphone, tablette ou navigateur où tu te connectes. C'est facultatif : Glosso fonctionne pareil sans compte.</string>
+    <string name="sync_continue_with">Continuer avec %1$s</string>
+    <string name="sync_browser_note">Ça s'ouvre dans ton navigateur, puis tu reviens ici.</string>
+    <string name="sync_privacy">Glosso ne voit et ne garde jamais de mot de passe. On garde seulement l'identifiant que le fournisseur attribue à ton compte, ni ton e-mail ni ton nom, et on n'accède à rien d'autre dans ce compte.</string>
+    <string name="sync_signed_in_as">Connecté en tant que %1$s.</string>
+    <string name="sync_signed_in_with">Connecté avec %1$s.</string>
+    <string name="sync_done">C'est fait. Ta progression est maintenant sauvegardée sur ton compte.</string>
+    <string name="sync_saving">Sauvegarde…</string>
+    <string name="sync_saved_today">Progression sauvegardée aujourd'hui.</string>
+    <string name="sync_saved_on">Progression sauvegardée pour la dernière fois le %1$s.</string>
+    <string name="sync_waiting">En attente de connexion. Ta progression la plus récente est en sécurité sur cet appareil et sera sauvegardée dès que tu seras de nouveau en ligne.</string>
+    <string name="sync_sign_out">Se déconnecter</string>
+    <string name="sync_sign_out_note">En te déconnectant, ta progression reste sur cet appareil.</string>
+    <string name="sync_signed_out">Tu es déconnecté. Ta progression est toujours sur cet appareil.</string>
+    <string name="sync_error_failed">Impossible de se connecter. Réessaie.</string>
+    <string name="sync_error_conflict">Cet appareil est déjà lié à un autre compte de ce fournisseur. Connecte-toi avec celui-là.</string>
+    <string name="sync_delete_body">Cela efface définitivement de nos serveurs ton compte, tes liens de connexion, la progression du cours et les mots à réviser qui y sont sauvegardés, ton profil et les avantages liés au compte, et te déconnecte de tous tes appareils. Les statistiques d'utilisation de cet appareil sont aussi effacées. Les statistiques d'utilisation sont conservées par appareil, pas avec ton compte : pour effacer celles d'un autre appareil, utilise « Supprimer mes données d'utilisation » sur celui-ci. Cette action est irréversible. Les leçons et la progression enregistrées sur ce téléphone restent jusqu'à la désinstallation de l'application.</string>
+</resources>
