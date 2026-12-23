@@ -9,6 +9,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -39,9 +42,13 @@ class PracticeEngineRecordingTest {
             starts++
         }
 
-        override fun stop(): ByteArray {
+        override suspend fun stop(): ByteArray {
             stops++
             return ByteArray(0)
+        }
+
+        override fun cancel() {
+            stops++
         }
     }
 
@@ -74,6 +81,28 @@ class PracticeEngineRecordingTest {
 
             assertFalse("advancing must not leave the microphone open", engine.state.value.recording)
             assertEquals("the recorder must be stopped once", 1, recorder.stops)
+        } finally {
+            scope.cancel()
+        }
+    }
+
+    @Test
+    fun `a microphone that fails to close ends the attempt with an error`() {
+        val scope = CoroutineScope(Dispatchers.Unconfined)
+        val recorder = object : AudioRecorder {
+            override val amplitude = 0f
+            override fun start() = Unit
+            override suspend fun stop(): ByteArray = error("the microphone is gone")
+            override fun cancel() = Unit
+        }
+        val engine = engineWith(recorder, scope)
+        try {
+            engine.toggle("The bin is near the gate.")
+            engine.toggle("The bin is near the gate.")
+
+            runBlocking { withTimeout(5_000) { engine.state.first { it.error != null } } }
+            assertFalse(engine.state.value.recording)
+            assertFalse(engine.state.value.scoring)
         } finally {
             scope.cancel()
         }

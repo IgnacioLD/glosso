@@ -237,13 +237,7 @@ class PracticeEngine(
         accentIpa: Map<String, String>,
     ) {
         stopLevelLoop()
-        val wav = runCatching { recorder.stop() }.getOrElse { e ->
-            _state.value = _state.value.copy(recording = false)
-            scope.launch { _state.value = _state.value.copy(error = getString(Res.string.error_mic)) }
-            UsageEvents.appError("mic_failed", screen, e)
-            return
-        }
-        scoreTake(wav, text, expectedIpa, expectedVariants, referenceAudio, accentIpa)
+        scoreTake(recorder::stop, text, expectedIpa, expectedVariants, referenceAudio, accentIpa)
     }
 
     /**
@@ -260,11 +254,11 @@ class PracticeEngine(
         accentIpa: Map<String, String> = emptyMap(),
     ) {
         if (!debugTools || _state.value.recording || _state.value.scoring) return
-        scoreTake(wav, text, expectedIpa, expectedVariants, referenceAudio, accentIpa)
+        scoreTake({ wav }, text, expectedIpa, expectedVariants, referenceAudio, accentIpa)
     }
 
     private fun scoreTake(
-        wav: ByteArray,
+        take: suspend () -> ByteArray,
         text: String,
         expectedIpa: String?,
         expectedVariants: List<List<String>>,
@@ -272,11 +266,20 @@ class PracticeEngine(
         accentIpa: Map<String, String>,
     ) {
         _state.value = _state.value.copy(recording = false, scoring = true, error = null)
-        val saved = runCatching { files.fileSystem.write(takeFile) { write(wav) }; takeFile.toString() }.getOrNull()
-        val audioBase64 = Base64.encode(wav)
         scoreJob?.cancel()
-        val requestedAt = TimeSource.Monotonic.markNow()
         scoreJob = scope.launch {
+            val wav = try {
+                take()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _state.value = _state.value.copy(scoring = false, error = getString(Res.string.error_mic))
+                UsageEvents.appError("mic_failed", screen, e)
+                return@launch
+            }
+            val saved = runCatching { files.fileSystem.write(takeFile) { write(wav) }; takeFile.toString() }.getOrNull()
+            val audioBase64 = Base64.encode(wav)
+            val requestedAt = TimeSource.Monotonic.markNow()
             profiles.await()
             // Read and write the profile under one lock, so two attempts in flight
             // do not both start from the same base and lose the other's fold.
@@ -440,7 +443,7 @@ class PracticeEngine(
     fun clearResult() {
         if (_state.value.recording) {
             stopLevelLoop()
-            runCatching { recorder.stop() }
+            recorder.cancel()
         }
         // A score still in flight belongs to the attempt being abandoned: cancel
         // it, so it cannot surface on the next item or be added to the session.
@@ -541,7 +544,7 @@ class PracticeEngine(
         scoreJob?.cancel()
         scoreJob = null
         player.stop()
-        runCatching { recorder.stop() }
+        recorder.cancel()
         // No take is needed once the engine is gone: remove the temp recording.
         runCatching { files.fileSystem.delete(takeFile) }
         // The recorder is gone: the state must not claim it is still listening.

@@ -35,7 +35,9 @@ private class FileRecorder(private val path: String) : AudioRecorder {
 
     override fun start() = Unit
 
-    override fun stop(): ByteArray =
+    override fun cancel() = Unit
+
+    override suspend fun stop(): ByteArray =
         FileSystem.SYSTEM.read(path.toPath()) { readByteArray() }
 }
 
@@ -123,7 +125,12 @@ private class IosRecorder : AudioRecorder {
         }
     }
 
-    override fun stop(): ByteArray {
+    override suspend fun stop(): ByteArray {
+        cancel()
+        return Wav.pcm16Mono(lock.withLock { pcm.copyOf(length) })
+    }
+
+    override fun cancel() {
         engine?.let {
             it.inputNode.removeTapOnBus(0u)
             it.stop()
@@ -131,6 +138,5 @@ private class IosRecorder : AudioRecorder {
         engine = null
         amplitude = 0f
         AVAudioSession.sharedInstance().setActive(false, error = null)
-        return Wav.pcm16Mono(lock.withLock { pcm.copyOf(length) })
     }
 }
