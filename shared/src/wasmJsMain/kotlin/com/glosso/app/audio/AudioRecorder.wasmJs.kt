@@ -19,10 +19,14 @@ private class WebRecorder : AudioRecorder {
         startCapture()
     }
 
-    override fun stop(): ByteArray {
+    override suspend fun stop(): ByteArray {
         val rate = captureRate()
         val captured = stopCapture()
         val samples = FloatArray(captured.length) { captured[it] }
         return Wav.pcm16Mono(Wav.downsampleToPcm16(samples, rate))
+    }
+
+    override fun cancel() {
+        stopCapture()
     }
 }

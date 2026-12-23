@@ -4,6 +4,7 @@ import com.glosso.app.api.GlossoApi
 import com.glosso.app.audio.AudioRecorder
 import com.glosso.app.platform.ioDispatcher
 import com.glosso.engine.phonetics.SpeechGate
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -225,8 +226,13 @@ class TutorSession(
         _ui.update { it.copy(recording = false) }
         job = scope.launch {
             talkLimit?.cancel()
-            val wav = withContext(ioDispatcher) { runCatching { recorder.stop() }.getOrNull() }
-                ?: return@launch voiceStopped(TutorProblem.VOICE_UNAVAILABLE)
+            val wav = try {
+                recorder.stop()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                return@launch voiceStopped(TutorProblem.VOICE_UNAVAILABLE)
+            }
             when (heard(wav)) {
                 // A press let go at once is a tap, not a turn: the learner is shown how the microphone works.
                 Heard.TOO_SHORT -> _ui.update { it.copy(chat = it.chat.copy(problem = TutorProblem.HOLD_TO_TALK)) }
@@ -297,7 +303,7 @@ class TutorSession(
 
     private fun dropRecording() {
         talkLimit?.cancel()
-        if (_ui.value.recording) runCatching { recorder.stop() }
+        if (_ui.value.recording) recorder.cancel()
     }
 
     /** The learner left the step: a turn being recorded is thrown away, the conversation stays for their return. */

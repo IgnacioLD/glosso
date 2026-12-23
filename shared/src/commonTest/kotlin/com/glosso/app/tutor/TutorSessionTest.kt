@@ -25,7 +25,8 @@ class TutorSessionTest {
     private object NoMicrophone : AudioRecorder {
         override val amplitude = 0f
         override fun start() = error("no microphone in a test")
-        override fun stop(): ByteArray = ByteArray(0)
+        override suspend fun stop(): ByteArray = ByteArray(0)
+        override fun cancel() = Unit
     }
 
     private val spoken = mutableListOf<ByteArray>()
@@ -48,7 +49,8 @@ class TutorSessionTest {
         private val left = takes.toMutableList()
         override val amplitude = 0f
         override fun start() = Unit
-        override fun stop(): ByteArray {
+        override fun cancel() = Unit
+        override suspend fun stop(): ByteArray {
             val (samples, loudness) = left.removeAt(0)
             val tone = ShortArray(samples) { (loudness * 32767 * kotlin.math.sin(it * 0.2)).toInt().toShort() }
             return Wav.pcm16Mono(Wav.bytesOf(tone))

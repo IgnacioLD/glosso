@@ -121,11 +121,13 @@ internal fun ModelCompareScreen(onBack: () -> Unit) {
             val active = recorder
             recording = false
             recorder = null
-            val wav = runCatching { active?.stop() }.getOrNull()
-            if (wav != null && wav.isNotEmpty()) {
-                outcome = null
-                audio = wav
-                audioLabel = "Grabacion"
+            scope.launch {
+                val wav = runCatching { active?.stop() }.getOrNull()
+                if (wav != null && wav.isNotEmpty()) {
+                    outcome = null
+                    audio = wav
+                    audioLabel = "Grabacion"
+                }
             }
         } else {
             try {

@@ -12,8 +12,14 @@ interface AudioRecorder {
     /** Starts recording; throws when the microphone cannot be opened. */
     fun start()
 
-    /** Stops and returns a complete 16 kHz mono WAV file ([Wav.pcm16Mono]). */
-    fun stop(): ByteArray
+    /**
+     * Stops and returns a complete 16 kHz mono WAV file ([Wav.pcm16Mono]). It
+     * suspends because closing the microphone can take long: never on the main thread.
+     */
+    suspend fun stop(): ByteArray
+
+    /** Stops and throws the take away, without waiting for the microphone to close. */
+    fun cancel()
 }
 
 /** This platform's microphone recorder (16 kHz mono PCM, the recognizer's format). */
