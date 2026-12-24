@@ -2,9 +2,18 @@
 
 Referencia para rellenar Play Console. La politica que ven los usuarios esta en `docs/PRIVACY.md`.
 
+Vale para la 3.0.0 (curso, sincronizacion y tutor). Se envia el dia de la publicacion, no antes.
+
 - **Data collected / Personal info / User IDs**: si, solo si el usuario entra
-  con Google (opcional): el identificador de la cuenta de Google.
-- **Data collected / Audio**: procesado de forma efimera para puntuar, no se guarda.
+  con una cuenta (opcional): el identificador que da Google u otro proveedor.
+- **Data collected / Audio / Voice or sound recordings**: si, opcional, para "App
+  functionality". Dos usos: puntuar la pronunciacion, y hablar con el tutor. Nuestro
+  servidor los procesa en memoria y no los guarda, pero los del tutor pasan a OpenRouter y
+  a las empresas de los modelos: por eso **no** se marca "processed ephemerally".
+- **Data collected / Messages / Other in-app messages**: si, opcional, para "App
+  functionality": lo que el usuario escribe al tutor. Tampoco se marca como efimero.
+- **Data collected / App activity / App interactions**: si, opcional, para "App
+  functionality": el progreso del curso y las palabras de repaso, solo si entra con una cuenta.
 - **Data collected / App activity**: "Other actions" -> si, opcional (eventos de
   uso, solo tras aceptar las estadisticas).
 - **Data collected / Device or other IDs**: si, identificador aleatorio de
@@ -15,6 +24,10 @@ Referencia para rellenar Play Console. La politica que ven los usuarios esta en 
   de la puntuacion, version de Android, movil o tableta).
 - **Shared with third parties**: no. Cloudflare y Hostinger actuan como
   encargados del tratamiento, lo que Play no considera compartir.
+  **Por confirmar antes de enviarlo:** que las condiciones de OpenRouter lo hagan tambien
+  encargado (que trate los datos solo por cuenta nuestra). Si no, audio y mensajes se
+  declaran como compartidos.
+- **Purchases**: no. El servidor pregunta a Google si el pase es valido y no guarda nada.
 - **Encrypted in transit**: si.
 - **Data deletion**: boton en Ajustes para borrar la cuenta y los datos, y
   solicitud por email a privacy@glossostudio.com.

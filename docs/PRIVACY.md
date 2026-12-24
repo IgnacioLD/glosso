@@ -1,6 +1,6 @@
 # Política de privacidad de Glosso
 
-Última actualización: 7 de diciembre de 2026.
+Última actualización: 24 de diciembre de 2026.
 
 ## Responsable
 
@@ -14,7 +14,9 @@ ejercer tus derechos, pídela en ese correo.
 |---|---|---|---|
 | Audio de tus intentos | Reconocer y puntuar tu pronunciación | Prestarte el servicio que pides | Se procesa en memoria y se descarta al terminar la petición. Con la puntuación en el dispositivo, no sale del móvil |
 | Identificador aleatorio de instalación, perfil de aprendizaje y ventajas | Que la app funcione y conserve tu nivel | Prestarte el servicio | Hasta que borres tu cuenta |
-| Identificador opaco de tu cuenta de Google, si eliges entrar con Google | Llevar tu cuenta a otro móvil | Prestarte el servicio | Hasta que borres tu cuenta |
+| Identificador opaco de la cuenta con la que entras (Google u otro proveedor), si eliges entrar | Guardar tu progreso y llevarlo a tus otros dispositivos | Prestarte el servicio | Hasta que borres tu cuenta |
+| Progreso del curso y palabras de repaso, solo si entras con una cuenta | Guardarlos y sincronizarlos entre tus dispositivos | Prestarte el servicio | Hasta que borres tu cuenta |
+| Lo que escribes o dices al tutor de conversación, si lo usas | Responderte y corregirte | Prestarte el servicio que pides | No lo guardamos: se descarta al responderte. Solo contamos en memoria cuánto se ha usado cada día |
 | Estadísticas de uso e informes de cierres | Mejorar el curso y corregir errores | Tu consentimiento | 180 días, con una purga diaria |
 | Dirección IP y datos técnicos de la conexión | Entregar la app, limitar abusos y proteger el servicio | Interés legítimo en la seguridad | Nuestro servidor no la guarda en sus registros. Cloudflare la trata según se indica abajo |
 | Los correos que nos envías | Responderte y atender tus solicitudes | Interés legítimo en responderte y, para ejercer derechos, obligación legal | El tiempo necesario para resolverlos y justificar la respuesta |
@@ -24,7 +26,28 @@ u otros servicios. No recogemos Advertising ID, IMEI, MAC, modelo o marca del
 dispositivo, ubicación precisa, contactos ni SMS. No hay publicidad, no vendemos
 datos y no tomamos decisiones automatizadas con efectos legales sobre ti.
 
-Tus lecciones y tu progreso se guardan en tu dispositivo.
+Tus lecciones y tu progreso se guardan en tu dispositivo. Si entras con una cuenta,
+también se guarda en nuestro servidor una copia de tu progreso del curso.
+
+## Tutor de conversación
+
+El tutor es un programa de inteligencia artificial, no una persona, y puede equivocarse.
+Usarlo es opcional.
+
+- **Al escribirle**, la app envía a nuestro servidor la conversación, la unidad que
+  practicas, el idioma de la app y tu identificador aleatorio de instalación. El servidor
+  pasa la conversación a **OpenRouter, Inc.** (Estados Unidos), que la entrega a la
+  empresa que ejecuta el modelo de lenguaje.
+- **Al hablarle**, se envía además la grabación de cada turno. Por el mismo camino, una
+  empresa la convierte en texto y otra convierte en voz la respuesta. Puedes desactivar
+  la voz en las opciones del tutor y escribir.
+- **No les enviamos** tu identificador, tu cuenta ni tu dirección IP. Pedimos a OpenRouter
+  que use solo proveedores que no guarden la conversación ni entrenen con ella.
+- **Con tu propia clave de OpenRouter**, la conversación va directamente de tu dispositivo
+  a OpenRouter, según sus condiciones, y no pasa por nuestro servidor. La clave se
+  queda en tu dispositivo.
+
+No cuentes al tutor datos personales como tu nombre completo, dirección o colegio.
 
 ## Estadísticas de uso
 
@@ -53,14 +76,18 @@ Las estadísticas nunca incluyen audio ni texto libre.
   tratamiento. Ve tu IP y datos de conexión, y puede tratarlos fuera del Espacio
   Económico Europeo con las garantías de sus condiciones de tratamiento de datos,
   como las cláusulas contractuales tipo de la UE.
-- **Google** verifica tu identidad si eliges entrar con Google, bajo su propia
-  política de privacidad.
+- **OpenRouter** y las empresas de los modelos de lenguaje y de voz tratan lo que dices
+  al tutor, si lo usas, como se explica arriba. Pueden estar fuera del Espacio Económico
+  Europeo.
+- **Google**, u otro proveedor que elijas para entrar, verifica tu identidad bajo su
+  propia política de privacidad.
 - **Correo:** si nos escribes, tu mensaje pasa por Cloudflare y se guarda en un buzón de Google.
 - **Ko-fi** solo interviene si abres el enlace opcional de donación, que sale de la
   app y se rige por su propia política.
-- **Google Play** procesa el pago si dejas una propina opcional en la versión de
-  Google Play, según su propia política de privacidad. Solo sabemos que se pagó una
-  propina; nunca vemos tus datos de pago.
+- **Google Play** procesa el pago si dejas una propina o compras un pase Pro en la
+  versión de Google Play, según su propia política de privacidad. Para activar el pase,
+  nuestro servidor pregunta a Google si la compra es válida y no guarda nada de ella.
+  Nunca vemos tus datos de pago.
 
 ## Tus derechos
 
@@ -74,7 +101,8 @@ Agencia Española de Protección de Datos (www.aepd.es) o la autoridad de tu pa�
 
 ## Menores
 
-Si tienes menos de 16 años, rechaza las estadísticas de uso. Si eres su madre, padre o
+Si tienes menos de 16 años, rechaza las estadísticas de uso y pide permiso a tu
+madre, padre o tutor legal antes de hablar con el tutor. Si eres su madre, padre o
 tutor legal y crees que un menor nos ha facilitado datos, escríbenos y los borraremos.
 
 ## Cambios
