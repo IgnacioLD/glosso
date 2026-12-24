@@ -11,7 +11,7 @@ Glosso ist ein kostenloser Open-Source-Englischkurs, in dem du vom ersten Tag an
 <li>Optionale Offline-Bewertung für Englisch: Lade das Modell herunter (etwa 350 MB) oder importiere es aus einer Datei, dann wird jeder Versuch auf dem Handy mit derselben Engine bewertet, die auch der Server nutzt.</li>
 </ul>
 
-Ein gesprochenes Gespräch mit einem Tutor am Ende jeder Einheit kommt bald; es ist noch nicht in der App.
+Jede Einheit hat außerdem ein Gespräch mit einem KI-Tutor, gesprochen oder geschrieben, mit einem täglichen Limit. Es ist freiwillig und hält den Kurs nie auf.
 
 Außerdem in Glosso: Lektionen nach Thema auf Russisch (A1 bis B2) und Spanisch (A1), noch experimentell.
 
