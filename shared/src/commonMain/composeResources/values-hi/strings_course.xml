@@ -14,7 +14,7 @@
     <string name="course_help_practice">छोटी एक्सरसाइज़, समझने से बोलने तक</string>
     <string name="course_help_sound">एक साउंड, जिसे सुनना और सही बोलना है</string>
     <string name="course_help_rehearsal">बातचीत में अपना हिस्सा ज़ोर से बोलें</string>
-    <string name="course_help_task">अपना हिस्सा ज़ोर से बोलें। ट्यूटर जल्द आ रहा है</string>
+    <string name="course_help_task">यूनिट के विषय पर बातचीत करें</string>
     <string name="course_help_fluency">बिना सोचे, जल्दी जवाब दें</string>
 
     <string name="course_level_a1">बुनियादी बातें: अपना परिचय देना, ख़रीदारी करना और आना-जाना</string>
@@ -116,7 +116,7 @@
     <string name="course_show_example">उदाहरण देखें</string>
 
     <string name="course_task_kicker">आपका मिशन</string>
-    <string name="course_task_soon">ट्यूटर से बातचीत जल्द आ रही है। तब तक अपना हिस्सा ज़ोर से बोलें, और Glosso आपके उच्चारण को स्कोर देगा।</string>
+    <string name="course_task_soon">बातचीत वाला ट्यूटर अभी उपलब्ध नहीं है। अपना हिस्सा ज़ोर से बोलें और Glosso आपके उच्चारण को स्कोर देगा।</string>
     <string name="course_task_goals">ट्यूटर क्या जाँचेगा</string>
 
     <string name="course_repeat">दोहराएँ</string>

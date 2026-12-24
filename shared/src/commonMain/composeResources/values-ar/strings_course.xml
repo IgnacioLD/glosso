@@ -14,7 +14,7 @@
     <string name="course_help_practice">تمارين قصيرة، من الفهم إلى الكلام</string>
     <string name="course_help_sound">صوت واحد تسمعه وتنطقه جيدًا</string>
     <string name="course_help_rehearsal">قل دورك في حوار بصوت عالٍ</string>
-    <string name="course_help_task">قل دورك بصوت عالٍ. المدرّس قريبًا</string>
+    <string name="course_help_task">تحدّث عن موضوع الوحدة</string>
     <string name="course_help_fluency">أجب بسرعة، دون تفكير</string>
 
     <string name="course_level_a1">الأساسيات: التعريف بنفسك والتسوّق والتنقّل</string>
@@ -116,7 +116,7 @@
     <string name="course_show_example">عرض مثال</string>
 
     <string name="course_task_kicker">مهمّتك</string>
-    <string name="course_task_soon">المحادثات مع مدرّس قادمة قريبًا. إلى ذلك الحين، قل دورك بصوت عالٍ وسيقيّم Glosso نطقك.</string>
+    <string name="course_task_soon">مدرّس المحادثة غير متاح الآن. قل دورك بصوت عالٍ وسيقيّم Glosso نطقك.</string>
     <string name="course_task_goals">ما سيتحقّق منه المدرّس</string>
 
     <string name="course_repeat">كرّر</string>

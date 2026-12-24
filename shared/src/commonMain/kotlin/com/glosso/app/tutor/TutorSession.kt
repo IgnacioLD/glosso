@@ -205,9 +205,8 @@ class TutorSession(
     }
 
     private fun recorded(problem: TutorProblem, allowance: TutorAllowance?) {
-        // A server that never had a tutor keeps the step exactly as it was; one that has it says why it is not there now.
-        val known = TutorStore.settings.value.known
-        val rest = problem.takeIf { it != TutorProblem.OFF && it != TutorProblem.ABSENT && (known || it !in UNREACHABLE) }
+        // A server without a tutor only gets the mission's own note; any other reason is said, with what to do about it.
+        val rest = problem.takeIf { it != TutorProblem.OFF && it != TutorProblem.ABSENT }
         _ui.value = TutorUi(TutorStage.RECORDED, allowance = allowance, ownKey = _ui.value.ownKey, rest = rest)
     }
 
