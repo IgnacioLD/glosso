@@ -547,10 +547,7 @@ fun GlossoApp() {
     // First run only: the short welcome, until it is dismissed.
     if (!onboardingDone) {
         TrackScreen("onboarding")
-        Box(
-            Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
-            contentAlignment = Alignment.TopCenter,
-        ) {
+        OverTheApp {
             Box(Modifier.widthIn(max = Sizes.contentMaxWidth)) {
                 OnboardingScreen(onFinish = {
                     // A learner who skipped the level test starts from the beginning.
@@ -563,10 +560,7 @@ fun GlossoApp() {
 
     // A learner from before the course gets the changes explained once, full screen.
     if (onboardingDone && courseMode && CourseProgress.news.collectAsState().value) {
-        Box(
-            Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
-            contentAlignment = Alignment.TopCenter,
-        ) {
+        OverTheApp {
             Box(Modifier.widthIn(max = Sizes.contentMaxWidth)) {
                 CourseUpdateScreen(
                     course = courseState.course,
@@ -604,6 +598,14 @@ fun GlossoApp() {
                 }
             },
         )
+    }
+}
+
+/** A full screen over the app. A [Surface] and not a plain box: it keeps taps from reaching what it covers. */
+@Composable
+private fun OverTheApp(content: @Composable () -> Unit) {
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Box(contentAlignment = Alignment.TopCenter) { content() }
     }
 }
 
