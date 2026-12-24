@@ -1,5 +1,6 @@
 package com.glosso.app
 
+import com.glosso.app.api.MANIFEST_ON_OPEN
 import com.glosso.app.audio.clipFor
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -66,7 +67,7 @@ class StoriesViewModel(
         // emission is the first load. The UI language matters because the story
         // theme labels come from the server manifest per UI language.
         viewModelScope.launch {
-            api.ensureAssetVersion()
+            api.ensureAssetVersion(MANIFEST_ON_OPEN)
             onContentReload(drop = { _state.value = _state.value.copy(stories = emptyList()) }) { load() }
         }
     }
@@ -145,7 +146,7 @@ class StoriesViewModel(
                 word = null,
                 exercises = emptyMap(),
             )
-            val labels = runCatching { api.manifest() }.getOrNull()
+            val labels = runCatching { api.manifest(MANIFEST_ON_OPEN) }.getOrNull()
                 ?.themeLabels(platform.uiLanguage) ?: emptyMap()
             runCatching { api.stories(limit = 30) }
                 .onSuccess { list ->

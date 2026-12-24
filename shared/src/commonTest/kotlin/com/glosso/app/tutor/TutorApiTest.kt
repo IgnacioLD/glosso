@@ -13,6 +13,7 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -96,17 +97,16 @@ class TutorApiTest {
     }
 
     @Test
-    fun aSpokenTurnComesAsAHeaderAndTheAudio() = runTest {
-        val turn = """{"heard":"I from Spain","turn":${turnJson("Where in Spain?")},"voice":"hexgrad/kokoro-82m|bf_emma","voiceError":null,
-            "cloudVoice":{"limit":20000,"remaining":19800,"resetsAt":1797897600}}"""
-        // As the server writes it: base64url, no padding.
-        val header = turn.encodeUtf8().base64Url().trimEnd('=')
-        val api = glossoApi { respond(byteArrayOf(1, 2, 3), HttpStatusCode.OK, headersOf("X-Tutor-Turn" to listOf(header), HttpHeaders.ContentType to listOf("audio/mpeg"))) }
-        val reply = assertIs<TutorAnswer.Ok<VoiceReply>>(api.tutorVoice(TutorVoiceRequest("en", "es", "a1-u01", audioBase64 = "UklGRg=="), null)).value
-        assertEquals("I from Spain", reply.turn.heard)
-        assertEquals("Where in Spain?", reply.turn.turn.reply)
-        assertEquals(19800, reply.turn.cloudVoice.remaining)
-        assertContentEquals(byteArrayOf(1, 2, 3), reply.audio)
+    fun aSpokenTurnComesAsALineOfTextAndThenTheAudio() = runTest {
+        val turn = """{"heard":"I from Spain","turn":${turnJson("Where in Spain?")},"voice":"hexgrad/kokoro-82m|bf_emma","voiceError":null,"cloudVoice":{"limit":20000,"remaining":19800,"resetsAt":1797897600}}"""
+        val api = glossoApi { respond(turn.oneLine().encodeToByteArray() + byteArrayOf(1, 10, 3), HttpStatusCode.OK) }
+        var heard: TutorVoiceTurn? = null
+        val audio = assertIs<TutorAnswer.Ok<ByteArray>>(api.tutorVoice(TutorVoiceRequest("en", "es", "a1-u01", audioBase64 = "UklGRg=="), null) { heard = it }).value
+        val reply = assertNotNull(heard)
+        assertEquals("I from Spain", reply.heard)
+        assertEquals("Where in Spain?", reply.turn.reply)
+        assertEquals(19800, reply.cloudVoice.remaining)
+        assertContentEquals(byteArrayOf(1, 10, 3), audio, "only the first line break ends the text")
     }
 
     @Test

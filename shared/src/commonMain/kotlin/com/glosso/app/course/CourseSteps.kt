@@ -68,6 +68,7 @@ import com.glosso.app.designsystem.Space
 import com.glosso.app.audio.PieceStatus
 import com.glosso.app.platform.PlatformBackHandler
 import com.glosso.app.resources.*
+import com.glosso.app.tutor.TutorSession
 import com.glosso.app.tutor.TutorSettingsScreen
 import com.glosso.app.tutor.TutorStage
 import com.glosso.app.tutor.TutorUi
@@ -692,6 +693,9 @@ private fun RecordedMission(
                 isRest(rest) -> TutorRest(rest, ui.allowance, options)
                 else -> {
                     Note(stringResource(problemText(rest)))
+                    if (TutorSession.passing(rest)) {
+                        QuietTextButton(stringResource(Res.string.retry), onClick = { vm.tutor.retry() }, modifier = Modifier.fillMaxWidth())
+                    }
                     QuietTextButton(stringResource(Res.string.tutor_options), onClick = options)
                 }
             }

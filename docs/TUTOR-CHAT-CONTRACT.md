@@ -348,7 +348,7 @@ For phones that cannot run the speech models, or learners who prefer it. Off unl
 ### POST /v1/tutor/voice
 
 One request is a whole spoken turn: the server hears the recording, asks the tutor, and answers the reply's
-audio while it is still being made. There is one round trip because a conversation cannot afford three.
+text and then its audio while it is still being made. There is one round trip because a conversation cannot afford three.
 
 ```json
 { "course": "en", "native": "es", "unit": "a1-u01", "history": [ ... ], "goals": 1,
@@ -360,9 +360,9 @@ audio while it is still being made. There is one round trip because a conversati
   with an empty history, to make the tutor open the scene. Any other format is a `400`.
 - `voice`, `listener`: ids from `GET /v1/tutor`; empty (or a voice of another course) means the default, the
   first of the list for that course.
-- The answer is `200`, `Content-Type: audio/mpeg`, the body an MP3 stream to play as it arrives (Android
-  `MediaPlayer`, iOS `AVAudioPlayer` and the browser all play MP3), and the header **`X-Tutor-Turn`**:
-  base64url of this JSON (UTF-8):
+- The answer is `200`, `application/octet-stream`, in two parts. First **one line of JSON** (UTF-8, ended by
+  `\n`), sent as soon as the tutor has answered; then, to the end of the body, the reply's audio as an MP3.
+  Show the text when the line arrives, without waiting for the audio. The line (wrapped here to be read):
 
 ```json
 { "heard": "I from Spain", "turn": { ...the same object POST /v1/tutor/chat answers... },
@@ -371,9 +371,9 @@ audio while it is still being made. There is one round trip because a conversati
 ```
 
 - Add `heard` to the history as the learner's line and show it, so the learner sees what was understood.
-- When the voice could not speak, the body is empty, `voice` is null and `voiceError` says why
-  (`voice_resting`, `voice_unsupported`, `voice_unavailable`): the turn is still answered and counted, and the
-  app speaks `turn.reply` with the phone's own voice.
+- When there will be no audio, `voice` is null and `voiceError` says why (`voice_resting`,
+  `voice_unsupported`). A `voice` with no audio after the line means it failed at that moment. In both cases
+  the turn is answered and counted, and the conversation goes on in writing.
 - A spoken turn is also one of the day's tutor turns (section 5). Its text model is paid from the voice
   budget, never from the text one, and is always a fast paid model.
 - The endpoint only ever speaks what the tutor just said, so it cannot be used as a general speech service.

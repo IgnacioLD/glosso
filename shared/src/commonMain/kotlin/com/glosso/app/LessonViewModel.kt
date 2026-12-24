@@ -2,6 +2,7 @@ package com.glosso.app
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.glosso.app.api.MANIFEST_ON_OPEN
 import com.glosso.app.api.DrillPlanRequest
 import com.glosso.app.platform.currentTimeMillis
 import com.glosso.app.platform.keyValueStore
@@ -359,7 +360,7 @@ class LessonViewModel(private val services: AppServices) : ViewModel() {
         refreshJob?.cancel()
         refreshJob = viewModelScope.launch {
             _state.value = _state.value.copy(loading = true, error = null)
-            val manifest = runCatching { api.manifest() }.getOrNull()
+            val manifest = runCatching { api.manifest(MANIFEST_ON_OPEN) }.getOrNull()
             ensureActive()
             if (manifest != null) {
                 _state.value = _state.value.copy(

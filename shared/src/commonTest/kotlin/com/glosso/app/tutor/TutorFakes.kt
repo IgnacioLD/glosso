@@ -62,6 +62,9 @@ internal const val STATUS = """{"allowance":{"limit":24,"remaining":23,"canEarn"
                 {"id":"hexgrad/kokoro-82m|bf_emma","language":"en","costPer1000Chars":990,"costly":false}],
       "listeners":[{"id":"openai/whisper-large-v3-turbo","costPerMinute":200},{"id":"elevenlabs/scribe-v2","costPerMinute":3700}]}}"""
 
+/** The first part of a spoken turn: the JSON in one line, as the server writes it. */
+internal fun String.oneLine() = replace("\n", "") + "\n"
+
 internal fun turnJson(reply: String, correction: String? = null, done: Boolean = false, remaining: Int = 22): String =
     """{"reply":"$reply","correction":${correction?.let { "\"$it\"" }},"done":$done,"didWell":${if (done) "\"Saludaste bien.\"" else "null"},
         "workOn":${if (done) "\"El verbo to be.\"" else "null"},"turn":1,"maxTurns":12,

@@ -2,6 +2,7 @@ package com.glosso.app
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.glosso.app.api.MANIFEST_ON_OPEN
 import com.glosso.app.api.DrillPlanRequest
 import com.glosso.app.audio.playbackFor
 import com.glosso.app.platform.ioDispatcher
@@ -125,7 +126,7 @@ class PracticeViewModel(private val services: AppServices) : ViewModel() {
         // Reload whenever the language or the accent changes (collect emits the
         // current one immediately, so this is also the first load).
         viewModelScope.launch {
-            api.ensureAssetVersion()
+            api.ensureAssetVersion(MANIFEST_ON_OPEN)
             contentReloadSignal(LanguagePreferences.code, UiLanguage.current).collect {
                 profiles.setLanguage(LanguagePreferences.code.value)
                 load()

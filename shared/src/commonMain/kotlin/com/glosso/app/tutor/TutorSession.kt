@@ -39,7 +39,7 @@ data class TutorUi(
      */
     val talking: Boolean = false,
     val recording: Boolean = false,
-    /** The tutor's reply is playing. */
+    /** The tutor's reply is playing, or its voice is on the way: the text is already in the chat. */
     val speaking: Boolean = false,
     /** Why the recorded mission stands in for the tutor; null when the server simply has no tutor. */
     val rest: TutorProblem? = null,
@@ -74,8 +74,12 @@ class TutorSession(
     private var job: Job? = null
     private var talkLimit: Job? = null
 
+    /** The learner is elsewhere: a reply that arrives now is kept in the chat and not said aloud. */
+    private var away = false
+
     /** Enters the mission of [unit]. A conversation under way with the same payer is picked up where it was. */
     fun open(course: String, native: String, unit: String) {
+        away = false
         val next = Mission(course, native, unit)
         val now = _ui.value
         val underWay = next == mission && now.stage == TutorStage.CHAT && now.chat.lines.isNotEmpty() && !now.chat.done
@@ -89,6 +93,7 @@ class TutorSession(
 
     private fun start() {
         val mission = mission ?: return
+        if (_ui.value.speaking) quiet()
         job?.cancel()
         dropRecording()
         _ui.value = TutorUi()
@@ -158,6 +163,11 @@ class TutorSession(
         if (_ui.value.chat.done) start()
     }
 
+    /** Looks for the tutor again, when it could not be reached and the recorded mission stood in for it. */
+    fun retry() {
+        if (_ui.value.stage == TutorStage.RECORDED) start()
+    }
+
     fun type(text: String) = _ui.update { it.copy(chat = it.chat.typing(text)) }
 
     /** Sends what the learner wrote; or asks again for the opening when the scene never opened. */
@@ -211,7 +221,10 @@ class TutorSession(
         val now = _ui.value
         if (now.recording || !now.talking || now.chat.waiting || now.chat.done || now.chat.lines.isEmpty()) return
         // The tutor stops talking first (the learner may speak over it), so the microphone never hears it.
-        hush()
+        quiet()
+        away = false
+        // The reply just cut off was the last the day's voice paid for: said now, not after the learner has spoken for nothing.
+        if ((now.cloudVoice?.allowance?.remaining ?: 0) <= 0) return voiceStopped(TutorProblem.OUT_FOR_TODAY)
         if (runCatching { recorder.start() }.isFailure) return voiceStopped(TutorProblem.VOICE_UNAVAILABLE)
         _ui.update { it.copy(recording = true, chat = it.chat.copy(problem = null)) }
         val limit = (now.cloudVoice?.maxSeconds ?: 20) * 1000L - TALK_MARGIN_MS
@@ -250,33 +263,40 @@ class TutorSession(
         val request = TutorVoiceRequest(
             mission.course, mission.native, mission.unit, _ui.value.chat.history, audioBase64, goals(), settings.voice, settings.listener,
         )
-        when (val answer = api.tutorVoice(request, TutorStore.proCode())) {
-            is TutorAnswer.Ok -> {
-                val spoken = answer.value.turn
-                _ui.update {
-                    it.copy(
-                        chat = it.chat.answered(spoken.turn, said = spoken.heard),
-                        allowance = spoken.turn.allowance ?: it.allowance,
-                        cloudVoice = it.cloudVoice?.copy(allowance = spoken.cloudVoice),
-                    )
-                }
-                if (answer.value.audio.isNotEmpty()) {
-                    _ui.update { it.copy(speaking = true) }
-                    speak(answer.value.audio)
-                    _ui.update { it.copy(speaking = false) }
-                }
-                // Said between turns, so the next one is not lost: the voice is over for today, the conversation is not.
-                when {
-                    spoken.voiceError != null -> voiceStopped(tutorProblem(200, spoken.voiceError))
-                    spoken.cloudVoice.remaining <= 0 -> voiceStopped(TutorProblem.OUT_FOR_TODAY)
-                }
+        var spoken: TutorVoiceTurn? = null
+        val answer = api.tutorVoice(request, TutorStore.proCode()) { turn ->
+            spoken = turn
+            // The text is read while the voice is still on its way.
+            _ui.update {
+                it.copy(
+                    chat = it.chat.answered(turn.turn, said = turn.heard),
+                    allowance = turn.turn.allowance ?: it.allowance,
+                    cloudVoice = it.cloudVoice?.copy(allowance = turn.cloudVoice),
+                    speaking = turn.voice != null && !away,
+                )
             }
+        }
+        spoken?.let { return said(it, (answer as? TutorAnswer.Ok)?.value ?: ByteArray(0)) }
+        when (answer) {
+            is TutorAnswer.Ok -> Unit
             is TutorAnswer.Refused -> when (answer.problem) {
                 // The learner's turn was not understood or did not arrive: the same turn again, still aloud.
                 TutorProblem.NOT_HEARD, TutorProblem.TOO_LONG, TutorProblem.SLOW_DOWN, TutorProblem.OFFLINE ->
                     _ui.update { it.copy(chat = it.chat.refused(answer.problem)) }
                 else -> voiceRefused(answer.problem)
             }
+        }
+    }
+
+    /** The reply of [spoken] aloud. Without its [audio] the turn stands and the conversation goes on in writing. */
+    private suspend fun said(spoken: TutorVoiceTurn, audio: ByteArray) {
+        if (audio.isNotEmpty() && !away) speak(audio)
+        _ui.update { it.copy(speaking = false) }
+        when {
+            spoken.voiceError != null -> voiceStopped(tutorProblem(200, spoken.voiceError))
+            audio.isEmpty() -> voiceStopped(TutorProblem.VOICE_UNAVAILABLE)
+            // Said between turns, so the next one is not lost: the voice is over for today, the conversation is not.
+            spoken.cloudVoice.remaining <= 0 -> voiceStopped(TutorProblem.OUT_FOR_TODAY)
         }
     }
 
@@ -301,6 +321,14 @@ class TutorSession(
         _ui.update { it.copy(talking = false, recording = false, voiceNote = why) }
     }
 
+    /** Silences the tutor, whether its reply is playing or still on the way. */
+    private fun quiet() {
+        hush()
+        if (!_ui.value.speaking) return
+        job?.cancel()
+        _ui.update { it.copy(speaking = false) }
+    }
+
     private fun dropRecording() {
         talkLimit?.cancel()
         if (_ui.value.recording) recorder.cancel()
@@ -308,8 +336,9 @@ class TutorSession(
 
     /** The learner left the step: a turn being recorded is thrown away, the conversation stays for their return. */
     fun leave() {
+        away = true
         dropRecording()
-        hush()
+        quiet()
         _ui.update { it.copy(recording = false) }
     }
 
@@ -326,16 +355,19 @@ class TutorSession(
         return if (SpeechGate.isTooQuiet(SpeechGate.rms(pcm))) Heard.SILENT else Heard.SPEECH
     }
 
-    private companion object {
-        const val WAV_HEADER = 44
+    companion object {
+        /** Whether [problem] may be gone in a moment, so trying again makes sense. */
+        fun passing(problem: TutorProblem): Boolean = problem in UNREACHABLE
+
+        private const val WAV_HEADER = 44
 
         /** Stops a little before the server's limit, so the recording it gets is never over it. */
-        const val TALK_MARGIN_MS = 500L
+        private const val TALK_MARGIN_MS = 500L
 
-        val UNREACHABLE = setOf(TutorProblem.OFFLINE, TutorProblem.UNAVAILABLE, TutorProblem.SLOW_DOWN)
+        private val UNREACHABLE = setOf(TutorProblem.OFFLINE, TutorProblem.UNAVAILABLE, TutorProblem.SLOW_DOWN)
 
         /** Problems a retry in a moment does not solve. */
-        val NOT_TODAY = setOf(
+        private val NOT_TODAY = setOf(
             TutorProblem.OFF, TutorProblem.ABSENT, TutorProblem.UNKNOWN_UNIT, TutorProblem.OUT_FOR_TODAY,
             TutorProblem.RESTING, TutorProblem.BUG, TutorProblem.KEY_REJECTED, TutorProblem.NO_CREDIT,
         )

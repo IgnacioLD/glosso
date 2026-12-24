@@ -153,7 +153,8 @@ internal fun TutorChatStep(
             if (line.tutor) TutorLineCard(line.text) else LearnerLineCard(line.text, line.correction)
         }
         chat.pending?.takeIf { it.isNotBlank() }?.let { LearnerLineCard(it, null, Modifier.alpha(0.6f)) }
-        if (chat.waiting) {
+        // Talking aloud, the bar below says the tutor is answering.
+        if (chat.waiting && (chat.lines.isEmpty() || !ui.talking)) {
             Row(horizontalArrangement = Arrangement.spacedBy(Space.x12), verticalAlignment = Alignment.CenterVertically) {
                 CircularProgressIndicator(strokeWidth = 2.dp, color = GlossoColors.accentText, modifier = Modifier.size(Sizes.iconSmall))
                 Text(

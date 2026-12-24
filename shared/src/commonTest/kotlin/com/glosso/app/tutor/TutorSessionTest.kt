@@ -8,6 +8,8 @@ import io.ktor.client.engine.mock.respondError
 import io.ktor.client.request.HttpRequestData
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
+import io.ktor.utils.io.ByteChannel
+import io.ktor.utils.io.writeFully
 import io.ktor.http.content.TextContent
 import io.ktor.http.headersOf
 import kotlinx.coroutines.test.TestScope
@@ -210,9 +212,8 @@ class TutorSessionTest {
     }
 
     private fun voiceTurn(voiceError: String?, voiceLeft: Int = 19_000) =
-        """{"heard":"","turn":${turnJson("Hi! What's your name?")},"voice":${if (voiceError == null) "\"v\"" else "null"},
-            "voiceError":${voiceError?.let { "\"$it\"" }},"cloudVoice":{"limit":20000,"remaining":$voiceLeft,"resetsAt":1797897600}}"""
-            .encodeUtf8().base64Url().trimEnd('=')
+        """{"heard":"","turn":${turnJson("Hi! What's your name?")},"voice":${if (voiceError == null) "\"v\"" else "null"},"voiceError":${voiceError?.let { "\"$it\"" }},"cloudVoice":{"limit":20000,"remaining":$voiceLeft,"resetsAt":1797897600}}"""
+            .oneLine().encodeToByteArray()
 
     @Test
     fun withTheVoiceOnTheTutorOpensAloud() = runTest {
@@ -224,12 +225,12 @@ class TutorSessionTest {
             if (request.path() == "/v1/tutor") {
                 json(STATUS)
             } else {
-                respond(byteArrayOf(7, 7), HttpStatusCode.OK, headersOf("X-Tutor-Turn" to listOf(voiceTurn(null)), HttpHeaders.ContentType to listOf("audio/mpeg")))
+                respond(voiceTurn(null) + byteArrayOf(7, 7), HttpStatusCode.OK)
             }
         }
         session.open("en", "es", "a1-u01")
         session.settled()
-        val ui = session.ui.value
+        val ui = session.ui.first { !it.speaking }
         assertEquals("/v1/tutor/voice", seen[1].path())
         assertTrue("\"audioBase64\":\"\"" in (seen[1].body as TextContent).text)
         assertTrue("\"voice\":\"hexgrad/kokoro-82m|bf_emma\"" in (seen[1].body as TextContent).text)
@@ -250,7 +251,7 @@ class TutorSessionTest {
             if (request.path() == "/v1/tutor") {
                 json(STATUS)
             } else {
-                respond(byteArrayOf(7, 7), HttpStatusCode.OK, headersOf("X-Tutor-Turn" to listOf(voiceTurn(null)), HttpHeaders.ContentType to listOf("audio/mpeg")))
+                respond(voiceTurn(null) + byteArrayOf(7, 7), HttpStatusCode.OK)
             }
         }
         session.open("en", "es", "a1-u01")
@@ -282,7 +283,7 @@ class TutorSessionTest {
             if (request.path() == "/v1/tutor") {
                 json(STATUS)
             } else {
-                respond(ByteArray(0), HttpStatusCode.OK, headersOf("X-Tutor-Turn" to listOf(voiceTurn("voice_resting")), HttpHeaders.ContentType to listOf("audio/mpeg")))
+                respond(voiceTurn("voice_resting"), HttpStatusCode.OK)
             }
         }
         session.open("en", "es", "a1-u01")
@@ -293,6 +294,60 @@ class TutorSessionTest {
         assertEquals(TutorProblem.VOICE_RESTING, ui.voiceNote)
         assertTrue(spoken.isEmpty())
         assertNull(ui.chat.problem, "the conversation itself is fine")
+    }
+
+    @Test
+    fun theTextIsReadWhileTheVoiceIsStillOnItsWayAndSpeakingOverItKeepsItSilent() = runTest {
+        freshTutorStore()
+        TutorStore.setVoiceOn(true)
+        val body = ByteChannel(autoFlush = true)
+        val session = session(mic = Takes(16_000 to 0.5f)) { request ->
+            if (request.path() == "/v1/tutor") json(STATUS) else respond(body, HttpStatusCode.OK)
+        }
+        session.open("en", "es", "a1-u01")
+        body.writeFully(voiceTurn(null))
+        val ui = session.ui.first { it.speaking }
+        assertEquals("Hi! What's your name?", ui.chat.lines.single().text, "read before any audio exists")
+        assertTrue(spoken.isEmpty())
+
+        session.hold(true)
+        assertTrue(session.ui.value.recording)
+        assertFalse(session.ui.value.speaking)
+        testScheduler.advanceUntilIdle()
+        assertTrue(spoken.isEmpty(), "the reply spoken over is not said later")
+        session.leave()
+    }
+
+    @Test
+    fun aVoiceThatFailsAfterTheTextLeavesTheTurnStanding() = runTest {
+        freshTutorStore()
+        TutorStore.setVoiceOn(true)
+        val session = session { request -> if (request.path() == "/v1/tutor") json(STATUS) else respond(voiceTurn(null), HttpStatusCode.OK) }
+        session.open("en", "es", "a1-u01")
+        val ui = session.ui.first { it.voiceNote != null }
+        assertEquals(TutorProblem.VOICE_UNAVAILABLE, ui.voiceNote)
+        assertEquals("Hi! What's your name?", ui.chat.lines.single().text)
+        assertFalse(ui.talking)
+        assertFalse(ui.speaking)
+    }
+
+    @Test
+    fun aTutorThatCouldNotBeReachedIsTriedAgain() = runTest {
+        freshTutorStore()
+        TutorStore.markKnown(on = true)
+        var online = false
+        val session = session { request ->
+            if (!online) error("no route to host")
+            if (request.path() == "/v1/tutor") json(STATUS) else json(turnJson("Hi!"))
+        }
+        session.open("en", "es", "a1-u01")
+        session.settled()
+        assertEquals(TutorProblem.OFFLINE, session.ui.value.rest)
+        assertTrue(TutorSession.passing(TutorProblem.OFFLINE))
+        online = true
+        session.retry()
+        session.settled()
+        assertEquals(TutorStage.CHAT, session.ui.value.stage)
     }
 
     @Test

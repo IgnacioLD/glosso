@@ -103,19 +103,16 @@ data class TutorVoiceRequest(
     val listener: String = "",
 )
 
-/** The `X-Tutor-Turn` header of a spoken turn. */
+/** The first line of a spoken turn's answer; the audio follows it. */
 @Serializable
 data class TutorVoiceTurn(
     val heard: String = "",
     val turn: TutorTurn,
     val voice: String? = null,
-    /** Why there is no audio: the turn is answered all the same. */
+    /** Why there will be no audio: the turn is answered all the same. */
     val voiceError: String? = null,
     val cloudVoice: VoiceAllowance = VoiceAllowance(),
 )
-
-/** A spoken turn and the reply's audio (MP3), empty when the voice could not speak. */
-class VoiceReply(val turn: TutorVoiceTurn, val audio: ByteArray)
 
 /** `GET /v1/tutor/prompt`: the tutor's instructions, for a learner whose own key pays. */
 @Serializable

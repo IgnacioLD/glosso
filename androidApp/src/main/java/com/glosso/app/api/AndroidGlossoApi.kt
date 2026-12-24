@@ -6,6 +6,7 @@ import com.glosso.app.DeviceId
 import com.glosso.app.ServerPreferences
 import com.glosso.app.sync.AccountSync
 import io.ktor.client.engine.HttpClientEngine
+import kotlin.time.TimeSource
 
 /**
  * The Android [GlossoApi]: the shared client with this app's build values,
@@ -21,6 +22,7 @@ fun GlossoApi(
     apiKey: String = BuildConfig.API_KEY,
     deviceIdProvider: () -> String? = { DeviceId.valueOrNull() },
     analyticsEnabled: () -> Boolean = { Analytics.enabled.value },
+    clock: TimeSource = TimeSource.Monotonic,
 ): GlossoApi = GlossoApi(
     serverBase = if (baseUrl == null) ({ ServerPreferences.base.value }) else ({ baseUrl }),
     engine = engine,
@@ -31,4 +33,5 @@ fun GlossoApi(
     analyticsEnabled = analyticsEnabled,
     scope = AppContentScope,
     session = { AccountSync.session },
+    clock = clock,
 )

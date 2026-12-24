@@ -122,7 +122,7 @@ class TutorVoicePlayTest {
         assertEquals("Se dice I'm from Spain.", result.turn.turn.correction)
         assertEquals("cheap|emma", result.turn.voice)
         assertNull(result.turn.voiceError)
-        assertEquals("MP3:$reply", result.audio!!.readBytes().decodeToString())
+        assertEquals("MP3:$reply", result.speak()!!.readBytes().decodeToString())
         assertEquals(listOf("listen whisper en", "speak cheap emma $reply"), rig.speech.calls)
         assertEquals(listOf("fast"), rig.models, "a spoken turn skips the free models, which fail slowly")
         val expected = 0.00002 + 0.0001 + reply.length * 1.0 / 1_000_000
@@ -148,6 +148,7 @@ class TutorVoicePlayTest {
         val cheap = rig.turn(request()).ok().turn.cloudVoice.remaining
         val dear = rig.turn(request(voice = "dear|george", listener = "other"), install = "b").ok()
         assertEquals("dear|george", dear.turn.voice)
+        dear.speak()
         assertTrue("speak dear george $reply" in rig.speech.calls && "listen other en" in rig.speech.calls)
         assertTrue(20_000 - dear.turn.cloudVoice.remaining > 5 * (20_000 - cheap), "forty times the price per character")
         assertEquals("ru-voice|masha", rig.turn(request(course = "ru"), install = "c").ok().turn.voice, "each course has its own default")
@@ -221,15 +222,15 @@ class TutorVoicePlayTest {
         val rig = rig()
         rig.speech.failSpeak = ModelFailure(quota = false, "http 502")
         val down = rig.turn(request()).ok()
-        assertNull(down.audio)
-        assertEquals("voice_unavailable", down.turn.voiceError)
-        assertNull(down.turn.voice)
+        val charged = rig.voice.limits.spent()
+        assertNull(down.speak())
+        assertEquals(charged - reply.length / 1_000_000.0, rig.voice.limits.spent(), 1e-12, "a voice that said nothing costs nothing")
         assertEquals(reply, down.turn.turn.reply)
-        rig.speech.failSpeak = ModelFailure(quota = true, "http 429")
-        assertEquals("voice_resting", rig.turn(request()).ok().turn.voiceError)
         rig.speech.failSpeak = null
         val french = rig.turn(request(course = "fr")).ok()
         assertEquals("voice_unsupported", french.turn.voiceError, "no voice listed for this course")
+        assertNull(french.turn.voice)
+        assertNull(french.speak())
         assertEquals(reply, french.turn.turn.reply)
     }
 
@@ -250,6 +251,7 @@ class TutorVoicePlayTest {
         val opening = rig.voice.turn(rig.chat, "a", "ip", TutorVoiceRequest("en", "es", "a1-u01"), null).ok()
         assertEquals("", opening.turn.heard)
         assertNull(opening.turn.turn.correction)
+        opening.speak()
         assertEquals(listOf("speak cheap emma $reply"), rig.speech.calls)
     }
 
@@ -276,7 +278,7 @@ class TutorVoicePlayTest {
     }
 
     @Test
-    fun `over HTTP a voice turn is the audio with its text in a header, and is off unless enabled`() {
+    fun `over HTTP a voice turn is a line with its text and then the audio, and is off unless enabled`() {
         val rig = rig()
         testApplication {
             application { module(assets(), adminToken = null, analytics = null, tutor = rig.chat) }
@@ -287,9 +289,9 @@ class TutorVoicePlayTest {
                 setBody(body)
             }
             assertEquals(HttpStatusCode.OK, response.status)
-            assertEquals("audio/mpeg", response.headers["Content-Type"])
-            assertContentEquals("MP3:$reply".toByteArray(), response.readRawBytes())
-            val turn = Json.parseToJsonElement(Base64.getUrlDecoder().decode(response.headers["X-Tutor-Turn"]).decodeToString()).jsonObject
+            val (line, audio) = response.readRawBytes().decodeToString().split('\n', limit = 2)
+            assertEquals("MP3:$reply", audio)
+            val turn = Json.parseToJsonElement(line).jsonObject
             assertEquals("I from Spain", turn.getValue("heard").jsonPrimitive.content)
             assertEquals(reply, turn.getValue("turn").jsonObject.getValue("reply").jsonPrimitive.content)
             assertEquals("cheap|emma", turn.getValue("voice").jsonPrimitive.content)

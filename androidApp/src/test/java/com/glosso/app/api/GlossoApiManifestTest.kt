@@ -12,6 +12,8 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.TestTimeSource
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -22,8 +24,9 @@ import org.junit.Test
 class GlossoApiManifestTest {
 
     @Test
-    fun `concurrent manifest calls share one request and later calls still revalidate`() = runTest {
+    fun `concurrent manifest calls share one request screens opening soon after reuse it, and a later one revalidates`() = runTest {
         val requests = AtomicInteger()
+        val clock = TestTimeSource()
         val gate = CompletableDeferred<Unit>()
         val api = GlossoApi(
             baseUrl = "http://test",
@@ -36,6 +39,7 @@ class GlossoApiManifestTest {
                 )
             },
             contentCache = null,
+            clock = clock,
         )
 
         val calls = List(4) { async { api.manifest() } }
@@ -48,7 +52,12 @@ class GlossoApiManifestTest {
         assertEquals(List(4) { "v1" }, calls.awaitAll().map { it.assetVersion })
         assertEquals(1, requests.get())
 
+        api.manifest(MANIFEST_ON_OPEN)
+        assertEquals("the screens of one start ask one after another", 1, requests.get())
         api.manifest()
-        assertEquals("a later open still revalidates", 2, requests.get())
+        assertEquals("a download always asks", 2, requests.get())
+        clock += 1.minutes
+        api.manifest(MANIFEST_ON_OPEN)
+        assertEquals("a later open still revalidates", 3, requests.get())
     }
 }

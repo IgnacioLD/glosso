@@ -2,6 +2,7 @@ package com.glosso.app
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.glosso.app.api.MANIFEST_ON_OPEN
 import com.glosso.app.api.GlossoApi
 import com.glosso.app.platform.platformInfo
 import com.glosso.engine.model.ExerciseModel
@@ -53,7 +54,7 @@ class ExercisesViewModel(
     fun load() {
         viewModelScope.launch {
             _state.value = _state.value.copy(loading = true, error = null)
-            val labels = runCatching { api.manifest() }.getOrNull()
+            val labels = runCatching { api.manifest(MANIFEST_ON_OPEN) }.getOrNull()
                 ?.themeLabels(platform.uiLanguage) ?: emptyMap()
             // The exercises are what the screen shows, so they go first: the list
             // paints as soon as they land. Only then are the bases resolved, in

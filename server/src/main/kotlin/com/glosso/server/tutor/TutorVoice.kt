@@ -42,15 +42,15 @@ data class TutorVoiceRequest(
     val listener: String = "",
 )
 
-/** What the `X-Tutor-Turn` header of a voice turn carries; the body is the reply's audio. */
+/** The first line of a voice turn's answer; the reply's audio follows it. */
 @Serializable
 data class TutorVoiceTurn(
     /** What the server heard the learner say; add it to the history as the learner's line. */
     val heard: String,
     val turn: TutorChatResponse,
-    /** The voice that speaks the body, or null when there is no audio. */
+    /** The voice about to speak, or null when there will be no audio. If no audio follows all the same, the voice failed. */
     val voice: String?,
-    /** Why there is no audio (`voice_resting`, `voice_unsupported`, `voice_unavailable`): speak the reply on the phone. */
+    /** Why there is no audio (`voice_resting`, `voice_unsupported`): speak the reply on the phone. */
     val voiceError: String?,
     val cloudVoice: VoiceAllowance,
 )
@@ -313,15 +313,18 @@ class VoiceLimits(
 private fun micros(usd: Double): Int = (usd * 1_000_000).roundToInt()
 
 sealed interface VoiceResult {
-    /** [audio] is the reply spoken, or null when [turn] says why not. The caller closes it. */
-    class Ok(val turn: TutorVoiceTurn, val audio: InputStream?) : VoiceResult
+    /**
+     * [speak] starts the reply's audio: apart from [turn], so the text is sent without waiting for it.
+     * It answers null when there is none ([turn] says why, unless the voice failed just now). Blocking; the caller closes the stream.
+     */
+    class Ok(val turn: TutorVoiceTurn, val speak: () -> InputStream?) : VoiceResult
     data class Refused(val status: Int, val error: TutorError) : VoiceResult
 }
 
 /**
  * The optional cloud voice, for phones that cannot run the speech models: one request
- * hears the learner, asks the tutor and answers with the reply's audio as it is made,
- * so the learner waits for one round trip. It only ever speaks what the tutor just
+ * hears the learner, asks the tutor and answers with the reply's text at once and its
+ * audio as it is made, so the learner waits for one round trip. It only ever speaks what the tutor just
  * said, so it is no general speech service, and it keeps nothing.
  */
 class TutorVoice(
@@ -387,26 +390,32 @@ class TutorVoice(
             is TutorResult.Patron -> error("a chat never answers a patron code")
         }
         val answeredAt = ms()
-        var voiceError: String? = null
-        var audio: InputStream? = null
-        val voice = config.voice(request.course, request.voice)
-        if (voice == null) {
-            voiceError = "voice_unsupported"
-        } else if (limits.refusal(who, ip) != null) {
-            voiceError = "voice_resting"
-        } else {
-            try {
-                audio = speech.speak(voice.model, voice.voice, answer.reply)
-                // The speech endpoint answers audio and no cost, so this is metered here: characters at the listed price.
-                limits.spend(who, ip, answer.reply.length * voice.usdPerMillionChars / 1_000_000)
+        val chosen = config.voice(request.course, request.voice)
+        val voiceError = when {
+            chosen == null -> "voice_unsupported"
+            limits.refusal(who, ip) != null -> "voice_resting"
+            else -> null
+        }
+        val voice = chosen.takeIf { voiceError == null }
+        // The speech endpoint answers audio and no cost, so this is metered here: characters at the listed price.
+        // Charged before it speaks, so the allowance sent with the text is right; a voice that fails gives it back.
+        val cost = voice?.let { answer.reply.length * it.usdPerMillionChars / 1_000_000 } ?: 0.0
+        limits.spend(who, ip, cost)
+        fun speak(): InputStream? {
+            if (voice == null) return null
+            val asking = System.nanoTime()
+            val audio = try {
+                speech.speak(voice.model, voice.voice, answer.reply)
             } catch (e: ModelFailure) {
                 logger.warn { "tutor voice: ${voice.model} failed to speak (${e.message})" }
-                voiceError = if (e.quota) "voice_resting" else "voice_unavailable"
+                limits.spend(who, ip, -cost)
+                null
             }
+            // The three waits of a spoken turn, to keep it conversational: hearing, the tutor's text, the voice starting.
+            logger.info { "tutor voice turn: heard in $heardAt ms, answered in ${answeredAt - heardAt} ms, voice ${voice.id} started in ${(System.nanoTime() - asking) / 1_000_000} ms" }
+            return audio
         }
-        // The three waits of a spoken turn, to keep it conversational: hearing, the tutor's text, the voice starting.
-        logger.info { "tutor voice turn: heard in $heardAt ms, answered in ${answeredAt - heardAt} ms, voice ${voice?.id ?: "none"} started in ${ms() - answeredAt} ms" }
-        return VoiceResult.Ok(TutorVoiceTurn(heard, answer, voice?.id.takeIf { audio != null }, voiceError, limits.allowance(who)), audio)
+        return VoiceResult.Ok(TutorVoiceTurn(heard, answer, voice?.id, voiceError, limits.allowance(who)), ::speak)
     }
 
     private companion object {

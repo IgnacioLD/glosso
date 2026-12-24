@@ -277,7 +277,6 @@ internal fun Application.installCors(origins: List<Pair<String, String>>) {
         allowHeader(INGEST_TOKEN_HEADER)
         allowHeader("X-Device-Id")
         allowHeader(TUTOR_PATRON_HEADER)
-        exposeHeader(TUTOR_TURN_HEADER)
         allowHeader("X-Analytics")
         exposeHeader(HttpHeaders.ETag)
     }
@@ -295,9 +294,6 @@ private const val EDGE_CLIENT_IP_HEADER = "X-Real-Client-IP"
 
 /** A supporter's patron code for the tutor; see `GLOSSO_TUTOR_PATRON_SECRET`. */
 private const val TUTOR_PATRON_HEADER = "X-Tutor-Patron"
-
-/** The text of a voice turn (base64url JSON), beside its audio body. */
-private const val TUTOR_TURN_HEADER = "X-Tutor-Turn"
 
 /** Service credential header for the profile ingest; see `GLOSSO_INGEST_TOKEN`. */
 private const val INGEST_TOKEN_HEADER = "X-Ingest-Token"
@@ -1227,7 +1223,7 @@ fun Application.module(
                         }
                     }
                     // The optional cloud voice: one request hears the learner, asks the tutor and
-                    // answers the reply's audio as it is made. Off (503 `voice_off`) unless GLOSSO_TUTOR_VOICE=1.
+                    // answers the reply's text and then its audio as it is made. Off (503 `voice_off`) unless GLOSSO_TUTOR_VOICE=1.
                     post("/voice") {
                         if (!call.apiKeyAuthorized(apiKey)) {
                             return@post call.respond(HttpStatusCode.Unauthorized, ErrorResponse("Unauthorized"))
@@ -1253,22 +1249,19 @@ fun Application.module(
                         when (result) {
                             is VoiceResult.Refused -> call.respond(HttpStatusCode.fromValue(result.status), result.error)
                             is VoiceResult.Ok -> {
-                                // The turn's text travels in a header so the body can be the audio alone, playable as it arrives.
+                                // The text goes first, as one line, so it is read while the voice is still starting; the MP3 follows.
+                                // In the body and not in a header: proxies hold the headers back until the body begins.
                                 val turn = Json.encodeToString(TutorVoiceTurn.serializer(), result.turn)
-                                call.response.header(TUTOR_TURN_HEADER, java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(turn.toByteArray()))
-                                val audio = result.audio
-                                if (audio == null) {
-                                    call.respondBytes(ByteArray(0), ContentType.Audio.MPEG)
-                                } else {
-                                    call.respondOutputStream(ContentType.Audio.MPEG) {
-                                        audio.use { input ->
-                                            val buffer = ByteArray(4096)
-                                            while (true) {
-                                                val read = input.read(buffer)
-                                                if (read < 0) break
-                                                write(buffer, 0, read)
-                                                flush()
-                                            }
+                                call.respondOutputStream(ContentType.Application.OctetStream) {
+                                    write("$turn\n".toByteArray())
+                                    flush()
+                                    result.speak()?.use { input ->
+                                        val buffer = ByteArray(4096)
+                                        while (true) {
+                                            val read = input.read(buffer)
+                                            if (read < 0) break
+                                            write(buffer, 0, read)
+                                            flush()
                                         }
                                     }
                                 }

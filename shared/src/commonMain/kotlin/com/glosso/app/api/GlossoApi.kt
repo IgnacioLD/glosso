@@ -32,7 +32,7 @@ import io.ktor.client.request.get
 import io.ktor.client.request.headers
 import io.ktor.client.request.post
 import io.ktor.client.request.prepareGet
-import io.ktor.client.request.request
+import io.ktor.client.request.prepareRequest
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
@@ -48,6 +48,10 @@ import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
 import kotlin.concurrent.Volatile
 import kotlin.time.Clock
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -213,6 +217,7 @@ class GlossoApi(
     private val anonymousAnalytics: Boolean = false,
     /** The session of a signed-in learner, sent only on the account and sync calls; null when signed out. */
     private val session: () -> String? = { null },
+    private val clock: TimeSource = TimeSource.Monotonic,
 ) {
 
     /** The server and course this client last used, to notice a switch (see [baseUrl]). */
@@ -336,8 +341,10 @@ class GlossoApi(
      * Single-flight: several screens open at once on start, and before this each
      * sent its own request, so an empty cache downloaded the whole catalog once
      * per screen. A call that waited while another fetch ran takes that result.
+     * [maxAge] also takes a good answer that recent: on start the screens ask one
+     * after another ([MANIFEST_ON_OPEN]). A download must always ask, the default.
      */
-    suspend fun manifest(): ContentManifest {
+    suspend fun manifest(maxAge: Duration = Duration.ZERO): ContentManifest {
         val round = manifestRound
         return manifestLock.withLock {
             val base = baseUrl
@@ -347,6 +354,9 @@ class GlossoApi(
             if (manifestRound != round && shared != null && shared.first == key) {
                 return@withLock shared.second.getOrThrow()
             }
+            if (shared != null && shared.first == key && manifestLoaded && manifestAt.elapsedNow() < maxAge) {
+                shared.second.getOrNull()?.let { return@withLock it }
+            }
             val result = try {
                 Result.success(fetchManifest(base))
             } catch (e: CancellationException) {
@@ -355,6 +365,7 @@ class GlossoApi(
                 Result.failure(e)
             }
             manifestShared = key to result
+            manifestAt = clock.markNow()
             manifestRound++
             result.getOrThrow()
         }
@@ -719,6 +730,10 @@ class GlossoApi(
     @Volatile
     private var manifestShared: Pair<String, Result<ContentManifest>>? = null
 
+    /** When [manifestShared] arrived. */
+    @Volatile
+    private var manifestAt: TimeMark = clock.markNow()
+
     /** Bumped after every manifest fetch, so a waiting call knows one completed. */
     @Volatile
     private var manifestRound = 0
@@ -767,8 +782,8 @@ class GlossoApi(
      * server answers 304 when nothing changed. Single-flight like [manifest]; a
      * failure (offline) leaves the persisted version in place.
      */
-    suspend fun ensureAssetVersion() {
-        runCatching { manifest() }
+    suspend fun ensureAssetVersion(maxAge: Duration = Duration.ZERO) {
+        runCatching { manifest(maxAge) }
     }
 
     fun assetUrl(path: String, language: String = this.language): String {
@@ -834,7 +849,15 @@ class GlossoApi(
         path: String,
         patron: String? = null,
         block: io.ktor.client.request.HttpRequestBuilder.() -> Unit = {},
-    ): io.ktor.client.statement.HttpResponse = client.request("$baseUrl/v1/tutor$path") {
+    ): io.ktor.client.statement.HttpResponse = tutorRequest(method, path, patron, block).execute()
+
+    /** [tutorCall] not sent yet, for an answer that is read as it arrives. */
+    internal suspend fun tutorRequest(
+        method: HttpMethod,
+        path: String,
+        patron: String? = null,
+        block: io.ktor.client.request.HttpRequestBuilder.() -> Unit = {},
+    ): io.ktor.client.statement.HttpStatement = client.prepareRequest("$baseUrl/v1/tutor$path") {
         this.method = method
         noCache()
         retry { noRetry() }
@@ -882,6 +905,9 @@ class GlossoApi(
 
 /** Shared client credential the scoring oracle expects; see [GlossoApi.apiKey]. */
 private const val API_KEY_HEADER = "X-Api-Key"
+
+/** How recent a manifest does for a screen that opens: the start of the app, not a later visit. */
+val MANIFEST_ON_OPEN = 30.seconds
 
 /** The patron code of a Pro learner, on every tutor call. */
 private const val TUTOR_PATRON_HEADER = "X-Tutor-Patron"

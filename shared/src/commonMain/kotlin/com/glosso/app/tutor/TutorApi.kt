@@ -5,14 +5,17 @@ import com.glosso.app.api.GlossoApi
 import io.ktor.client.request.parameter
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.HttpStatement
+import io.ktor.client.statement.bodyAsChannel
 import io.ktor.client.statement.bodyAsText
-import io.ktor.client.statement.readRawBytes
 import io.ktor.http.ContentType
 import io.ktor.http.HttpMethod
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
+import io.ktor.utils.io.readBuffer
+import io.ktor.utils.io.readLine
 import kotlinx.coroutines.CancellationException
-import okio.ByteString.Companion.decodeBase64
+import kotlinx.io.readByteArray
 
 /*
  * The tutor endpoints of the Glosso server (docs/TUTOR-CHAT-CONTRACT.md, section 3). Every call
@@ -28,12 +31,21 @@ suspend fun GlossoApi.tutorChat(request: TutorChatRequest, patron: String?): Tut
         TutorJson.decodeFromString(it.bodyAsText())
     }
 
-/** A whole spoken turn: the text comes in the `X-Tutor-Turn` header, the reply's audio in the body. */
-suspend fun GlossoApi.tutorVoice(request: TutorVoiceRequest, patron: String?): TutorAnswer<VoiceReply> =
-    tutorAnswer({ tutorCall(HttpMethod.Post, "/voice", patron) { json(TutorJson.encodeToString(request)) } }) { response ->
-        // okio reads the URL-safe alphabet and a missing padding, which is how the server writes it.
-        val turn = response.headers[TUTOR_TURN_HEADER]?.decodeBase64()?.utf8() ?: error("No $TUTOR_TURN_HEADER")
-        VoiceReply(TutorJson.decodeFromString(turn), response.readRawBytes())
+/**
+ * A whole spoken turn. The text comes first and goes to [onTurn] at once; the answer is the reply's
+ * audio (MP3), empty when the voice could not speak or was cut off: the turn stands all the same.
+ */
+suspend fun GlossoApi.tutorVoice(request: TutorVoiceRequest, patron: String?, onTurn: (TutorVoiceTurn) -> Unit): TutorAnswer<ByteArray> =
+    tutorStream({ tutorRequest(HttpMethod.Post, "/voice", patron) { json(TutorJson.encodeToString(request)) } }) { response ->
+        val body = response.bodyAsChannel()
+        onTurn(TutorJson.decodeFromString(body.readLine() ?: error("No turn")))
+        try {
+            body.readBuffer().readByteArray()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            ByteArray(0)
+        }
     }
 
 /** The tutor's instructions for a unit, for a learner whose own key pays. Carries no conversation. */
@@ -54,8 +66,6 @@ suspend fun GlossoApi.redeemPass(purchase: PassPurchase): TutorAnswer<PassRedeem
         }
     }) { TutorJson.decodeFromString(it.bodyAsText()) }
 
-private const val TUTOR_TURN_HEADER = "X-Tutor-Turn"
-
 private fun io.ktor.client.request.HttpRequestBuilder.json(body: String) {
     contentType(ContentType.Application.Json)
     setBody(body)
@@ -73,17 +83,28 @@ internal suspend fun <T> tutorAnswer(call: suspend () -> HttpResponse, read: sus
     } catch (_: Exception) {
         return TutorAnswer.Refused(TutorProblem.OFFLINE)
     }
-    return try {
-        if (response.status.isSuccess()) {
-            TutorAnswer.Ok(read(response))
-        } else {
-            val body = response.bodyAsText()
-            val error = runCatching { TutorJson.decodeFromString<TutorError>(body) }.getOrNull()
-            TutorAnswer.Refused(tutorProblem(response.status.value, error?.code), error?.allowance)
-        }
-    } catch (e: CancellationException) {
-        throw e
-    } catch (_: Exception) {
-        TutorAnswer.Refused(TutorProblem.UNAVAILABLE)
+    return answerOf(response, read)
+}
+
+/** [tutorAnswer] for an answer that is read as it arrives, not once it is all here. */
+private suspend fun <T> tutorStream(call: suspend () -> HttpStatement, read: suspend (HttpResponse) -> T): TutorAnswer<T> = try {
+    call().execute { answerOf(it, read) }
+} catch (e: CancellationException) {
+    throw e
+} catch (_: Exception) {
+    TutorAnswer.Refused(TutorProblem.OFFLINE)
+}
+
+private suspend fun <T> answerOf(response: HttpResponse, read: suspend (HttpResponse) -> T): TutorAnswer<T> = try {
+    if (response.status.isSuccess()) {
+        TutorAnswer.Ok(read(response))
+    } else {
+        val body = response.bodyAsText()
+        val error = runCatching { TutorJson.decodeFromString<TutorError>(body) }.getOrNull()
+        TutorAnswer.Refused(tutorProblem(response.status.value, error?.code), error?.allowance)
     }
+} catch (e: CancellationException) {
+    throw e
+} catch (_: Exception) {
+    TutorAnswer.Refused(TutorProblem.UNAVAILABLE)
 }
