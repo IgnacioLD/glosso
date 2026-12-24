@@ -77,11 +77,22 @@
     <string name="tutor_privacy">Конфиденциальность</string>
     <string name="tutor_privacy_text">Когда вы разговариваете с репетитором, то, что вы пишете, отправляется на сервер Glosso. Он передаёт это языковой модели через OpenRouter и просит не хранить текст и не использовать его для обучения.</string>
     <string name="tutor_privacy_voice">Если вы говорите вслух, ваши записи идут тем же путём, чтобы их распознали, а ответ репетитора возвращается звуком.</string>
-    <string name="tutor_privacy_kept">Glosso не хранит ни разговоров, ни записей. Хранится только счётчик использования за сегодня, который стирается каждый день.</string>
+    <string name="tutor_privacy_kept">Glosso не хранит ни разговоров, ни записей. Хранится только счётчик использования за сегодня, который стирается каждый день. Если вы пожалуетесь на текст репетитора, этот текст хранится 90 дней.</string>
     <string name="tutor_privacy_own_key">Со своим ключом разговор идёт с этого устройства прямо в OpenRouter и не проходит через Glosso.</string>
     <string name="tutor_privacy_care">Не сообщайте репетитору личные данные: полное имя, адрес или школу.</string>
     <string name="tutor_mode_title">Говорите или пишите репетитору</string>
     <string name="tutor_mode_detail">Разговор похож на звонок: удерживайте кнопку, пока говорите. Это можно изменить в настройках репетитора.</string>
     <string name="tutor_mode_talk">Говорить</string>
     <string name="tutor_mode_write">Писать</string>
+    <string name="tutor_mode_privacy">Если вы говорите, записи покидают это устройство: сервер Glosso передаёт их в OpenRouter, чтобы вас понять, и Glosso их не хранит.</string>
+    <string name="tutor_choice_robot">Репетитор - это искусственный интеллект, он может ошибаться. Если вам нет 18 лет, сначала спросите родителей или опекуна.</string>
+    <string name="tutor_voice_number">Голос %1$d</string>
+    <string name="tutor_report">Пожаловаться на текст</string>
+    <string name="tutor_report_title">Что с ним не так?</string>
+    <string name="tutor_report_offensive">Оскорбительно или неуместно</string>
+    <string name="tutor_report_wrong">Это неверно</string>
+    <string name="tutor_report_other">Другая причина</string>
+    <string name="tutor_report_privacy">В Glosso отправятся только этот текст репетитора и причина, без остального разговора и без сведений о вас. Через 90 дней они удаляются.</string>
+    <string name="tutor_report_sent">Спасибо. Мы проверим.</string>
+    <string name="tutor_report_failed">Не удалось отправить. Попробуйте ещё раз.</string>
 </resources>

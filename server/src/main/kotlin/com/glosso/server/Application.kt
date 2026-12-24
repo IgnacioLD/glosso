@@ -193,6 +193,8 @@ import com.glosso.server.tutor.VoiceResult
 import com.glosso.server.tutor.TutorChatRequest
 import com.glosso.server.tutor.TutorConfig
 import com.glosso.server.tutor.TutorError
+import com.glosso.server.tutor.TutorReport
+import com.glosso.server.tutor.TutorReportRequest
 import com.glosso.server.tutor.TutorResult
 import com.glosso.server.tutor.tutorPrompt
 
@@ -1267,6 +1269,24 @@ fun Application.module(
                                 }
                             }
                         }
+                    }
+                }
+                // A text of the tutor a learner flags (Google Play asks for it inside the app). It needs no
+                // tutor here: with the learner's own key the text was written without this server.
+                rateLimit(RateLimitName("product")) {
+                    post("/report") {
+                        if (!call.apiKeyAuthorized(apiKey)) {
+                            return@post call.respond(HttpStatusCode.Unauthorized, ErrorResponse("Unauthorized"))
+                        }
+                        val report = runCatching { call.receive<TutorReportRequest>() }.getOrNull()?.takeIf { it.valid }
+                            ?: return@post call.respond(HttpStatusCode.BadRequest, TutorError("Malformed report", "bad_request"))
+                        val saved = analytics != null && withContext(Dispatchers.IO) {
+                            runCatching { analytics.tutorReports.insert(report) }
+                                .onFailure { logger.error(it) { "tutor report not saved" } }.isSuccess
+                        }
+                        if (!saved) return@post call.respond(HttpStatusCode.ServiceUnavailable, TutorError("Reports cannot be saved", "report_unavailable"))
+                        logger.warn { "tutor report: ${report.reason} in ${report.course} ${report.unit}, see /admin/tutor-reports" }
+                        call.respond(HttpStatusCode.Accepted)
                     }
                 }
                 // A patron pass bought through Google Play becomes a patron code. Google is
@@ -2397,6 +2417,17 @@ fun Application.module(
             )
         }
 
+        get("/admin/tutor-reports") {
+            if (!call.adminAuthorized(adminToken, allowQuery = true)) {
+                return@get call.respond(HttpStatusCode.Unauthorized, ErrorResponse("Unauthorized"))
+            }
+            call.response.header("X-Robots-Tag", "noindex, nofollow")
+            call.response.header(HttpHeaders.CacheControl, "no-store")
+            val store = analytics ?: return@get call.respond(HttpStatusCode.NotFound)
+            val reports = withContext(Dispatchers.IO) { store.tutorReports.list() }
+            call.respondText(renderTutorReportsHtml(reports), ContentType.Text.Html)
+        }
+
         get("/admin/crashes") {
             if (!call.adminAuthorized(adminToken, allowQuery = true)) {
                 return@get call.respond(HttpStatusCode.Unauthorized, ErrorResponse("Unauthorized"))
@@ -2963,6 +2994,22 @@ private fun renderDashboardHtml(
     append("</table><h3>Daily</h3><table><tr><th>day</th><th>events</th><th>devices</th></tr>")
     for (day in summary.daily) {
         append("<tr><td>${escapeHtml(day.day)}</td><td>${day.events}</td><td>${day.devices}</td></tr>")
+    }
+    append("</table></body></html>")
+}
+
+private fun renderTutorReportsHtml(reports: List<TutorReport>): String = buildString {
+    append("<!doctype html><html><head><meta charset=\"utf-8\">")
+    append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">")
+    append("<title>Glosso tutor reports</title><style>")
+    append("body{font-family:system-ui,-apple-system,sans-serif;margin:2rem;background:#0f1115;color:#e6e6e6}")
+    append("table{border-collapse:collapse;width:100%}td,th{border:1px solid #2a2f3a;padding:6px 12px;text-align:left}th{background:#1a1f29}")
+    append("</style></head><body><h1>Tutor reports (${reports.size})</h1>")
+    append("<table><tr><th>Time</th><th>Course</th><th>Unit</th><th>Reason</th><th>What the tutor wrote</th></tr>")
+    for (r in reports) {
+        append("<tr>")
+        for (cell in listOf(r.receivedAt.toString(), r.course, r.unit, r.reason, r.text)) append("<td>${escapeHtml(cell)}</td>")
+        append("</tr>")
     }
     append("</table></body></html>")
 }

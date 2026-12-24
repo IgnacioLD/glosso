@@ -238,6 +238,7 @@
     <string name="you_week_flat">Diese Woche noch keine Veränderung</string>
     <string name="you_your_sounds">Deine Laute</string>
     <string name="you_sounds_hint">Der Pfeil zeigt, wie stark sich jeder Laut heute verbessert hat.</string>
+    <string name="you_sound_to_practise">Noch üben</string>
     <string name="you_work_on">Daran arbeiten</string>
     <string name="you_practise_sound">/%1$s/ üben</string>
     <string name="you_sound_delta">/%1$s/ %2$d -&gt; %3$d</string>

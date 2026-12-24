@@ -1,5 +1,6 @@
 package com.glosso.app.tutor
 
+import com.glosso.engine.safety.fitForAllAges
 import com.glosso.app.api.defaultHttpEngine
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
@@ -78,11 +79,11 @@ internal fun parseOwnKeyTurn(body: String, prompt: TutorPrompt, history: List<Tu
     val turn = turnNumber(history)
     val done = (reply["done"] as? JsonPrimitive)?.content == "true" || turn >= prompt.maxTurns
     return TutorTurn(
-        reply = reply["reply"].text() ?: return null,
-        correction = reply["correction"].text().takeIf { message.isNotBlank() },
+        reply = reply["reply"].text()?.takeIf(::fitForAllAges) ?: return null,
+        correction = reply["correction"].text()?.takeIf(::fitForAllAges).takeIf { message.isNotBlank() },
         done = done,
-        didWell = reply["did_well"].text().takeIf { done },
-        workOn = reply["work_on"].text().takeIf { done },
+        didWell = reply["did_well"].text()?.takeIf(::fitForAllAges).takeIf { done },
+        workOn = reply["work_on"].text()?.takeIf(::fitForAllAges).takeIf { done },
         passed = (reply["passed"] as? JsonPrimitive)?.content?.toBooleanStrictOrNull()?.takeIf { done },
         turn = turn,
         maxTurns = prompt.maxTurns,

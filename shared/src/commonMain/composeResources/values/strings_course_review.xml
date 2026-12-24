@@ -15,7 +15,7 @@
     <string name="review_done_title">Review done</string>
     <string name="review_done_score">%1$d of %2$d right.</string>
     <string name="review_done_missed">What you missed comes back tomorrow.</string>
-    <string name="review_more">Still due today: %1$d</string>
+    <string name="review_more">There is more to review: go on now or leave it for tomorrow.</string>
     <string name="review_another">Another round</string>
     <string name="review_caught_up">That is all for today.</string>
     <string name="review_unit_words">The words of this unit will come back in your reviews, a few each day.</string>

@@ -6,29 +6,47 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.WorkspacePremium
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -54,6 +72,7 @@ import com.glosso.app.LoadingState
 import com.glosso.app.PrimaryButton
 import com.glosso.app.ProgressLine
 import com.glosso.app.QuietTextButton
+import com.glosso.app.accentTextButtonColors
 import com.glosso.app.cardBorder
 import com.glosso.app.designsystem.GlossoColors
 import com.glosso.app.designsystem.Radius
@@ -66,6 +85,7 @@ import com.glosso.app.rememberHoldToTalk
 import com.glosso.app.rememberMicAction
 import com.glosso.app.resources.*
 import com.glosso.app.tutor.Chat
+import com.glosso.app.tutor.ReportReason
 import com.glosso.app.tutor.TutorAllowance
 import com.glosso.app.tutor.TutorPro
 import com.glosso.app.tutor.TutorProblem
@@ -74,6 +94,7 @@ import com.glosso.app.tutor.TutorStore
 import com.glosso.app.tutor.TutorUi
 import com.glosso.app.tutor.VoiceAllowance
 import com.glosso.app.tutor.allowanceFraction
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -150,7 +171,7 @@ internal fun TutorChatStep(
         }
         TutorAllowanceBars(ui.allowance, ui.cloudVoice?.allowance?.takeIf { ui.talking })
         chat.lines.forEach { line ->
-            if (line.tutor) TutorLineCard(line.text) else LearnerLineCard(line.text, line.correction)
+            if (line.tutor) TutorLineCard(tutor, line.text) else LearnerLineCard(line.text, line.correction, tutor = tutor)
         }
         chat.pending?.takeIf { it.isNotBlank() }?.let { LearnerLineCard(it, null, Modifier.alpha(0.6f)) }
         // Talking aloud, the bar below says the tutor is answering.
@@ -170,12 +191,113 @@ internal fun TutorChatStep(
             Note(stringResource(if (used) Res.string.tutor_voice_used else Res.string.tutor_voice_failed))
         }
         when {
-            chat.done -> TutorClosing(chat)
+            chat.done -> TutorClosing(tutor, chat)
             rest -> TutorRest(chat.problem, ui.allowance, options)
             chat.problem != null -> Note(stringResource(problemText(chat.problem)))
         }
         if (!rest && !chat.done) QuietTextButton(stringResource(Res.string.tutor_options), onClick = options, modifier = Modifier.fillMaxWidth())
     }
+}
+
+/** The first conversation: talk or write, with what talking sends said before anything is recorded. */
+@Composable
+internal fun TutorChoice(outline: UnitOutline, eyebrow: String, back: () -> Unit, choose: (Boolean) -> Unit) {
+    CourseScaffold(eyebrow, null, back, bottom = {
+        CourseActions {
+            PrimaryButton(stringResource(Res.string.tutor_mode_talk), onClick = { choose(true) })
+            QuietTextButton(stringResource(Res.string.tutor_mode_write), onClick = { choose(false) }, modifier = Modifier.fillMaxWidth())
+        }
+    }) {
+        LessonHeroSurface(kicker = stringResource(Res.string.course_task_kicker)) {
+            Text(outline.task, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+        }
+        CourseSection(stringResource(Res.string.tutor_mode_title)) {
+            Text(stringResource(Res.string.tutor_mode_detail), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+            Text(stringResource(Res.string.tutor_mode_privacy), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+            Text(stringResource(Res.string.tutor_choice_robot), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+/**
+ * Flags [text], which the tutor wrote, without leaving the app (Google Play asks for that of
+ * anything a model writes). Only this text and the reason are sent, and the dialog says so.
+ */
+@Composable
+private fun ReportTutor(tutor: TutorSession, text: String) {
+    val scope = rememberCoroutineScope()
+    var asking by remember(text) { mutableStateOf(false) }
+    var sent by rememberSaveable(text) { mutableStateOf(false) }
+    if (sent) {
+        Text(stringResource(Res.string.tutor_report_sent), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        return
+    }
+    TextButton(
+        onClick = { asking = true },
+        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
+        contentPadding = PaddingValues(end = Space.x8),
+    ) {
+        Icon(Icons.Outlined.Flag, contentDescription = null, modifier = Modifier.size(Sizes.iconSmall))
+        Spacer(Modifier.width(Space.x8))
+        Text(stringResource(Res.string.tutor_report), style = MaterialTheme.typography.labelMedium)
+    }
+    if (!asking) return
+    var reason by remember { mutableStateOf<ReportReason?>(null) }
+    var sending by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = { asking = false },
+        title = { Text(stringResource(Res.string.tutor_report_title)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                ReportReason.entries.forEach { option ->
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = Sizes.touch).selectable(reason == option, role = Role.RadioButton) { reason = option },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RadioButton(reason == option, onClick = null)
+                        Spacer(Modifier.width(Space.x12))
+                        Text(
+                            stringResource(
+                                when (option) {
+                                    ReportReason.OFFENSIVE -> Res.string.tutor_report_offensive
+                                    ReportReason.WRONG -> Res.string.tutor_report_wrong
+                                    ReportReason.OTHER -> Res.string.tutor_report_other
+                                },
+                            ),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                }
+                Spacer(Modifier.height(Space.x12))
+                Text(stringResource(Res.string.tutor_report_privacy), style = MaterialTheme.typography.bodyMedium)
+                if (failed) {
+                    Spacer(Modifier.height(Space.x12))
+                    Text(stringResource(Res.string.tutor_report_failed), style = MaterialTheme.typography.bodyMedium, color = GlossoColors.danger)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = reason != null && !sending,
+                colors = accentTextButtonColors(),
+                onClick = {
+                    val why = reason ?: return@TextButton
+                    sending = true
+                    failed = false
+                    scope.launch {
+                        sent = tutor.report(text, why)
+                        failed = !sent
+                        sending = false
+                    }
+                },
+            ) { Text(stringResource(Res.string.tutor_send)) }
+        },
+        dismissButton = {
+            TextButton(colors = accentTextButtonColors(), onClick = { asking = false }) { Text(stringResource(Res.string.close)) }
+        },
+    )
 }
 
 /** The tutor checking whether it is there today: the mission, and a quiet wait under it. */
@@ -214,7 +336,7 @@ internal fun TutorAllowanceBars(turns: TutorAllowance?, voice: VoiceAllowance?) 
 }
 
 @Composable
-private fun TutorLineCard(text: String) {
+private fun TutorLineCard(tutor: TutorSession, text: String) {
     Surface(
         color = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(Radius.l),
@@ -224,12 +346,13 @@ private fun TutorLineCard(text: String) {
         Column(Modifier.padding(Space.x16), verticalArrangement = Arrangement.spacedBy(Space.x8)) {
             Eyebrow(stringResource(Res.string.tutor_name))
             CourseLanguageText(text)
+            ReportTutor(tutor, text)
         }
     }
 }
 
 @Composable
-private fun LearnerLineCard(text: String, correction: String?, modifier: Modifier = Modifier) {
+private fun LearnerLineCard(text: String, correction: String?, modifier: Modifier = Modifier, tutor: TutorSession? = null) {
     Surface(
         color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
         shape = RoundedCornerShape(Radius.l),
@@ -246,6 +369,7 @@ private fun LearnerLineCard(text: String, correction: String?, modifier: Modifie
                     color = GlossoColors.accentText,
                 )
                 Text(correction, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+                if (tutor != null) ReportTutor(tutor, correction)
             }
         }
     }
@@ -261,7 +385,7 @@ private fun CourseLanguageText(text: String) {
 
 /** The end of the mission: what went well and what to work on, in the learner's language. */
 @Composable
-private fun TutorClosing(chat: Chat) {
+private fun TutorClosing(tutor: TutorSession, chat: Chat) {
     Note(
         stringResource(
             when (chat.passed) {
@@ -273,6 +397,7 @@ private fun TutorClosing(chat: Chat) {
     )
     chat.didWell?.let { CourseSection(stringResource(Res.string.tutor_did_well)) { ClosingText(it) } }
     chat.workOn?.let { CourseSection(stringResource(Res.string.tutor_work_on)) { ClosingText(it) } }
+    listOfNotNull(chat.didWell, chat.workOn).takeIf { it.isNotEmpty() }?.let { ReportTutor(tutor, it.joinToString("\n")) }
 }
 
 @Composable

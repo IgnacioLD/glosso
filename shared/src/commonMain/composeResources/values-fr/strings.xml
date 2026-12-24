@@ -239,6 +239,7 @@
     <string name="you_week_flat">Pas encore de changement cette semaine</string>
     <string name="you_your_sounds">Tes sons</string>
     <string name="you_sounds_hint">La flèche indique de combien chaque son a progressé aujourd'hui.</string>
+    <string name="you_sound_to_practise">À travailler</string>
     <string name="you_work_on">À travailler</string>
     <string name="you_practise_sound">Travailler /%1$s/</string>
     <string name="you_sound_delta">/%1$s/ %2$d -&gt; %3$d</string>

@@ -19,7 +19,7 @@
     <string name="review_done_title">انتهت المراجعة</string>
     <string name="review_done_score">إجاباتك الصحيحة: %1$d من %2$d.</string>
     <string name="review_done_missed">ما أخطأت فيه يعود غدًا.</string>
-    <string name="review_more">المتبقي لليوم: %1$d</string>
+    <string name="review_more">هناك المزيد للمراجعة: تابع الآن أو اتركه للغد.</string>
     <string name="review_another">جولة أخرى</string>
     <string name="review_caught_up">هذا كل شيء لليوم.</string>
     <string name="review_unit_words">كلمات هذه الوحدة ستعود في مراجعاتك، بضع كلمات كل يوم.</string>

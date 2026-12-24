@@ -77,11 +77,22 @@
     <string name="tutor_privacy">गोपनीयता</string>
     <string name="tutor_privacy_text">जब आप ट्यूटर से बात करते हैं, तो आपका लिखा हुआ Glosso के सर्वर पर जाता है। सर्वर उसे OpenRouter के ज़रिए एक भाषा मॉडल को देता है और कहता है कि उसे न सहेजा जाए और न ट्रेनिंग में इस्तेमाल किया जाए।</string>
     <string name="tutor_privacy_voice">अगर आप बोलकर बात करते हैं, तो आपकी रिकॉर्डिंग समझे जाने के लिए उसी रास्ते से जाती हैं, और ट्यूटर का जवाब आवाज़ के रूप में लौटता है।</string>
-    <string name="tutor_privacy_kept">Glosso कोई बातचीत या रिकॉर्डिंग नहीं रखता। वह सिर्फ़ आज के इस्तेमाल की गिनती रखता है, जो हर दिन मिटा दी जाती है।</string>
+    <string name="tutor_privacy_kept">Glosso कोई बातचीत या रिकॉर्डिंग नहीं रखता। वह सिर्फ़ आज के इस्तेमाल की गिनती रखता है, जो हर दिन मिटा दी जाती है। अगर आप ट्यूटर के किसी टेक्स्ट की शिकायत करते हैं, तो वह टेक्स्ट 90 दिन तक रखा जाता है।</string>
     <string name="tutor_privacy_own_key">अपनी कुंजी के साथ बातचीत इस डिवाइस से सीधे OpenRouter को जाती है और Glosso से होकर नहीं गुज़रती।</string>
     <string name="tutor_privacy_care">ट्यूटर को अपना पूरा नाम, पता या स्कूल जैसी निजी जानकारी न बताएँ।</string>
     <string name="tutor_mode_title">ट्यूटर से बोलें या लिखें</string>
     <string name="tutor_mode_detail">बोलना एक कॉल जैसा है: बोलते समय बटन दबाए रखें। आप इसे ट्यूटर के विकल्पों में बदल सकते हैं।</string>
     <string name="tutor_mode_talk">बोलें</string>
     <string name="tutor_mode_write">लिखें</string>
+    <string name="tutor_mode_privacy">अगर आप बोलते हैं, तो आपकी रिकॉर्डिंग इस डिवाइस से बाहर जाती हैं: Glosso का सर्वर उन्हें समझने के लिए OpenRouter को भेजता है, और Glosso उन्हें नहीं रखता।</string>
+    <string name="tutor_choice_robot">ट्यूटर एक कृत्रिम बुद्धिमत्ता है और गलती कर सकता है। अगर आप नाबालिग हैं, तो पहले माता-पिता या अभिभावक से पूछें।</string>
+    <string name="tutor_voice_number">आवाज़ %1$d</string>
+    <string name="tutor_report">इस टेक्स्ट की शिकायत करें</string>
+    <string name="tutor_report_title">इसमें क्या गलत है?</string>
+    <string name="tutor_report_offensive">आपत्तिजनक या अनुचित</string>
+    <string name="tutor_report_wrong">यह गलत है</string>
+    <string name="tutor_report_other">कोई और कारण</string>
+    <string name="tutor_report_privacy">Glosso को सिर्फ़ ट्यूटर का यह टेक्स्ट और कारण भेजा जाता है, बाकी बातचीत या आपकी पहचान नहीं। 90 दिन बाद इन्हें मिटा दिया जाता है।</string>
+    <string name="tutor_report_sent">धन्यवाद। हम इसे देखेंगे।</string>
+    <string name="tutor_report_failed">भेजा नहीं जा सका। फिर से कोशिश करें।</string>
 </resources>

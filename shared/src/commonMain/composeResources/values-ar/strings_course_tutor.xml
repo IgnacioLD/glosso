@@ -77,11 +77,22 @@
     <string name="tutor_privacy">الخصوصية</string>
     <string name="tutor_privacy_text">عندما تتحدّث مع المدرّس، يذهب ما تكتبه إلى خادم Glosso، الذي يمرّره إلى نموذج لغوي عبر OpenRouter ويطلب ألّا يُحفظ وألّا يُستخدم في التدريب.</string>
     <string name="tutor_privacy_voice">إذا تحدّثت بصوت مسموع، تسلك تسجيلاتك الطريق نفسه لكي تُفهم، ويعود ردّ المدرّس صوتًا.</string>
-    <string name="tutor_privacy_kept">لا يحتفظ Glosso بأي محادثة ولا بأي تسجيل. يحتفظ فقط بعدّاد لاستخدام اليوم، ويُمحى كل يوم.</string>
+    <string name="tutor_privacy_kept">لا يحتفظ Glosso بأي محادثة ولا بأي تسجيل. يحتفظ فقط بعدّاد لاستخدام اليوم، ويُمحى كل يوم. إذا أبلغت عن نص للمدرّس، يُحتفظ بهذا النص 90 يومًا.</string>
     <string name="tutor_privacy_own_key">مع مفتاحك الخاص، تذهب المحادثة من هذا الجهاز مباشرة إلى OpenRouter ولا تمرّ عبر Glosso.</string>
     <string name="tutor_privacy_care">لا تخبر المدرّس بمعلومات شخصية مثل اسمك الكامل أو عنوانك أو مدرستك.</string>
     <string name="tutor_mode_title">تحدّث مع المدرّس أو اكتب له</string>
     <string name="tutor_mode_detail">التحدّث يشبه المكالمة: تضغط مطولًا على الزر أثناء حديثك. يمكنك تغيير ذلك من خيارات المدرّس.</string>
     <string name="tutor_mode_talk">التحدّث</string>
     <string name="tutor_mode_write">الكتابة</string>
+    <string name="tutor_mode_privacy">إذا تحدّثت، تغادر تسجيلاتك هذا الجهاز: يمرّرها خادم Glosso إلى OpenRouter لفهم كلامك، ولا يحتفظ بها Glosso.</string>
+    <string name="tutor_choice_robot">المدرّس ذكاء اصطناعي وقد يخطئ. إذا كنت قاصرًا، فاسأل أحد والديك أو وليّ أمرك أولًا.</string>
+    <string name="tutor_voice_number">الصوت %1$d</string>
+    <string name="tutor_report">الإبلاغ عن هذا النص</string>
+    <string name="tutor_report_title">ما المشكلة فيه؟</string>
+    <string name="tutor_report_offensive">مسيء أو غير مناسب</string>
+    <string name="tutor_report_wrong">غير صحيح</string>
+    <string name="tutor_report_other">سبب آخر</string>
+    <string name="tutor_report_privacy">يُرسَل إلى Glosso نص المدرّس هذا والسبب فقط، دون بقية المحادثة ودون هويتك. ويُحذفان بعد 90 يومًا.</string>
+    <string name="tutor_report_sent">شكرًا. سنراجعه.</string>
+    <string name="tutor_report_failed">تعذّر الإرسال. حاول مرة أخرى.</string>
 </resources>

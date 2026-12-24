@@ -966,11 +966,11 @@ private fun TutorModeChoice() {
     HowStep(
         icon = Icons.Outlined.Forum,
         title = stringResource(Res.string.tutor_mode_title),
-        detail = stringResource(Res.string.tutor_mode_detail),
+        detail = stringResource(Res.string.tutor_mode_detail) + " " + stringResource(Res.string.tutor_mode_privacy),
     )
     Row(Modifier.padding(start = Sizes.touch + Space.x16), horizontalArrangement = Arrangement.spacedBy(Space.x8)) {
         Toggle(stringResource(Res.string.tutor_mode_talk), on = settings.voiceOn) { TutorStore.setVoiceOn(true) }
-        Toggle(stringResource(Res.string.tutor_mode_write), on = !settings.voiceOn) { TutorStore.setVoiceOn(false) }
+        Toggle(stringResource(Res.string.tutor_mode_write), on = settings.voiceAsked && !settings.voiceOn) { TutorStore.setVoiceOn(false) }
     }
 }
 

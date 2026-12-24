@@ -22,6 +22,9 @@ enum class TutorStage {
 
     /** No tutor now: the learner says the recorded mission, as before the tutor existed. */
     RECORDED,
+
+    /** The learner has yet to choose between talking and writing: nothing is said or recorded before. */
+    CHOICE,
     CHAT,
 }
 
@@ -116,6 +119,10 @@ class TutorSession(
                     TutorStore.markKnown(on = true)
                     val status = answer.value
                     if (status.allowance.remaining <= 0) return@launch recorded(TutorProblem.OUT_FOR_TODAY, status.allowance)
+                    if (status.cloudVoice != null && !TutorStore.settings.value.voiceAsked) {
+                        _ui.value = TutorUi(TutorStage.CHOICE, allowance = status.allowance, cloudVoice = status.cloudVoice)
+                        return@launch
+                    }
                     val talking = TutorStore.settings.value.voiceOn && (status.cloudVoice?.allowance?.remaining ?: 0) > 0
                     _ui.value = TutorUi(
                         TutorStage.CHAT,
@@ -156,6 +163,18 @@ class TutorSession(
                 )
             }
         }
+    }
+
+    /** The learner chose to talk ([aloud]) or to write: the conversation begins. */
+    fun choose(aloud: Boolean) {
+        TutorStore.setVoiceOn(aloud)
+        if (_ui.value.stage == TutorStage.CHOICE) start()
+    }
+
+    /** Sends [text], something the tutor wrote, to Glosso for a person to look at; false when it did not arrive. */
+    suspend fun report(text: String, reason: ReportReason): Boolean {
+        val mission = mission ?: return false
+        return api.tutorReport(TutorReportRequest(mission.course, mission.unit, text, reason.id)) is TutorAnswer.Ok
     }
 
     /** The same mission from the start, once it is over. */

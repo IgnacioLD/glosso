@@ -1,6 +1,7 @@
 package com.glosso.server.analytics
 
 import com.zaxxer.hikari.HikariConfig
+import com.glosso.server.tutor.TutorReports
 import com.zaxxer.hikari.HikariDataSource
 import java.sql.Types
 import kotlinx.serialization.Serializable
@@ -108,6 +109,7 @@ data class UsageTime(
 class AnalyticsStore(private val dataSource: HikariDataSource) : AutoCloseable {
 
     val crashTraces: CrashTraceStore = CrashTraceStore(dataSource)
+    val tutorReports: TutorReports = TutorReports(dataSource)
 
     fun ensureSchema() {
         dataSource.connection.use { connection ->
@@ -138,6 +140,7 @@ class AnalyticsStore(private val dataSource: HikariDataSource) : AutoCloseable {
                         "on glosso.analytics_event (device_id, occurred_at desc)",
                 )
                 crashTraces.ensureSchema(statement)
+                tutorReports.ensureSchema(statement)
             }
         }
     }
@@ -173,7 +176,7 @@ class AnalyticsStore(private val dataSource: HikariDataSource) : AutoCloseable {
         }
     }
 
-    /** Deletes events and crash traces older than [days]; called at startup for retention. */
+    /** Deletes events and crash traces older than [days], and tutor reports past their own window; called daily for retention. */
     fun purgeOlderThan(days: Int): Int {
         val window = days.coerceAtLeast(1)
         dataSource.connection.use { connection ->
@@ -185,6 +188,7 @@ class AnalyticsStore(private val dataSource: HikariDataSource) : AutoCloseable {
                 deleted += statement.executeUpdate()
             }
             deleted += crashTraces.purgeOlderThan(window, connection)
+            deleted += tutorReports.purge(connection)
             return deleted
         }
     }

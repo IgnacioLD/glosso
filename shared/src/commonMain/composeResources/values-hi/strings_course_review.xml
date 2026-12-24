@@ -15,7 +15,7 @@
     <string name="review_done_title">दोहराव पूरा हुआ</string>
     <string name="review_done_score">%2$d में से %1$d सही।</string>
     <string name="review_done_missed">जो गलत हुए, वे कल फिर आएँगे।</string>
-    <string name="review_more">आज के लिए बाकी: %1$d</string>
+    <string name="review_more">दोहराने के लिए और भी है: अभी जारी रखें या कल के लिए छोड़ दें।</string>
     <string name="review_another">एक और राउंड</string>
     <string name="review_caught_up">आज के लिए बस इतना ही।</string>
     <string name="review_unit_words">इस यूनिट के शब्द आपके दोहराव में लौटेंगे, रोज़ थोड़े-थोड़े।</string>

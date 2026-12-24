@@ -33,7 +33,7 @@ class TutorSessionTest {
 
     private val spoken = mutableListOf<ByteArray>()
 
-    /** The voice is on by default: these tests are written conversations unless one turns it on. */
+    /** These tests are written conversations unless one turns the voice on. */
     private fun freshTutorStore() = com.glosso.app.tutor.freshTutorStore().also { TutorStore.setVoiceOn(false) }
 
     private fun TestScope.session(
@@ -214,6 +214,41 @@ class TutorSessionTest {
     private fun voiceTurn(voiceError: String?, voiceLeft: Int = 19_000) =
         """{"heard":"","turn":${turnJson("Hi! What's your name?")},"voice":${if (voiceError == null) "\"v\"" else "null"},"voiceError":${voiceError?.let { "\"$it\"" }},"cloudVoice":{"limit":20000,"remaining":$voiceLeft,"resetsAt":1797897600}}"""
             .oneLine().encodeToByteArray()
+
+    @Test
+    fun nothingIsAskedOfTheTutorUntilTheLearnerChoosesToTalkOrWrite() = runTest {
+        com.glosso.app.tutor.freshTutorStore()
+        val seen = mutableListOf<HttpRequestData>()
+        val session = session(seen) { request -> if (request.path() == "/v1/tutor") json(STATUS) else json(turnJson("Hi!")) }
+        session.open("en", "es", "a1-u01")
+        session.ui.first { it.stage == TutorStage.CHOICE }
+        assertEquals(listOf("/v1/tutor"), seen.map { it.path() }, "no turn before the choice")
+        session.choose(aloud = false)
+        session.settled(lines = 1)
+        assertEquals("/v1/tutor/chat", seen.last().path())
+        assertFalse(session.ui.value.talking)
+        assertTrue(TutorStore.settings.value.voiceAsked, "and it is not asked again")
+    }
+
+    @Test
+    fun aReportCarriesOnlyTheTextItsUnitAndTheReason() = runTest {
+        freshTutorStore()
+        val seen = mutableListOf<HttpRequestData>()
+        var up = true
+        val session = session(seen) { request ->
+            when (request.path()) {
+                "/v1/tutor" -> json(STATUS)
+                "/v1/tutor/report" -> if (up) respond("", HttpStatusCode.Accepted) else respondError(HttpStatusCode.ServiceUnavailable)
+                else -> json(turnJson("Hi!"))
+            }
+        }
+        session.open("en", "es", "a1-u01")
+        session.settled(lines = 1)
+        assertTrue(session.report("Hi!", ReportReason.WRONG))
+        assertEquals("""{"course":"en","unit":"a1-u01","text":"Hi!","reason":"wrong"}""", (seen.last().body as TextContent).text)
+        up = false
+        assertFalse(session.report("Hi!", ReportReason.OTHER), "a report that did not arrive is not thanked for")
+    }
 
     @Test
     fun withTheVoiceOnTheTutorOpensAloud() = runTest {

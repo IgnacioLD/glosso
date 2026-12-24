@@ -219,6 +219,7 @@
     <string name="you_week_flat">Aún sin cambios esta semana</string>
     <string name="you_your_sounds">Tus sonidos</string>
     <string name="you_sounds_hint">La flecha es cuánto se movió cada sonido hoy.</string>
+    <string name="you_sound_to_practise">Por practicar</string>
     <string name="you_work_on">En qué trabajar</string>
     <string name="you_practise_sound">Practicar /%1$s/</string>
     <string name="you_sound_delta">/%1$s/ %2$d -&gt; %3$d</string>

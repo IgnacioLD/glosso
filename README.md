@@ -21,8 +21,8 @@ pronunciation feedback.** No ads, no subscription, no account.
 Glosso is a guided English course, A1 to C1: 72 units that follow a year in Bristol. Each unit is
 an episode you listen to, understand, practice and then say out loud, with explanations in
 English, Spanish, French, German, Russian, Hindi or Arabic. A short level test places you, or you
-start from zero. A spoken conversation with a tutor at the end of each unit is coming soon; it is
-not in the app yet.
+start from zero. Each unit also has a conversation with an AI tutor, spoken or
+written, with a daily limit; it is optional and never holds the course back.
 
 Pronunciation is measured for real: Glosso listens to each take, recognizes the sounds you
 actually made, compares them with the expected ones and tells you exactly which sound to fix.

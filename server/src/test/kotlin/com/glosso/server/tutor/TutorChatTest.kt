@@ -204,6 +204,14 @@ class TutorChatTest {
     }
 
     @Test
+    fun `a reply no learner should read moves on to the next model, and such a remark is left out`() {
+        val rig = rig { id -> if (id == "f1") good(reply = "Oh shit, hello!") else good() }
+        assertEquals("Hi! I'm Nina. What's your name?", rig.chat.chat("a", "ip", request()).ok().reply)
+        assertEquals(listOf("f1", "f2"), rig.model.calls)
+        assertNull(parseTutorReply("""{"reply": "Hi!", "correction": "Eso es una mierda."}""")?.correction)
+    }
+
+    @Test
     fun `the reply object is read out of fences and odd types`() {
         val fenced = parseTutorReply("```json\n{\"reply\": \" Bye! \", \"correction\": \"\", \"done\": \"true\", \"did_well\": \"Bien\", \"work_on\": null}\n```")
         assertEquals(TutorReply("Bye!", null, true, "Bien", null), fenced)

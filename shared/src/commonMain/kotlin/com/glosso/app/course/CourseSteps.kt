@@ -635,6 +635,7 @@ private fun TaskStep(vm: CourseViewModel, unit: CourseUnit, outline: UnitOutline
     }
     when (ui.stage) {
         TutorStage.CHECKING -> TutorChecking(outline, eyebrow, back)
+        TutorStage.CHOICE -> TutorChoice(outline, eyebrow, back, vm.tutor::choose)
         TutorStage.CHAT -> TutorChatStep(vm.tutor, ui, outline, eyebrow, back, finish) { options = true }
         TutorStage.RECORDED -> RecordedMission(vm, unit, outline, eyebrow, back, finish, ui) { options = true }
     }

@@ -159,24 +159,24 @@ private fun VoiceSection(voice: CloudVoice, settings: TutorSettings) {
     if (voices.isEmpty()) return Body(stringResource(Res.string.tutor_voice_none))
     Choices(
         stringResource(Res.string.tutor_voice_choice),
-        voices.map { it.id },
+        voices.mapIndexed { i, it -> it.id to (voiceName(it.id) ?: stringResource(Res.string.tutor_voice_number, i + 1)) },
         voices.filter { it.costly }.mapTo(HashSet()) { it.id },
         settings.voice,
         TutorStore::setVoice,
     )
     if (voice.listeners.size > 1) {
-        Choices(stringResource(Res.string.tutor_listener_choice), voice.listeners.map { it.id }, costlyListeners(voice.listeners), settings.listener, TutorStore::setListener)
+        Choices(stringResource(Res.string.tutor_listener_choice), voice.listeners.map { it.id to listenerName(it.id) }, costlyListeners(voice.listeners), settings.listener, TutorStore::setListener)
     }
 }
 
 /** A list to choose one model from. Nothing chosen (or a model the server no longer lists) is the first, the server's default. */
 @Composable
-private fun Choices(title: String, ids: List<String>, costly: Set<String>, chosen: String, onChoose: (String) -> Unit) {
-    val selected = chosen.takeIf { it in ids } ?: ids.first()
+private fun Choices(title: String, named: List<Pair<String, String>>, costly: Set<String>, chosen: String, onChoose: (String) -> Unit) {
+    val selected = named.firstOrNull { it.first == chosen }?.first ?: named.first().first
     Column {
         Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(Space.x4))
-        ids.forEachIndexed { index, id ->
+        named.forEachIndexed { index, (id, name) ->
             if (index > 0) Hairline()
             val active = id == selected
             Row(
@@ -185,7 +185,7 @@ private fun Choices(title: String, ids: List<String>, costly: Set<String>, chose
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(
-                        modelName(id),
+                        name,
                         style = MaterialTheme.typography.bodyLarge,
                         fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
                         color = if (active) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,

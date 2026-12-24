@@ -113,8 +113,12 @@ class TutorModelTest {
 
     @Test
     fun aModelIdReadsAsAName() {
-        assertEquals("en-GB-Emily · mai-voice-2.1-flash", modelName("microsoft/mai-voice-2.1-flash|en-GB-Emily"))
-        assertEquals("s3-pro", modelName("fish-audio/s3-pro"))
+        assertEquals("Emily", voiceName("microsoft/mai-voice-2.1-flash|en-GB-Emily:MAI-Voice-2.1-Flash"))
+        assertEquals("Emma", voiceName("hexgrad/kokoro-82m|bf_emma"))
+        assertEquals("George", voiceName("elevenlabs/eleven-flash-v2.5|george"))
+        assertNull(voiceName("fish-audio/s3-pro"))
+        assertEquals("Whisper", listenerName("openai/whisper-large-v3-turbo"))
+        assertEquals("GPT", listenerName("openai/gpt-4o-mini-transcribe"))
     }
 
     @Test

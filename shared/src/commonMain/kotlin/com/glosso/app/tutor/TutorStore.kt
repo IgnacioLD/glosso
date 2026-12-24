@@ -20,8 +20,10 @@ data class TutorSettings(
     val ownKey: Boolean = false,
     /** The last day (ISO date) of the Pro pass, or null. */
     val proUntil: String? = null,
-    /** The tutor speaks and the microphone is offered, where the server has a voice. On until the learner turns it off: nothing is recorded before they tap the microphone. */
-    val voiceOn: Boolean = true,
+    /** The tutor speaks and the microphone is offered, where the server has a voice. Off until the learner chooses it. */
+    val voiceOn: Boolean = false,
+    /** The learner has chosen between talking and writing, told that recordings leave the device. */
+    val voiceAsked: Boolean = false,
     /** Ids from the server's lists; "" is the server's default. */
     val voice: String = "",
     val listener: String = "",
@@ -71,7 +73,8 @@ object TutorStore {
             on = store.getBoolean(ON, false),
             ownKey = secret(OWN_KEY) != null,
             proUntil = store.getString(PRO_UNTIL)?.takeIf { secret(PRO_CODE) != null },
-            voiceOn = store.getBoolean(VOICE_ON, true),
+            voiceOn = store.getBoolean(VOICE_ON, false),
+            voiceAsked = store.contains(VOICE_ON),
             voice = store.getString(VOICE).orEmpty(),
             listener = store.getString(LISTENER).orEmpty(),
         )
@@ -135,7 +138,7 @@ object TutorStore {
         if (today() > lastDay) change({ remove(PRO_CODE); remove(PRO_UNTIL) }) { copy(proUntil = null) }
     }
 
-    fun setVoiceOn(on: Boolean) = change({ putBoolean(VOICE_ON, on) }) { copy(voiceOn = on) }
+    fun setVoiceOn(on: Boolean) = change({ putBoolean(VOICE_ON, on) }) { copy(voiceOn = on, voiceAsked = true) }
 
     fun setVoice(id: String) = change({ putString(VOICE, id) }) { copy(voice = id) }
 

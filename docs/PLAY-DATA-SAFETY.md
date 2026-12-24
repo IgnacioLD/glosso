@@ -12,6 +12,10 @@ Vale para la 3.0.0 (curso, sincronizacion y tutor). Se envia el dia de la public
   a las empresas de los modelos: por eso **no** se marca "processed ephemerally".
 - **Data collected / Messages / Other in-app messages**: si, opcional, para "App
   functionality": lo que el usuario escribe al tutor. Tampoco se marca como efimero.
+  Si denuncia un texto del tutor, guardamos ese texto, la unidad y el motivo 90 dias, sin
+  identificador de quien lo envia.
+- **AI-generated content**: la app genera contenido con IA (el tutor). Se denuncia dentro
+  de la app, en cada texto del tutor; los avisos se leen en `/admin/tutor-reports`.
 - **Data collected / App activity / App interactions**: si, opcional, para "App
   functionality": el progreso del curso y las palabras de repaso, solo si entra con una cuenta.
 - **Data collected / App activity**: "Other actions" -> si, opcional (eventos de

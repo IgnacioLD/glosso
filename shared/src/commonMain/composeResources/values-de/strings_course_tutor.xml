@@ -77,11 +77,22 @@
     <string name="tutor_privacy">Datenschutz</string>
     <string name="tutor_privacy_text">Wenn du mit dem Tutor sprichst, geht das, was du schreibst, an den Glosso-Server. Er gibt es über OpenRouter an ein Sprachmodell weiter und verlangt, dass es weder gespeichert noch zum Training verwendet wird.</string>
     <string name="tutor_privacy_voice">Wenn du laut sprichst, gehen deine Aufnahmen denselben Weg, damit sie verstanden werden, und die Antwort des Tutors kommt als Ton zurück.</string>
-    <string name="tutor_privacy_kept">Glosso bewahrt kein Gespräch und keine Aufnahme auf. Es behält nur einen Zähler der heutigen Nutzung, der jeden Tag gelöscht wird.</string>
+    <string name="tutor_privacy_kept">Glosso bewahrt kein Gespräch und keine Aufnahme auf. Es behält nur einen Zähler der heutigen Nutzung, der jeden Tag gelöscht wird. Wenn du einen Text des Tutors meldest, bewahrt es diesen Text 90 Tage auf.</string>
     <string name="tutor_privacy_own_key">Mit deinem eigenen Schlüssel geht das Gespräch von diesem Gerät direkt an OpenRouter und nicht über Glosso.</string>
     <string name="tutor_privacy_care">Erzähle dem Tutor keine persönlichen Dinge wie deinen vollen Namen, deine Adresse oder deine Schule.</string>
     <string name="tutor_mode_title">Mit dem Tutor sprechen oder schreiben</string>
     <string name="tutor_mode_detail">Sprechen ist wie ein Anruf: Du hältst den Knopf gedrückt, während du sprichst. Du kannst das in den Tutor-Optionen ändern.</string>
     <string name="tutor_mode_talk">Sprechen</string>
     <string name="tutor_mode_write">Schreiben</string>
+    <string name="tutor_mode_privacy">Wenn du sprichst, verlassen deine Aufnahmen dieses Gerät: Der Glosso-Server gibt sie an OpenRouter weiter, damit du verstanden wirst, und Glosso speichert sie nicht.</string>
+    <string name="tutor_choice_robot">Der Tutor ist eine künstliche Intelligenz und kann sich irren. Wenn du minderjährig bist, frag vorher deine Eltern oder deinen Vormund.</string>
+    <string name="tutor_voice_number">Stimme %1$d</string>
+    <string name="tutor_report">Diesen Text melden</string>
+    <string name="tutor_report_title">Was stimmt damit nicht?</string>
+    <string name="tutor_report_offensive">Beleidigend oder unpassend</string>
+    <string name="tutor_report_wrong">Er ist falsch</string>
+    <string name="tutor_report_other">Etwas anderes</string>
+    <string name="tutor_report_privacy">Nur dieser Text des Tutors und der Grund werden an Glosso gesendet, nicht der Rest des Gesprächs und nicht, wer du bist. Nach 90 Tagen werden sie gelöscht.</string>
+    <string name="tutor_report_sent">Danke. Wir sehen es uns an.</string>
+    <string name="tutor_report_failed">Senden nicht möglich. Versuch es noch einmal.</string>
 </resources>

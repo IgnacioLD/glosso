@@ -77,11 +77,22 @@
     <string name="tutor_privacy">Privacidad</string>
     <string name="tutor_privacy_text">Cuando hablas con el tutor, lo que escribes va al servidor de Glosso, que lo pasa a un modelo de lenguaje a través de OpenRouter y pide que no se guarde ni se use para entrenar.</string>
     <string name="tutor_privacy_voice">Si hablas en voz alta, tus grabaciones hacen el mismo camino para poder entenderte, y la respuesta del tutor vuelve como sonido.</string>
-    <string name="tutor_privacy_kept">Glosso no guarda ninguna conversación ni ninguna grabación. Solo guarda un recuento del uso de hoy, que se borra cada día.</string>
+    <string name="tutor_privacy_kept">Glosso no guarda ninguna conversación ni ninguna grabación. Solo guarda un recuento del uso de hoy, que se borra cada día. Si denuncias un texto del tutor, guarda ese texto durante 90 días.</string>
     <string name="tutor_privacy_own_key">Con tu propia clave, la conversación va de este dispositivo directamente a OpenRouter y no pasa por Glosso.</string>
     <string name="tutor_privacy_care">No le cuentes al tutor datos personales como tu nombre completo, tu dirección o tu colegio.</string>
     <string name="tutor_mode_title">Habla o escribe con el tutor</string>
     <string name="tutor_mode_detail">Hablar es como una llamada: mantienes pulsado el botón mientras hablas. Puedes cambiarlo en las opciones del tutor.</string>
     <string name="tutor_mode_talk">Hablar</string>
     <string name="tutor_mode_write">Escribir</string>
+    <string name="tutor_mode_privacy">Si hablas, tus grabaciones salen de este dispositivo: el servidor de Glosso las pasa a OpenRouter para poder entenderte, y Glosso no las guarda.</string>
+    <string name="tutor_choice_robot">El tutor es una inteligencia artificial y puede equivocarse. Si eres menor de edad, pregunta antes a tu madre, padre o tutor legal.</string>
+    <string name="tutor_voice_number">Voz %1$d</string>
+    <string name="tutor_report">Denunciar este texto</string>
+    <string name="tutor_report_title">¿Qué tiene de malo?</string>
+    <string name="tutor_report_offensive">Es ofensivo o inapropiado</string>
+    <string name="tutor_report_wrong">Es incorrecto</string>
+    <string name="tutor_report_other">Otro motivo</string>
+    <string name="tutor_report_privacy">Solo se envían a Glosso este texto del tutor y el motivo, no el resto de la conversación ni quién eres. Se borran a los 90 días.</string>
+    <string name="tutor_report_sent">Gracias. Lo revisaremos.</string>
+    <string name="tutor_report_failed">No se ha podido enviar. Inténtalo de nuevo.</string>
 </resources>

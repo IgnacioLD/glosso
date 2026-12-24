@@ -11,7 +11,7 @@ Glosso is a free, open source English course where you speak from day one. 72 un
 <li>Optional offline scoring for English: download the scoring model (about 350 MB) or import it from a file, and every take is scored on the phone with the same engine the server runs.</li>
 </ul>
 
-A spoken conversation with a tutor at the end of each unit is coming soon; it is not in the app yet.
+Each unit also has a conversation with an AI tutor, spoken or written, with a daily limit. It is optional and never holds the course back.
 
 Also in Glosso: themed lessons in Russian (A1 to B2) and Spanish (A1), still experimental.
 

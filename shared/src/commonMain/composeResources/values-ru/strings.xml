@@ -218,6 +218,7 @@
     <string name="you_week_flat">За эту неделю пока без изменений</string>
     <string name="you_your_sounds">Ваши звуки</string>
     <string name="you_sounds_hint">Стрелка показывает, как сегодня изменилась оценка каждого звука.</string>
+    <string name="you_sound_to_practise">Потренировать</string>
     <string name="you_work_on">Над чем поработать</string>
     <string name="you_practise_sound">Тренировать /%1$s/</string>
     <string name="you_sound_delta">/%1$s/ %2$d -&gt; %3$d</string>

@@ -124,7 +124,8 @@ internal fun ReviewCard(vm: CourseViewModel, modifier: Modifier = Modifier, onOp
     LinkCard(
         title = stringResource(Res.string.review_title),
         detail = when {
-            due > 0 -> stringResource(Res.string.review_due, due)
+            // One session is what a day asks for; a long backlog would only put the learner off.
+            due > 0 -> stringResource(Res.string.review_due, minOf(due, SESSION_SIZE))
             else -> stringResource(Res.string.review_none) + " " + stringResource(Res.string.review_next, whenText(next ?: today, today))
         },
         modifier = modifier,
@@ -187,7 +188,7 @@ private fun ReviewDone(vm: CourseViewModel, session: ReviewSession, eyebrow: Str
         val rest = buildList {
             if (missed) add(stringResource(Res.string.review_done_missed))
             when {
-                left > 0 -> add(stringResource(Res.string.review_more, left))
+                left > 0 -> add(stringResource(Res.string.review_more))
                 asked > 0 -> add(stringResource(Res.string.review_caught_up))
             }
             // What was missed already says tomorrow.

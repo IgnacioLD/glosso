@@ -11,7 +11,7 @@ Glosso es un curso de inglés gratuito y de código abierto en el que hablas des
 <li>Puntuación sin conexión opcional para inglés: descarga el modelo (unos 350 MB) o impórtalo desde un archivo, y cada intento se puntúa en el móvil con el mismo motor que usa el servidor.</li>
 </ul>
 
-Pronto llegará una conversación hablada con un tutor al final de cada unidad; todavía no está en la app.
+Cada unidad tiene además una conversación con un tutor de inteligencia artificial, hablada o escrita, con un límite diario. Es opcional y nunca bloquea el curso.
 
 También en Glosso: lecciones por temas de ruso (de A1 a B2) y español (A1), todavía experimentales.
 

@@ -16,7 +16,7 @@
     <string name="review_done_title">Révision terminée</string>
     <string name="review_done_score">Bonnes réponses : %1$d sur %2$d.</string>
     <string name="review_done_missed">Ce que tu as raté revient demain.</string>
-    <string name="review_more">Encore à réviser aujourd’hui : %1$d</string>
+    <string name="review_more">Il reste des révisions : continue maintenant ou garde-les pour demain.</string>
     <string name="review_another">Encore une série</string>
     <string name="review_caught_up">C’est tout pour aujourd’hui.</string>
     <string name="review_unit_words">Les mots de cette unité reviendront dans tes révisions, quelques-uns chaque jour.</string>

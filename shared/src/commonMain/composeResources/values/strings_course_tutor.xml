@@ -77,11 +77,22 @@
     <string name="tutor_privacy">Privacy</string>
     <string name="tutor_privacy_text">When you talk with the tutor, what you write goes to the Glosso server, which passes it to a language model through OpenRouter and asks that it is neither stored nor used for training.</string>
     <string name="tutor_privacy_voice">If you talk aloud, your recordings travel the same way to be understood, and the tutor's answer comes back as sound.</string>
-    <string name="tutor_privacy_kept">Glosso keeps no conversation and no recording. It keeps only a count of today's use, erased every day.</string>
+    <string name="tutor_privacy_kept">Glosso keeps no conversation and no recording. It keeps only a count of today's use, erased every day. If you report a text of the tutor, it keeps that text for 90 days.</string>
     <string name="tutor_privacy_own_key">With your own key, the conversation goes from this device straight to OpenRouter and does not pass through Glosso.</string>
     <string name="tutor_privacy_care">Do not tell the tutor personal details such as your full name, address or school.</string>
     <string name="tutor_mode_title">Talk or write with the tutor</string>
     <string name="tutor_mode_detail">Talking is like a call: you hold the button while you speak. You can change this in the tutor options.</string>
     <string name="tutor_mode_talk">Talk</string>
     <string name="tutor_mode_write">Write</string>
+    <string name="tutor_mode_privacy">If you talk, your recordings leave this device: the Glosso server passes them to OpenRouter so they can be understood, and Glosso does not keep them.</string>
+    <string name="tutor_choice_robot">The tutor is an artificial intelligence and can make mistakes. If you are a minor, ask a parent or guardian first.</string>
+    <string name="tutor_voice_number">Voice %1$d</string>
+    <string name="tutor_report">Report this text</string>
+    <string name="tutor_report_title">What is wrong with it?</string>
+    <string name="tutor_report_offensive">Offensive or not suitable</string>
+    <string name="tutor_report_wrong">It is incorrect</string>
+    <string name="tutor_report_other">Something else</string>
+    <string name="tutor_report_privacy">Only this text of the tutor and the reason are sent to Glosso, not the rest of the conversation or who you are. They are erased after 90 days.</string>
+    <string name="tutor_report_sent">Thank you. We will look at it.</string>
+    <string name="tutor_report_failed">It could not be sent. Try again.</string>
 </resources>

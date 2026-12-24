@@ -17,6 +17,7 @@ ejercer tus derechos, pídela en ese correo.
 | Identificador opaco de la cuenta con la que entras (Google u otro proveedor), si eliges entrar | Guardar tu progreso y llevarlo a tus otros dispositivos | Prestarte el servicio | Hasta que borres tu cuenta |
 | Progreso del curso y palabras de repaso, solo si entras con una cuenta | Guardarlos y sincronizarlos entre tus dispositivos | Prestarte el servicio | Hasta que borres tu cuenta |
 | Lo que escribes o dices al tutor de conversación, si lo usas | Responderte y corregirte | Prestarte el servicio que pides | No lo guardamos: se descarta al responderte. Solo contamos en memoria cuánto se ha usado cada día |
+| Un texto del tutor que denuncias, con su unidad y tu motivo | Revisarlo y corregir el tutor | Interés legítimo en ofrecer un servicio seguro | 90 días. No registramos quién lo envió |
 | Estadísticas de uso e informes de cierres | Mejorar el curso y corregir errores | Tu consentimiento | 180 días, con una purga diaria |
 | Dirección IP y datos técnicos de la conexión | Entregar la app, limitar abusos y proteger el servicio | Interés legítimo en la seguridad | Nuestro servidor no la guarda en sus registros. Cloudflare la trata según se indica abajo |
 | Los correos que nos envías | Responderte y atender tus solicitudes | Interés legítimo en responderte y, para ejercer derechos, obligación legal | El tiempo necesario para resolverlos y justificar la respuesta |

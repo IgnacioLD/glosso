@@ -239,6 +239,7 @@
     <string name="you_week_flat">No change yet this week</string>
     <string name="you_your_sounds">Your sounds</string>
     <string name="you_sounds_hint">The arrow is how much each sound moved today.</string>
+    <string name="you_sound_to_practise">To practise</string>
     <string name="you_work_on">What to work on</string>
     <string name="you_practise_sound">Practice /%1$s/</string>
     <string name="you_sound_delta">/%1$s/ %2$d -&gt; %3$d</string>

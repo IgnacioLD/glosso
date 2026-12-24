@@ -1,5 +1,6 @@
 package com.glosso.server.tutor
 
+import com.glosso.engine.safety.fitForAllAges
 import com.glosso.server.tts.HttpTransport
 import io.github.oshai.kotlinlogging.KotlinLogging
 import kotlinx.serialization.json.Json
@@ -110,13 +111,15 @@ fun parseTutorReply(text: String): TutorReply? {
     val body = runCatching { json.parseToJsonElement(text.substring(start, end + 1)) as? JsonObject }.getOrNull()
         ?: return null
     fun text(key: String): String? = body.string(key)?.trim()?.takeIf { it.isNotEmpty() && it != "null" }?.take(MAX_FIELD)
+    // The turn stands without a remark no learner should read; without its reply it does not.
+    fun aside(key: String): String? = text(key)?.takeIf(::fitForAllAges)
     val reply = text("reply") ?: return null
     return TutorReply(
         reply = reply,
-        correction = text("correction"),
+        correction = aside("correction"),
         done = (body["done"] as? JsonPrimitive)?.booleanOrNull ?: false,
-        didWell = text("did_well"),
-        workOn = text("work_on"),
+        didWell = aside("did_well"),
+        workOn = aside("work_on"),
         passed = (body["passed"] as? JsonPrimitive)?.booleanOrNull,
     )
 }
@@ -175,6 +178,10 @@ class ModelRouter(
             val reply = parseTutorReply(completion.text)
             if (reply == null) {
                 logger.warn { "tutor model $id answered without the reply object" }
+                continue
+            }
+            if (!fitForAllAges(reply.reply)) {
+                logger.warn { "tutor model $id wrote a reply unfit for all ages" }
                 continue
             }
             logger.info { "tutor turn by $id in ${now() - started} ms, cost ${completion.costUsd ?: "unknown"}" }

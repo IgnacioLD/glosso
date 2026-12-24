@@ -229,6 +229,7 @@
     <string name="you_week_flat">इस हफ़्ते अभी कोई बदलाव नहीं</string>
     <string name="you_your_sounds">आपके साउंड</string>
     <string name="you_sounds_hint">तीर दिखाता है कि आज हर साउंड कितना बदला।</string>
+    <string name="you_sound_to_practise">अभ्यास बाकी</string>
     <string name="you_work_on">किस पर काम करें</string>
     <string name="you_practise_sound">/%1$s/ की प्रैक्टिस करें</string>
     <string name="you_sound_delta">/%1$s/ %2$d -&gt; %3$d</string>

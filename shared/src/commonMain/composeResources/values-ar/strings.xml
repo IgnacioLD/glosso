@@ -233,6 +233,7 @@
     <string name="you_week_flat">لا تغيير بعد هذا الأسبوع</string>
     <string name="you_your_sounds">أصواتك</string>
     <string name="you_sounds_hint">يبيّن السهم مقدار تغيّر كل صوت اليوم.</string>
+    <string name="you_sound_to_practise">للتدريب</string>
     <string name="you_work_on">ما يحتاج إلى تدريب</string>
     <string name="you_practise_sound">تدرّب على /%1$s/</string>
     <string name="you_sound_delta">/%1$s/ %2$d -&gt; %3$d</string>

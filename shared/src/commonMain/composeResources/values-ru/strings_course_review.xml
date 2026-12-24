@@ -17,7 +17,7 @@
     <string name="review_done_title">Повторение закончено</string>
     <string name="review_done_score">Правильных ответов: %1$d из %2$d.</string>
     <string name="review_done_missed">То, в чём вы ошиблись, вернётся завтра.</string>
-    <string name="review_more">Осталось на сегодня: %1$d</string>
+    <string name="review_more">Есть ещё что повторить: продолжайте сейчас или оставьте на завтра.</string>
     <string name="review_another">Ещё один подход</string>
     <string name="review_caught_up">На сегодня всё.</string>
     <string name="review_unit_words">Слова этого раздела будут возвращаться в повторениях, по несколько в день.</string>

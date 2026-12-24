@@ -126,6 +126,12 @@ data class TutorPrompt(
 )
 
 @Serializable
+data class TutorReportRequest(val course: String, val unit: String, val text: String, val reason: String)
+
+/** Why a learner flags something the tutor wrote; [id] is the contract's. */
+enum class ReportReason(val id: String) { OFFENSIVE("offensive"), WRONG("wrong"), OTHER("other") }
+
+@Serializable
 data class PassRedeemRequest(val productId: String, val purchaseToken: String)
 
 @Serializable
@@ -263,12 +269,16 @@ fun costlyListeners(listeners: List<ListenerChoice>): Set<String> {
     return listeners.filter { it.costPerMinute > 2 * cheapest && it.costPerMinute > 0 }.mapTo(HashSet()) { it.id }
 }
 
-/** A voice or listener id as a name to read: `microsoft/mai-voice-2.1-flash|en-GB-Emily` is "en-GB-Emily · mai-voice-2.1-flash". */
-fun modelName(id: String): String {
-    val model = id.substringBefore('|').substringAfter('/')
-    val voice = id.substringAfter('|', "")
-    return if (voice.isEmpty()) model else "$voice · $model"
-}
+/**
+ * The first name of a voice: "Emily" in `microsoft/mai-voice-2.1-flash|en-GB-Emily:MAI-Voice-2.1-Flash`,
+ * "Emma" in `hexgrad/kokoro-82m|bf_emma`. Null for a model with one nameless voice.
+ */
+fun voiceName(id: String): String? = id.substringAfter('|', "").substringBefore(':')
+    .substringAfterLast('-').substringAfterLast('_').takeIf { it.isNotBlank() }?.replaceFirstChar { it.uppercase() }
+
+/** A listener by the name of its family: `openai/whisper-large-v3-turbo` is "Whisper". */
+fun listenerName(id: String): String =
+    id.substringAfter('/').substringBefore('-').let { if (it == "gpt") "GPT" else it.replaceFirstChar { c -> c.uppercase() } }
 
 /** The ISO date [date] ("2027-01-19") as days since 1970-01-01, or null when it is not one. */
 fun isoEpochDay(date: String): Long? {

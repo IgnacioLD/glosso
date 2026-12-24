@@ -58,6 +58,10 @@ suspend fun GlossoApi.tutorPrompt(course: String, native: String, unit: String):
         }
     }) { TutorJson.decodeFromString(it.bodyAsText()) }
 
+/** One text of the tutor the learner flags. No device id and no other line of the conversation is kept with it. */
+suspend fun GlossoApi.tutorReport(request: TutorReportRequest): TutorAnswer<Unit> =
+    tutorAnswer({ tutorCall(HttpMethod.Post, "/report") { json(TutorJson.encodeToString(request)) } }) {}
+
 /** Turns a pass paid on Google Play into the Pro code. */
 suspend fun GlossoApi.redeemPass(purchase: PassPurchase): TutorAnswer<PassRedeemed> =
     tutorAnswer({

@@ -17,6 +17,7 @@ rights, ask for it at that email.
 | Opaque id of the account you sign in with (Google or another provider), if you choose to sign in | Save your progress and carry it to your other devices | Providing the service | Until you delete your account |
 | Course progress and review words, only if you sign in | Save them and sync them between your devices | Providing the service | Until you delete your account |
 | What you write or say to the conversation tutor, if you use it | Answer and correct you | Providing the service you request | We do not keep it: it is discarded once you are answered. We only count in memory how much has been used each day |
+| A text of the tutor that you report, with its unit and your reason | Review it and fix the tutor | Legitimate interest in a safe service | 90 days. We do not record who sent it |
 | Usage statistics and crash reports | Improve the course and fix errors | Your consent | 180 days, with a daily purge |
 | IP address and technical connection data | Deliver the app, limit abuse and protect the service | Legitimate interest in security | Our server does not keep it in its logs. Cloudflare processes it as described below |
 | Emails you send us | Reply and handle your requests | Legitimate interest in replying and, for rights requests, legal obligation | As long as needed to resolve them and evidence the reply |

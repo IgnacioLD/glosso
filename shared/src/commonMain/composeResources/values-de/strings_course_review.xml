@@ -15,7 +15,7 @@
     <string name="review_done_title">Wiederholung abgeschlossen</string>
     <string name="review_done_score">%1$d von %2$d richtig.</string>
     <string name="review_done_missed">Was du nicht gewusst hast, kommt morgen wieder.</string>
-    <string name="review_more">Heute noch offen: %1$d</string>
+    <string name="review_more">Es gibt noch mehr zu wiederholen: Mach jetzt weiter oder morgen.</string>
     <string name="review_another">Noch eine Runde</string>
     <string name="review_caught_up">Das ist alles für heute.</string>
     <string name="review_unit_words">Die Wörter dieser Einheit kommen in deinen Wiederholungen wieder, jeden Tag ein paar.</string>

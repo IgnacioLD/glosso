@@ -141,6 +141,19 @@ Every tutor error is `{ "error": "...", "code": "...", "allowance": { ... } | nu
 A refused turn is never counted. Show `allowance.remaining` as "N turns left today" and `resetsAt` (epoch
 seconds) as the time it starts again.
 
+### POST /v1/tutor/report
+
+A text the tutor wrote that the learner flags, sent from inside the app as Google Play's AI-Generated Content
+policy asks. Served whether or not the tutor is on (with the learner's own key the text never passed through here).
+
+```json
+{ "course": "en", "unit": "a1-u01", "text": "...", "reason": "offensive" }
+```
+
+`reason` is `offensive`, `wrong` or `other`; `text` is at most 2000 characters. 202 when it is kept, 400
+`bad_request`, 503 `report_unavailable` without a database. Only these fields and the time are stored, never
+who sent them, and they are erased after 90 days. The owner reads them at `/admin/tutor-reports` (admin token).
+
 ### GET /v1/tutor/prompt?course=en&native=es&unit=a1-u01
 
 The tutor's instructions for a unit, with no model call and nothing secret, for the modes where the phone
@@ -460,6 +473,14 @@ sending compressed audio would be the next step, and the recorder only produces 
 
 ## 10. Privacy: what leaves the phone and who receives it
 
+Nothing is said or recorded until the learner has chosen, once, between talking and writing, on a screen that
+says recordings leave the device. That includes learners who update from a version without the tutor.
+
+Every reply passes `fitForAllAges` (`:engine`), on the server and in the app's own-key mode: a reply with
+swearing, slurs, sexual words, hard drugs or a call to self-harm is dropped and the next model is asked; a
+correction or closing remark with any of them is left out. It is a word list, not a judge of topics: the
+instructions keep the topic, and the reports say what gets through.
+
 In words for the privacy policy:
 
 > When you talk with the tutor, the app sends our server the text of the conversation (what you said, already
@@ -468,7 +489,8 @@ In words for the privacy policy:
 > phone. Our server adds the tutor's instructions and passes the conversation to OpenRouter, Inc. (United
 > States), which passes it to the company that runs the language model. We send them no identifier of you or
 > your device: they see our server, not your phone. We do not keep the conversation: our server stores nothing
-> of it and writes none of it to its logs. We keep only a count of how much each installation and each network
+> of it and writes none of it to its logs. Unless you report one of the tutor's texts
+> (we keep that text for 90 days, not who sent it), we keep only a count of how much each installation and each network
 > address has used today, in memory, erased every day. We ask OpenRouter to use only providers that do not
 > store your text or train on it. Do not tell the tutor personal details: it is told not to ask for them.
 >

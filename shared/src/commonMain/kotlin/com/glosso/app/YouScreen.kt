@@ -332,7 +332,9 @@ private fun PronunciationPanel(
 /** One sound as a bar and a number, plus how much it moved today, if at all. */
 @Composable
 private fun SoundBarRow(stat: PhonemeStatModel, todayDelta: Int?) {
-    val color = accuracyColor(stat.accuracy)
+    // Nothing right yet is a sound still to practise, not a failure in red.
+    val toPractise = stat.accuracy == 0
+    val color = if (toPractise) MaterialTheme.colorScheme.onSurfaceVariant else accuracyColor(stat.accuracy)
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             text = GlossoType.ipa("/${shownSound(stat.phoneme)}/"),
@@ -358,7 +360,7 @@ private fun SoundBarRow(stat: PhonemeStatModel, todayDelta: Int?) {
         }
         Spacer(Modifier.width(Space.x12))
         Text(
-            text = stringResource(Res.string.label_percent, stat.accuracy),
+            text = if (toPractise) stringResource(Res.string.you_sound_to_practise) else stringResource(Res.string.label_percent, stat.accuracy),
             style = MaterialTheme.typography.labelLarge,
             color = color,
             modifier = Modifier.widthIn(min = 44.dp),
