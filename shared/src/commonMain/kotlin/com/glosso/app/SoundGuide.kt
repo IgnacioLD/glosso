@@ -2,7 +2,11 @@ package com.glosso.app
 
 import androidx.compose.runtime.Composable
 import com.glosso.app.resources.*
+import com.glosso.engine.model.LanguagePacks
+import com.glosso.engine.model.MatchStatusModel
 import com.glosso.engine.model.PhonemeErrorModel
+import com.glosso.engine.model.PronunciationFeedback
+import com.glosso.engine.phonetics.ErrorRules
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -12,15 +16,23 @@ import org.jetbrains.compose.resources.stringResource
  * a support line for the learner who wants it (directriz de feedback: decir que
  * sonido es, como se articula y una palabra ancla, sin tecnicismos).
  *
- * Keyed by the base phone, so /i/ and /iː/ share one guide, and unknown symbols
- * simply have none and fall back to the curated rule text.
+ * Model symbols are scoped to a target language. Only the interface locale
+ * decides which translation of the selected instruction to render.
  */
 internal object SoundGuide {
+    fun guideFor(phoneme: String, language: String): StringResource? {
+        val phone = phoneme.removeSuffix("ː")
+        return when (LanguagePacks.byCodeOrNull(language)?.code) {
+            "en" -> english(phone)
+            "fr" -> french(phone)
+            "de" -> german(phoneme)
+            "ru" -> russian(phone)
+            "es" -> spanish(phone)
+            else -> null
+        }
+    }
 
-    /** Folds the length mark so long and short forms of a vowel share a guide. */
-    fun base(phoneme: String): String = phoneme.removeSuffix("ː")
-
-    fun guideFor(phoneme: String): StringResource? = when (base(phoneme)) {
+    private fun english(phone: String) = when (phone) {
         "θ" -> Res.string.sound_guide_theta
         "ð" -> Res.string.sound_guide_eth
         "s" -> Res.string.sound_guide_s
@@ -47,6 +59,11 @@ internal object SoundGuide {
         "oʊ" -> Res.string.sound_guide_ow
         "eɪ" -> Res.string.sound_guide_ey
         "h" -> Res.string.sound_guide_h
+        else -> null
+    }
+
+    private fun french(phone: String) = when (phone) {
+        "w" -> Res.string.sound_guide_glide
         "ɑ̃" -> Res.string.sound_guide_an
         "ɔ̃" -> Res.string.sound_guide_on
         "ɛ̃" -> Res.string.sound_guide_in
@@ -59,27 +76,91 @@ internal object SoundGuide {
         "ɲ" -> Res.string.sound_guide_gn
         "ɥ" -> Res.string.sound_guide_ui
         "ə" -> Res.string.sound_guide_schwa
+        else -> sharedGuide(phone)
+    }
+
+    private fun german(phone: String) = when (phone) {
+        "yː", "y" -> Res.string.sound_guide_front_round
+        "ʏ" -> Res.string.sound_guide_front_round_short
+        "øː", "ø" -> Res.string.sound_guide_de_oe
+        "œ" -> Res.string.sound_guide_de_oe_short
+        "iː", "uː", "oː", "eː" -> Res.string.sound_guide_long_close
+        "ɪ", "ʊ", "ɔ", "ɛ" -> Res.string.sound_guide_short_open
+        "ɑː", "aː" -> Res.string.sound_guide_de_long_a
+        "a" -> Res.string.sound_guide_de_short_a
+        "ɜ", "ɐ" -> Res.string.sound_guide_de_er
+        "ə" -> Res.string.sound_guide_de_e
+        "ç" -> Res.string.sound_guide_ich
+        "h" -> Res.string.sound_guide_air_h
+        else -> sharedGuide(phone)
+    }
+
+    private fun russian(phone: String) = when (phone) {
+        "y", "ɨ" -> Res.string.sound_guide_ru_y
+        "ʑ", "ʲ" -> Res.string.sound_guide_ru_soft
+        "ʃ", "ʂ" -> Res.string.sound_guide_ru_sh
+        "ʒ", "ʐ" -> Res.string.sound_guide_ru_zh
+        "ɕ" -> Res.string.sound_guide_ru_shch
+        "ɭ", "ɫ" -> Res.string.sound_guide_ru_hard_l
+        "ʌ" -> Res.string.sound_guide_ru_reduced
+        "ɵ" -> Res.string.sound_guide_ru_yo
+        else -> if (phone.endsWith("ʲ")) Res.string.sound_guide_ru_soft else sharedGuide(phone)
+    }
+
+    private fun spanish(phone: String) = when (phone) {
+        "r" -> Res.string.sound_guide_es_rr
+        "ɾ" -> Res.string.sound_guide_es_tap
+        "θ" -> Res.string.sound_guide_es_z
+        "β" -> Res.string.sound_guide_soft_b
+        "ð" -> Res.string.sound_guide_soft_d
+        "ɣ" -> Res.string.sound_guide_soft_g
+        else -> sharedGuide(phone)
+    }
+
+    // Articulation only. These instructions never cite another language's words.
+    private fun sharedGuide(phone: String) = when (phone) {
+        "b" -> Res.string.sound_guide_lip_stop
+        "v" -> Res.string.sound_guide_lip_teeth
+        "s" -> Res.string.sound_guide_hiss
+        "z" -> Res.string.sound_guide_buzz
+        "ʃ" -> Res.string.sound_guide_sh_air
+        "x" -> Res.string.sound_guide_back_friction
+        "ŋ" -> Res.string.sound_guide_nasal_back
+        "n" -> Res.string.sound_guide_nasal_front
+        "ɲ" -> Res.string.sound_guide_nasal_palatal
+        "i" -> Res.string.sound_guide_high_front
+        "u" -> Res.string.sound_guide_high_back
         else -> null
     }
 
-    /** The localized guide, or null when the symbol is not curated. */
     @Composable
-    fun text(phoneme: String): String? {
-        val res = guideFor(phoneme) ?: return null
-        return stringResource(res)
-    }
+    fun text(phoneme: String, language: String): String? =
+        guideFor(phoneme, language)?.let { stringResource(it) }
+}
+
+/** Contrast examples are vocabulary aids, never a transcript of the recording. */
+internal data class SoundPair(val wrongWord: String?, val rightWord: String?)
+
+/** Resolve locally even for feedback saved or served by an older version. */
+internal fun soundPair(error: PhonemeErrorModel, language: String): SoundPair {
+    val examples = ErrorRules.ruleFor(error.phoneme, error.actual, language)?.examples.orEmpty()
+    return SoundPair(if (error.actual == null) null else examples.getOrNull(1), examples.firstOrNull())
 }
 
 /**
- * The two examples shown side by side: what the learner produced (wrong) and
- * what the sound should be (right). [wrongWord] is null for a dropped sound,
- * where there is nothing to contrast, and for a rule that offers a single word.
+ * A soft sign is a feature of the preceding consonant. Older servers return
+ * the marker alone and omit word indices from the alignment. Recover the
+ * consonant only if there is exactly one missed marker in the whole take.
  */
-internal data class SoundPair(val wrongWord: String?, val rightWord: String?)
-
-/** The minimal pair that trains [error], split into the wrong and right example. */
-internal fun soundPair(error: PhonemeErrorModel): SoundPair {
-    val right = error.examples.firstOrNull()
-    val wrong = if (error.actual != null) error.examples.getOrNull(1) else null
-    return SoundPair(wrongWord = wrong, rightWord = right)
+internal fun PronunciationFeedback.practiceErrors(language: String): List<PhonemeErrorModel> {
+    if (language == "fr") return errors.filterNot { it.phoneme == "ə" && it.actual == null }
+    if (language != "ru" || errors.none { it.phoneme == "ʲ" }) return errors
+    val index = alignment.indices.singleOrNull {
+        val match = alignment[it]
+        match.expected == "ʲ" && match.actual == "-" && match.status == MatchStatusModel.MISSED
+    } ?: return errors
+    val consonant = alignment.getOrNull(index - 1) ?: return errors
+    val target = consonant.expected + "ʲ"
+    if (target !in LanguagePacks.RUSSIAN.phonemeInventory || consonant.actual == "-") return errors
+    return errors.map { if (it.phoneme == "ʲ") it.copy(phoneme = target) else it }
 }

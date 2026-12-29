@@ -116,7 +116,7 @@ class ErrorRulesTest {
             language = "ru",
         )
         assertEquals(listOf<String?>("ru.y.i", "ru.soft.hard"), errors.map { it.ruleId })
-        assertEquals(listOf("мать", "мат"), errors[1].examples)
+        assertTrue(errors[1].examples.isEmpty())
         assertEquals("ru.o.unreduced", ErrorRules.ruleFor("ʌ", "o", "ru-RU")?.id)
     }
 
@@ -133,8 +133,23 @@ class ErrorRulesTest {
     }
 
     @Test
+    fun `no unrelated example when the contrast has no real word`() {
+        assertEquals(listOf("rue"), ErrorRules.ruleFor("ʁ", "r", "fr")?.examples)
+        assertEquals(listOf("ich"), ErrorRules.ruleFor("ç", "k", "de")?.examples)
+        assertEquals(listOf("lobo"), ErrorRules.ruleFor("β", "b", "es")?.examples)
+        assertTrue(ErrorRules.analyze(listOf(PhonemeMatch("ə", "-", MatchStatus.MISSED)), "fr").isEmpty())
+        for (target in listOf("ru", "de", "fr", "es", "xx")) {
+            assertEquals(null, PhoneticComparator.getMinimalPairDescription("p", "b", "de", target))
+        }
+        assertEquals(null, PhoneticComparator.getMinimalPairDescription("ʁ", "r", "en", "de"))
+        assertEquals(null, PhoneticComparator.getMinimalPairDescription("x", "k", "de", "ru"))
+        assertEquals(PhoneticComparator.getMinimalPairDescription("y", "i", "es", "ru"),
+            PhoneticComparator.getMinimalPairDescription("y", "i", "es-ES", "ru-RU"))
+    }
+
+    @Test
     fun `rule ids are unique and carry their language prefix`() {
-        for (language in listOf("de", "ru", "es")) {
+        for (language in listOf("en", "fr", "de", "ru", "es")) {
             val ids = ErrorRules.ruleIds(language)
             assertEquals(ids.size, ids.toSet().size, "$language: duplicate rule id")
             assertTrue(ids.all { it.startsWith("$language.") }, "$language: $ids")

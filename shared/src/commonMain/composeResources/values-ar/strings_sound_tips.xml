@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sound_guide_ru_y">لِنطق ы في мы ابدأ بصوت и واسحب اللسان قليلًا إلى الخلف دون تدوير الشفتين.</string>
+    <string name="sound_guide_ru_soft">ارفع وسط اللسان نحو الحنك أثناء نطق الحرف الساكن في حركة واحدة.</string>
+    <string name="sound_guide_ru_hard_l">لنطق л المفخّمة في лук ضع طرف اللسان خلف الأسنان العليا وارفع مؤخرته.</string>
+    <string name="sound_guide_ru_sh">لنطق ш في шар اسحب طرف اللسان قليلًا إلى الخلف ودع الهواء يتدفق باستمرار.</string>
+    <string name="sound_guide_ru_zh">لنطق ж في жар ابدأ بصوت ш وأضف اهتزازًا في الحنجرة.</string>
+    <string name="sound_guide_ru_shch">لنطق щ في щи ارفع وسط اللسان قرب الحنك وأطِل صوت الاحتكاك الرقيق.</string>
+    <string name="sound_guide_ru_reduced">في молоко́ خفّف أول صوتين متحركين وقصّرهما ودوّر الشفتين عند نطق о الأخيرة.</string>
+    <string name="sound_guide_ru_yo">دوّر الشفتين للحركة في всё ورقّق صوت с قبلها.</string>
+    <string name="sound_guide_es_rr">لنطق rr في perro أرخِ طرف اللسان خلف الأسنان العليا ودع الهواء يجعله يهتزّ.</string>
+    <string name="sound_guide_es_tap">لنطق r في pero المس بطرف اللسان خلف الأسنان العليا مرة واحدة بسرعة.</string>
+    <string name="sound_guide_es_z">في اللهجة التي نتدرّب عليها ضع طرف اللسان بين الأسنان وانفخ برفق لنطق z في caza.</string>
+    <string name="sound_guide_soft_b">قرّب الشفتين دون إغلاقهما ودع الصوت يستمر.</string>
+    <string name="sound_guide_soft_d">قرّب طرف اللسان من الأسنان العليا دون قطع الصوت.</string>
+    <string name="sound_guide_soft_g">ارفع مؤخرة اللسان نحو الحنك الرخو دون قطع الصوت.</string>
+    <string name="sound_guide_front_round">ارفع اللسان نحو الأمام ودوّر الشفتين.</string>
+    <string name="sound_guide_front_round_short">قدّم اللسان ودوّر الشفتين وانطق الحركة باسترخاء وباختصار.</string>
+    <string name="sound_guide_de_oe">لنطق ö في schön أطِل صوت e مع تدوير الشفتين.</string>
+    <string name="sound_guide_de_oe_short">لنطق ö في können دوّر الشفتين واخفض الفك قليلًا واجعل الحركة قصيرة.</string>
+    <string name="sound_guide_long_close">أطِل الحركة بثبات وارفع اللسان قليلًا مقارنة بالحركة القصيرة.</string>
+    <string name="sound_guide_short_open">أرخِ اللسان وافتح الفم أكثر قليلًا من الحركة الطويلة وانطقها قصيرة.</string>
+    <string name="sound_guide_de_long_a">أطِل صوت a في Staat والفم مفتوح.</string>
+    <string name="sound_guide_de_short_a">قصّر صوت a في Stadt وانتقل مباشرة إلى الحرف الأخير.</string>
+    <string name="sound_guide_ich">لنطق ch في ich قرّب وسط اللسان من الحنك ودع الهواء يمرّ.</string>
+    <string name="sound_guide_back_friction">قرّب مؤخرة اللسان من الحنك الرخو ودع الهواء يمرّ عبر الفتحة باحتكاك.</string>
+    <string name="sound_guide_de_er">انطق النهاية ‎-er في Vater كحركة خفيفة مفتوحة.</string>
+    <string name="sound_guide_de_e">انطق e الأخيرة في bitte قصيرة وخفيفة ودون نبر.</string>
+    <string name="sound_guide_air_h">أخرج الهواء برفق عند بدء الحركة.</string>
+    <string name="sound_guide_buzz">ضع طرف اللسان خلف الأسنان وأضف اهتزازًا مستمرًا.</string>
+    <string name="sound_guide_hiss">ضع طرف اللسان خلف الأسنان ودع الهواء يمرّ بصفير مستمرّ.</string>
+    <string name="sound_guide_sh_air">دوّر الشفتين قليلًا واسحب اللسان إلى الخلف قليلًا ودع الهواء يتدفّق.</string>
+    <string name="sound_guide_lip_teeth">المس الأسنان العليا بالشفة السفلى برفق وحافظ على اهتزاز الصوت.</string>
+    <string name="sound_guide_lip_stop">أغلق الشفتين لحظة ثم افتحهما مع اهتزاز الصوت.</string>
+    <string name="sound_guide_nasal_back">ألصق مؤخرة اللسان بالحنك الرخو ودع الصوت يرنّ في الأنف.</string>
+    <string name="sound_guide_nasal_front">ضع طرف اللسان خلف الأسنان العليا ودع الصوت يرنّ في الأنف.</string>
+    <string name="sound_guide_nasal_palatal">ألصق وسط اللسان بالحنك ودع الصوت يرنّ في الأنف.</string>
+    <string name="sound_guide_high_front">ارفع اللسان نحو الأمام دون تدوير الشفتين.</string>
+    <string name="sound_guide_high_back">دوّر الشفتين وارفع مؤخرة اللسان.</string>
+    <string name="sound_guide_glide">دوّر الشفتين وارفع مؤخرة اللسان ثم انتقل بسرعة إلى الحركة التالية.</string>
+    <string name="sound_guide_replay">استمع إلى الكلمة مرة أخرى ثم كرّرها ببطء.</string>
+</resources>

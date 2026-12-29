@@ -11,8 +11,8 @@
     <string name="practice_work_on_many">أصوات تحتاج إلى تدريب (%1$d): %2$s</string>
     <string name="practice_tap_example">اضغط على كلمة لتسمعها</string>
     <string name="practice_error_in_word">في «%1$s»</string>
-    <string name="practice_example_wrong">سُمع هكذا</string>
-    <string name="practice_example_right">النطق الصحيح</string>
+    <string name="practice_example_wrong">للمقارنة</string>
+    <string name="practice_example_right">مثال للتدرّب</string>
     <string name="practice_progress_up">في تحسّن</string>
     <string name="practice_progress_up_detail">مقارنة بمحاولتك السابقة: &#x200E;+%1$d</string>
     <string name="practice_progress_same">قريب من محاولتك السابقة</string>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sound_guide_ru_y">Pour le ы de мы, pars de и et recule légèrement la langue sans arrondir les lèvres.</string>
+    <string name="sound_guide_ru_soft">En prononçant la consonne, relève le milieu de la langue vers le palais en un seul geste.</string>
+    <string name="sound_guide_ru_hard_l">Pour le л dur de лук, pose la pointe de la langue derrière les dents du haut et relève le dos de la langue.</string>
+    <string name="sound_guide_ru_sh">Pour le ш de шар, recule un peu la pointe de la langue et laisse passer un filet d’air continu.</string>
+    <string name="sound_guide_ru_zh">Pour le ж de жар, pars de ш et fais vibrer ta gorge.</string>
+    <string name="sound_guide_ru_shch">Pour le щ de щи, rapproche le milieu de la langue du palais et prolonge le souffle doux.</string>
+    <string name="sound_guide_ru_reduced">Dans молоко́, relâche et abrège les deux premières voyelles. Arrondis les lèvres pour le dernier о.</string>
+    <string name="sound_guide_ru_yo">Arrondis les lèvres pour la voyelle de всё. Garde le с précédent mou.</string>
+    <string name="sound_guide_es_rr">Pour le rr de perro, détends la pointe de la langue derrière les dents du haut et laisse l’air la faire vibrer.</string>
+    <string name="sound_guide_es_tap">Pour le r de pero, touche une seule fois la zone derrière les dents du haut avec la pointe de la langue.</string>
+    <string name="sound_guide_es_z">Dans la variété étudiée, pour le z de caza, place le bout de la langue entre les dents et souffle doucement.</string>
+    <string name="sound_guide_soft_b">Rapproche les lèvres sans les fermer et garde la voix continue.</string>
+    <string name="sound_guide_soft_d">Approche la pointe de la langue des dents du haut sans couper la voix.</string>
+    <string name="sound_guide_soft_g">Rapproche le dos de la langue du voile du palais sans couper la voix.</string>
+    <string name="sound_guide_front_round">Garde la langue haute et en avant. Arrondis les lèvres.</string>
+    <string name="sound_guide_front_round_short">Avance la langue et arrondis les lèvres. Fais une voyelle brève et relâchée.</string>
+    <string name="sound_guide_de_oe">Pour le ö de schön, prolonge un é en arrondissant les lèvres.</string>
+    <string name="sound_guide_de_oe_short">Pour le ö de können, arrondis les lèvres, baisse un peu la mâchoire et reste bref.</string>
+    <string name="sound_guide_long_close">Prolonge la voyelle en gardant la langue un peu plus haute que pour la voyelle brève.</string>
+    <string name="sound_guide_short_open">Détends la langue et ouvre un peu plus la bouche que pour la voyelle longue. Reste bref.</string>
+    <string name="sound_guide_de_long_a">Prolonge le a de Staat en gardant la bouche ouverte.</string>
+    <string name="sound_guide_de_short_a">Abrège le a de Stadt et passe aussitôt à la consonne finale.</string>
+    <string name="sound_guide_ich">Pour le ch de ich, approche le milieu de la langue du palais et laisse passer l’air.</string>
+    <string name="sound_guide_back_friction">Approche le dos de la langue du voile du palais et laisse passer l’air avec un frottement.</string>
+    <string name="sound_guide_de_er">Relâche la finale -er de Vater en une voyelle ouverte et légère.</string>
+    <string name="sound_guide_de_e">Garde le e final de bitte bref, léger et sans accent.</string>
+    <string name="sound_guide_air_h">Expire doucement au début de la voyelle.</string>
+    <string name="sound_guide_buzz">Garde la pointe de la langue derrière les dents et fais vibrer ta gorge.</string>
+    <string name="sound_guide_hiss">Garde la pointe de la langue derrière les dents et laisse passer un sifflement continu.</string>
+    <string name="sound_guide_sh_air">Arrondis un peu les lèvres, recule légèrement la langue et laisse passer l’air.</string>
+    <string name="sound_guide_lip_teeth">Pose légèrement la lèvre inférieure contre les dents du haut et fais vibrer ta gorge.</string>
+    <string name="sound_guide_lip_stop">Ferme brièvement les lèvres puis ouvre-les en faisant vibrer ta gorge.</string>
+    <string name="sound_guide_nasal_back">Pose le dos de la langue contre le voile du palais et fais résonner la voix dans le nez.</string>
+    <string name="sound_guide_nasal_front">Place le bout de la langue derrière les dents du haut et fais résonner la voix dans le nez.</string>
+    <string name="sound_guide_nasal_palatal">Appuie le milieu de la langue contre le palais et fais résonner la voix dans le nez.</string>
+    <string name="sound_guide_high_front">Garde la langue haute et en avant, sans arrondir les lèvres.</string>
+    <string name="sound_guide_high_back">Arrondis les lèvres et relève le dos de la langue.</string>
+    <string name="sound_guide_glide">Arrondis les lèvres et relève le dos de la langue. Passe aussitôt à la voyelle suivante.</string>
+    <string name="sound_guide_replay">Réécoute le mot puis répète-le lentement.</string>
+</resources>

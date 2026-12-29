@@ -92,7 +92,7 @@ object ErrorRules {
     private val enDeletions: Map<String, Rule> = mapOf(
         "h" to Rule(
             "en.h.dropping",
-            "The H in 'house' is silent here. Breathe out before the vowel.",
+            "Listen for the H in 'house'. Breathe out before the vowel.",
             listOf("house"),
         ),
     )
@@ -107,27 +107,27 @@ object ErrorRules {
         Sub("ɑ̃", "ɔ̃", "fr.an.on", "AN (dans) is coming out as ON (don). Keep the lips unrounded and the sound open.", listOf("dans", "don")),
         Sub("ɔ̃", "ɑ̃", "fr.on.an", "ON (bon) is coming out as AN (banc). Round your lips for the nasal.", listOf("bon", "banc")),
         Sub("ɛ̃", "ɑ̃", "fr.in.an", "IN (vin) is coming out as AN (vent). Raise your tongue towards the front.", listOf("vin", "vent")),
-        Sub("ɛ̃", "œ̃", "fr.in.un", "IN (vin) is coming out as UN (brun). UN is rounded; IN is not.", listOf("vin", "brun")),
+        Sub("ɛ̃", "œ̃", "fr.in.un", "In accents that distinguish brin and brun, keep your lips unrounded for brin.", listOf("brin", "brun")),
         // Front rounded vowels.
         Sub("y", "u", "fr.u.ou", "U (tu) is coming out as OU (tout). Keep your tongue forward while your lips round.", listOf("tu", "tout")),
         Sub("u", "y", "fr.ou.u", "OU (tout) is coming out as U (tu). Pull your tongue back for OU.", listOf("tout", "tu")),
-        Sub("y", "i", "fr.u.i", "U (tu) is losing its lip rounding and becoming I (dit). Round your lips, keep the tongue forward.", listOf("tu", "dit")),
+        Sub("y", "i", "fr.u.i", "Round your lips for U in lu. Keep your tongue forward as for I in lit.", listOf("lu", "lit")),
         Sub("ø", "e", "fr.eu.e", "EU (feu) is coming out as É (fée). Round your lips while saying E.", listOf("feu", "fée")),
         Sub("ø", "œ", "fr.eu.closed", "Closed EU (peu) is coming out too open (peur). Push the tongue higher and tense the lips.", listOf("peu", "peur")),
         Sub("œ", "ø", "fr.eu.open", "Open EU (peur) is too closed (peu). Drop your jaw a little.", listOf("peur", "peu")),
         Sub("œ", "ɛ", "fr.eu.eh", "EU (peur) is coming out as È (père). Add lip rounding to the open E.", listOf("peur", "père")),
         // The uvular R.
-        Sub("ʁ", "r", "fr.r.rolled", "French R (rue) is made at the back of the throat, not rolled with the tongue tip.", listOf("rue", "roue")),
-        Sub("ʁ", "ɹ", "fr.r.english", "French R (rue) is uvular. English R curls the tongue; French rubs at the back.", listOf("rue", "roue")),
+        Sub("ʁ", "r", "fr.r.rolled", "French R (rue) is made at the back of the throat, not rolled with the tongue tip.", listOf("rue")),
+        Sub("ʁ", "ɹ", "fr.r.english", "French R (rue) is uvular. English R curls the tongue; French rubs at the back.", listOf("rue")),
         // SH / ZH.
-        Sub("ʒ", "ʃ", "fr.zh.sh", "J (je) is losing its voice and becoming CH (che). Keep the buzz.", listOf("je", "cher")),
-        Sub("ʃ", "ʒ", "fr.sh.zh", "CH (cher) is coming out as J (je). It must stay voiceless.", listOf("cher", "je")),
+        Sub("ʒ", "ʃ", "fr.zh.sh", "Keep your voice buzzing for J in joue. Compare with CH in chou.", listOf("joue", "chou")),
+        Sub("ʃ", "ʒ", "fr.sh.zh", "Let air flow without voice for CH in chou. Compare with J in joue.", listOf("chou", "joue")),
         // Nasal palatal.
         Sub("ɲ", "n", "fr.gn.n", "GN (agneau) is coming out as N (anneau). Push the middle of your tongue to the palate.", listOf("agneau", "anneau")),
         Sub("n", "ɲ", "fr.n.gn", "N (anneau) is coming out as GN (agneau). Use only the tongue tip.", listOf("anneau", "agneau")),
         // Glides.
-        Sub("ɥ", "w", "fr.ui.oui", "UI (nuit) is coming out as OUI (oui). The glide in nuit is made with the tongue forward.", listOf("nuit", "oui")),
-        Sub("w", "ɥ", "fr.oui.ui", "OUI (oui) is coming out as UI (nuit). Pull the tongue back for the glide.", listOf("oui", "nuit")),
+        Sub("ɥ", "w", "fr.ui.oui", "Keep your tongue forward for the rounded glide in lui. Compare with Louis.", listOf("lui", "Louis")),
+        Sub("w", "ɥ", "fr.oui.ui", "Pull your tongue back for the glide in Louis. Compare with lui.", listOf("Louis", "lui")),
         // Voicing (shared with many languages but worth naming here).
         Sub("z", "s", "fr.z.s", "Z (rose) is coming out as S (rosse). Add voice; keep buzzing.", listOf("rose", "rosse")),
         Sub("s", "z", "fr.s.z", "S (rosse) is coming out as Z (rose). Don't let your throat buzz.", listOf("rosse", "rose")),
@@ -143,7 +143,7 @@ object ErrorRules {
         ),
         "ə" to Rule(
             "fr.schwa.dropping",
-            "The little E in 'petit' is light but keeps the word from breaking. Add a soft 'uh'.",
+            "Listen for the light E in the reference. In natural speech this vowel can disappear.",
             listOf("petit"),
         ),
     )
@@ -175,30 +175,30 @@ object ErrorRules {
         Sub("ɔ", "oː", "de.short.o", "Short O (offen) is too long and closed, like Ofen. Keep it quick and open.", listOf("offen", "Ofen")),
         Sub("eː", "ɛ", "de.long.e", "Long E (Beet) is too short and open, like Bett. Hold it and close it.", listOf("Beet", "Bett")),
         Sub("ɛ", "eː", "de.short.e", "Short E (Bett) is too long and closed, like Beet. Keep it quick and open.", listOf("Bett", "Beet")),
-        Sub("ɑː", "a", "de.long.a", "Long A (Staat) is too short, like Stadt. Hold it twice as long.", listOf("Staat", "Stadt")),
+        Sub("ɑː", "a", "de.long.a", "Long A (Staat) is too short, like Stadt. Hold the vowel a little longer.", listOf("Staat", "Stadt")),
         Sub("a", "ɑː", "de.short.a", "Short A (Stadt) is too long, like Staat. Keep it quick.", listOf("Stadt", "Staat")),
         // CH: the soft ICH sound and the back ACH sound.
         Sub("ç", "ʃ", "de.ich.sch", "The ICH sound (Kirche) is coming out as SCH (Kirsche). Spread your lips and keep the tongue flat near the palate.", listOf("Kirche", "Kirsche")),
         Sub("ç", "x", "de.ich.ach", "The soft ICH sound (ich) is coming out as the back ACH sound, like a Spanish J. Make it at the front, where you say Y.", listOf("ich", "ach")),
-        Sub("ç", "k", "de.ich.k", "The ICH sound (ich) is coming out as K. Let the air hiss through instead of stopping it.", listOf("ich", "dich")),
+        Sub("ç", "k", "de.ich.k", "The ICH sound (ich) is coming out as K. Let the air hiss through instead of stopping it.", listOf("ich")),
         Sub("x", "k", "de.ach.k", "The ACH sound (Nacht) is coming out as K (nackt). Let the air rub at the back instead of stopping it.", listOf("Nacht", "nackt")),
         // Consonants Spanish merges or lacks.
         Sub("z", "s", "de.z.s", "Voiced S (reisen) is coming out as a hissing S (reißen). Add voice; S before a vowel buzzes in German.", listOf("reisen", "reißen")),
         Sub("v", "b", "de.w.b", "W (Wein) is coming out as B (Bein). Touch your lower lip to your upper teeth and let the air through.", listOf("Wein", "Bein")),
         Sub("b", "v", "de.b.w", "B (Bein) is coming out as W (Wein). Press both lips together, then release.", listOf("Bein", "Wein")),
-        Sub("v", "w", "de.w.rounded", "German W (Wasser) is a V sound. Touch your lower lip to your upper teeth; don't round your lips.", listOf("Wasser", "Wein")),
-        Sub("ʃ", "s", "de.sch.s", "SCH (Schule, Stein) is coming out as S. Round your lips and pull the tongue back a little.", listOf("Schule", "Stein")),
+        Sub("v", "w", "de.w.rounded", "German W (Wasser) is a V sound. Touch your lower lip to your upper teeth; don't round your lips.", listOf("Wasser")),
+        Sub("ʃ", "s", "de.sch.s", "Round your lips a little for SCH in Tasche. Compare with SS in Tasse.", listOf("Tasche", "Tasse")),
         Sub("ŋ", "n", "de.ng.n", "NG (singen) is coming out as N (sinnen). The back of your tongue lifts to the soft palate.", listOf("singen", "sinnen")),
         // Unstressed endings are reduced, not read letter by letter.
-        Sub("ɜ", "ɛ", "de.er.spelled", "The ending -er (Vater) is a relaxed, A-like vowel, not E plus R.", listOf("Vater", "Mutter")),
-        Sub("ə", "e", "de.schwa.e", "The final -e (bitte) is a weak 'uh', not a full E.", listOf("bitte", "danke")),
-        Sub("ə", "ɛ", "de.schwa.eh", "The final -e (bitte) is a weak 'uh', not an open E.", listOf("bitte", "danke")),
+        Sub("ɜ", "ɛ", "de.er.spelled", "The ending -er (Vater) is a relaxed, A-like vowel, not E plus R.", listOf("Vater")),
+        Sub("ə", "e", "de.schwa.e", "The final -e (bitte) is a weak 'uh', not a full E.", listOf("bitte")),
+        Sub("ə", "ɛ", "de.schwa.eh", "The final -e (bitte) is a weak 'uh', not an open E.", listOf("bitte")),
     )
 
     private val deDeletions: Map<String, Rule> = mapOf(
         "h" to Rule(
             "de.h.dropping",
-            "The H in 'Haus' is silent here, so it sounds like 'aus'. Breathe out before the vowel.",
+            "Listen for the H in 'Haus'. Breathe out before the vowel.",
             listOf("Haus", "aus"),
         ),
     )
@@ -214,19 +214,19 @@ object ErrorRules {
     private val ruSubstitutions: List<Sub> = listOf(
         // Ы: no Spanish counterpart, so it lands on I or U.
         Sub("y", "i", "ru.y.i", "Ы (быть) is coming out as И (бить). Pull the tongue back and keep the lips unrounded.", listOf("быть", "бить")),
-        Sub("y", "u", "ru.y.u", "Ы (мыл) is coming out as У (мул). Spread your lips; only the tongue moves back.", listOf("мыл", "мул")),
+        Sub("y", "u", "ru.y.u", "Ы (мыл) is coming out as У (мул). Relax the lips and keep them unrounded.", listOf("мыл", "мул")),
         // Vowel reduction: unstressed vowels are not read at full value.
-        Sub("ʌ", "o", "ru.o.unreduced", "Unstressed О (молоко) weakens to a short A-like sound. Only the stressed О is a full O.", listOf("молоко", "хорошо")),
-        Sub("i", "e", "ru.e.unreduced", "Unstressed Е (сестра) weakens to a short I. Only the stressed Е is a full E.", listOf("сестра", "весна")),
+        Sub("ʌ", "o", "ru.o.unreduced", "Unstressed О (молоко) weakens to a short A-like sound. Only the stressed О is a full O.", listOf("молоко́")),
+        Sub("i", "e", "ru.e.unreduced", "Unstressed Е (сестра) weakens to a short I. Only the stressed Е is a full E.", listOf("сестра́")),
         Sub("ɵ", "e", "ru.yo.e", "Ё (всё) is coming out as Е (все). Round your lips: Ё is a soft consonant plus O.", listOf("всё", "все")),
         // Hushing sounds.
         Sub("ʃ", "s", "ru.sh.s", "Ш (наш) is coming out as С (нас). Pull the tongue back and round your lips a little.", listOf("наш", "нас")),
-        Sub("ʃ", "tʃ", "ru.sh.ch", "Ш (шар) is coming out as a CH. Don't start it with a T; let the air flow from the first moment.", listOf("шар", "час")),
-        Sub("ʃ", "ɕ", "ru.sh.shch", "Hard Ш (шит) is coming out as soft Щ (щит). Pull the tongue back; Ш is dark.", listOf("шит", "щит")),
-        Sub("ɕ", "ʃ", "ru.shch.sh", "Soft Щ (щит) is coming out as hard Ш (шит). Raise the middle of the tongue and hold it longer.", listOf("щит", "шит")),
+        Sub("ʃ", "tʃ", "ru.sh.ch", "Ш (шар) is coming out as a CH. Don't start it with a T; let the air flow from the first moment.", listOf("шар", "чар")),
+        Sub("ʃ", "ɕ", "ru.sh.shch", "Pull the tongue tip slightly back for Ш in прошу́. Compare with Щ in прощу́.", listOf("прошу́", "прощу́")),
+        Sub("ɕ", "ʃ", "ru.shch.sh", "Raise the middle of the tongue and hold Щ in прощу́. Compare with Ш in прошу́.", listOf("прощу́", "прошу́")),
         Sub("ʒ", "ʃ", "ru.zh.sh", "Ж (жар) is losing its voice and becoming Ш (шар). Keep the buzz.", listOf("жар", "шар")),
         Sub("ʒ", "z", "ru.zh.z", "Ж (жал) is coming out as З (зал). Pull the tongue back and round your lips a little.", listOf("жал", "зал")),
-        Sub("ʒ", "dʒ", "ru.zh.j", "Ж (жар) is starting with a D. Let the air flow from the first moment; no stop.", listOf("жар", "жена")),
+        Sub("ʒ", "dʒ", "ru.zh.j", "Ж (жар) is starting with a D. Let the air flow from the first moment; no stop.", listOf("жар")),
         // Voicing and the B/V merge.
         Sub("z", "s", "ru.z.s", "З (коза) is coming out as С (коса). Add voice; keep buzzing.", listOf("коза", "коса")),
         Sub("v", "b", "ru.v.b", "В (вас) is coming out as Б (бас). Touch your lower lip to your upper teeth and let the air through.", listOf("вас", "бас")),
@@ -238,8 +238,8 @@ object ErrorRules {
     private val ruDeletions: Map<String, Rule> = mapOf(
         "ʲ" to Rule(
             "ru.soft.hard",
-            "A soft consonant came out hard: 'мать' sounded like 'мат'. Raise the middle of your tongue to the palate as you say it.",
-            listOf("мать", "мат"),
+            "Raise the middle of your tongue towards the palate as you pronounce the consonant.",
+            emptyList(),
         ),
     )
 
@@ -250,12 +250,12 @@ object ErrorRules {
     private val esSubstitutions: List<Sub> = listOf(
         Sub("r", "ɾ", "es.rr.r", "RR (perro) is coming out as a single tap (pero). Trill it: let the tongue tip flap several times.", listOf("perro", "pero")),
         Sub("ɾ", "r", "es.r.rr", "R between vowels (pero) is one quick tap of the tongue, not a trill (perro).", listOf("pero", "perro")),
-        Sub("θ", "s", "es.z.s", "Z and CE/CI (caza) are coming out as S (casa). In Spain, put your tongue tip between your teeth.", listOf("caza", "casa")),
+        Sub("θ", "s", "es.z.s", "Z and CE/CI (caza) are coming out as S (casa). For this target accent, rest the tongue tip lightly between the teeth.", listOf("caza", "casa")),
         Sub("ɲ", "n", "es.ny.n", "Ñ (caña) is coming out as N (cana). Press the middle of your tongue against the palate.", listOf("caña", "cana")),
         Sub("x", "k", "es.j.k", "J (jota) is coming out as K (cota). Let the air rub at the back of your mouth instead of stopping it.", listOf("jota", "cota")),
-        Sub("β", "b", "es.b.soft", "B between vowels (lobo) is soft: the lips almost touch and the air keeps flowing.", listOf("lobo", "bobo")),
-        Sub("ð", "d", "es.d.soft", "D between vowels (nada) is soft, close to TH in 'this'. Don't stop the air.", listOf("nada", "dado")),
-        Sub("ɣ", "ɡ", "es.g.soft", "G between vowels (lago) is soft: the back of the tongue almost touches, and the air keeps flowing.", listOf("lago", "gato")),
+        Sub("β", "b", "es.b.soft", "B between vowels (lobo) is soft: the lips almost touch and the air keeps flowing.", listOf("lobo")),
+        Sub("ð", "d", "es.d.soft", "D between vowels (nada) is soft, close to TH in 'this'. Don't stop the air.", listOf("nada")),
+        Sub("ɣ", "ɡ", "es.g.soft", "G between vowels (lago) is soft: the back of the tongue almost touches, and the air keeps flowing.", listOf("lago")),
     )
 
     private class RuleSet(
@@ -271,9 +271,11 @@ object ErrorRules {
             substitutions.associateBy { stripLength(it.target) to stripLength(it.actual) }
 
         /** Exact lookup first, then a length-insensitive one for /i/ vs /iː/. */
-        fun lookup(expected: String, actual: String): Sub? =
-            byPair[expected to actual]
+        fun lookup(expected: String, actual: String): Sub? {
+            if (expected == actual) return null
+            return byPair[expected to actual]
                 ?: byPairNoLength[stripLength(expected) to stripLength(actual)]
+        }
     }
 
     private val ruleSets: Map<String, RuleSet> = listOf(
@@ -327,6 +329,9 @@ object ErrorRules {
                 // A word-final release the scorer forgave is CLOSE, not a dropped
                 // sound: don't nag the learner about a native-like unreleased stop.
                 if (match.status != MatchStatus.MISSED) continue
+                // Schwa is frequently absent in natural French. The alignment alone
+                // cannot tell whether its absence here is an error.
+                if (rules.language == "fr" && match.expected == "ə") continue
                 val rule = rules.deletions[match.expected]
                 error = if (rule != null) {
                     PhonemeErrorModel(
@@ -344,7 +349,7 @@ object ErrorRules {
                         actual = null,
                         kind = PhonemeErrorKindModel.DELETION,
                         ruleId = "${rules.language}.deletion",
-                        title = "The sound /${match.expected}/ was dropped.",
+                        title = "Listen for /${AccentSymbols.shown(match.expected, LanguagePacks.byCode(language).defaultAccent)}/ in the reference.",
                         wordIndex = match.wordIndex,
                     )
                 }

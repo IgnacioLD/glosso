@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sound_guide_ru_y">Para la ы de мы, parte de и y retrae un poco la lengua sin redondear los labios.</string>
+    <string name="sound_guide_ru_soft">Al decir la consonante, eleva el centro de la lengua hacia el paladar. Hazlo en un solo sonido.</string>
+    <string name="sound_guide_ru_hard_l">Para la л dura de лук, toca detrás de los dientes superiores con la punta de la lengua y eleva la parte posterior.</string>
+    <string name="sound_guide_ru_sh">Para la ш de шар, lleva la punta de la lengua un poco atrás y deja salir el aire de forma continua.</string>
+    <string name="sound_guide_ru_zh">Para la ж de жар, parte de ш y añade voz. Siente la vibración en la garganta.</string>
+    <string name="sound_guide_ru_shch">Para la щ de щи, acerca el centro de la lengua al paladar y mantén el soplo suave.</string>
+    <string name="sound_guide_ru_reduced">En молоко́, acorta y relaja las dos primeras vocales. Redondea los labios para la última о.</string>
+    <string name="sound_guide_ru_yo">Redondea los labios para la vocal de всё. Mantén suave la с anterior.</string>
+    <string name="sound_guide_es_rr">Para la rr de perro, relaja la punta de la lengua detrás de los dientes superiores y deja que el aire la haga vibrar.</string>
+    <string name="sound_guide_es_tap">Para la r de pero, da un solo toque con la punta de la lengua detrás de los dientes superiores.</string>
+    <string name="sound_guide_es_z">En la variedad que practicamos, para la z de caza coloca la punta de la lengua entre los dientes y sopla suavemente.</string>
+    <string name="sound_guide_soft_b">Acerca los labios sin cerrarlos y mantén la voz.</string>
+    <string name="sound_guide_soft_d">Acerca la punta de la lengua a los dientes superiores sin cortar la voz.</string>
+    <string name="sound_guide_soft_g">Acerca la parte posterior de la lengua al paladar blando sin cortar la voz.</string>
+    <string name="sound_guide_front_round">Mantén la lengua alta y adelantada. Redondea los labios.</string>
+    <string name="sound_guide_front_round_short">Adelanta la lengua y redondea los labios. Haz una vocal breve y relajada.</string>
+    <string name="sound_guide_de_oe">Para la ö de schön, mantén una e con los labios redondeados.</string>
+    <string name="sound_guide_de_oe_short">Para la ö de können, redondea los labios, baja un poco la mandíbula y hazla breve.</string>
+    <string name="sound_guide_long_close">Sostén la vocal con la lengua algo más alta que en la vocal breve.</string>
+    <string name="sound_guide_short_open">Relaja la lengua y abre la boca un poco más que con la vocal larga. Hazla breve.</string>
+    <string name="sound_guide_de_long_a">Mantén la a de Staat con la boca abierta.</string>
+    <string name="sound_guide_de_short_a">Acorta la a de Stadt y pasa enseguida a la consonante final.</string>
+    <string name="sound_guide_ich">Para la ch de ich, acerca el centro de la lengua al paladar y deja pasar el aire.</string>
+    <string name="sound_guide_back_friction">Acerca la parte posterior de la lengua al paladar blando y deja que el aire roce al pasar.</string>
+    <string name="sound_guide_de_er">Relaja la terminación -er de Vater hasta que suene como una vocal abierta y ligera.</string>
+    <string name="sound_guide_de_e">Haz la e final de bitte breve, relajada y sin acento.</string>
+    <string name="sound_guide_air_h">Suelta un poco de aire al empezar la vocal.</string>
+    <string name="sound_guide_buzz">Mantén la punta de la lengua detrás de los dientes y añade una vibración continua.</string>
+    <string name="sound_guide_hiss">Mantén la punta de la lengua detrás de los dientes y deja salir un silbido continuo.</string>
+    <string name="sound_guide_sh_air">Redondea un poco los labios, retrae ligeramente la lengua y deja salir el aire.</string>
+    <string name="sound_guide_lip_teeth">Apoya suavemente el labio inferior en los dientes superiores y mantén la voz.</string>
+    <string name="sound_guide_lip_stop">Junta los labios un instante y ábrelos con voz.</string>
+    <string name="sound_guide_nasal_back">Apoya la parte posterior de la lengua en el paladar blando y deja resonar la voz por la nariz.</string>
+    <string name="sound_guide_nasal_front">Apoya la punta de la lengua detrás de los dientes superiores y deja resonar la voz por la nariz.</string>
+    <string name="sound_guide_nasal_palatal">Apoya el centro de la lengua en el paladar y deja resonar la voz por la nariz.</string>
+    <string name="sound_guide_high_front">Mantén la lengua alta y adelantada sin redondear los labios.</string>
+    <string name="sound_guide_high_back">Redondea los labios y eleva la parte posterior de la lengua.</string>
+    <string name="sound_guide_glide">Empieza con los labios redondeados y la lengua alta atrás. Pasa enseguida a la vocal siguiente.</string>
+    <string name="sound_guide_replay">Vuelve a escuchar la palabra y repítela despacio.</string>
+</resources>

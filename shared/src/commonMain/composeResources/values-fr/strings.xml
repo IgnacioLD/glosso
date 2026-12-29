@@ -88,8 +88,8 @@
     <string name="phase_score">Note</string>
     <string name="practice_sounds">Sons</string>
     <string name="practice_work_on">Travaille /%1$s/</string>
-    <string name="practice_diagnosis_sub">Ton /%1$s/ sonne trop comme /%2$s/.</string>
-    <string name="practice_diagnosis_dropped">Le son /%1$s/ manque.</string>
+    <string name="practice_diagnosis_sub">Compare /%1$s/ et /%2$s/.</string>
+    <string name="practice_diagnosis_dropped">Écoute bien le son /%1$s/ dans le modèle.</string>
     <string name="practice_practise_sound">Travailler /%1$s/</string>
     <string name="practice_drill_unavailable">Aucun exercice pour ce son pour le moment. Réessaie quand tu seras de nouveau en ligne.</string>
     <string name="practice_improved">Tu as progressé sur /%1$s/</string>

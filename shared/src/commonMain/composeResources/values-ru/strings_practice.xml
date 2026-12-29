@@ -9,8 +9,8 @@
     <string name="practice_work_on_many">Стоит подтянуть звуки (%1$d): %2$s</string>
     <string name="practice_tap_example">Нажмите на слово, чтобы услышать его</string>
     <string name="practice_error_in_word">В слове «%1$s»</string>
-    <string name="practice_example_wrong">Прозвучало как</string>
-    <string name="practice_example_right">Должно звучать</string>
+    <string name="practice_example_wrong">Для сравнения</string>
+    <string name="practice_example_right">Образец</string>
 
     <string name="practice_progress_up">Уже лучше</string>
     <string name="practice_progress_up_detail">+%1$d к прошлой попытке</string>

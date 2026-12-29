@@ -188,7 +188,7 @@ internal fun DrillCard(
         if (showPhonetics && ipa.isNotBlank()) {
             Spacer(Modifier.height(Space.x12))
             Text(
-                text = GlossoType.ipa(ipa),
+                text = GlossoType.ipa(shownSound(ipa)),
                 style = GlossoType.MonoIPA,
                 color = GlossoColors.accentText,
             )
@@ -350,7 +350,10 @@ internal fun ResultCard(
 ) {
     val accent = levelColor(feedback.level.name)
     // Only what needs work: a sound that landed perfectly adds noise, not help.
-    val sounds = PhoneticLoop.breakdown(feedback.alignment).filter { it.score < PhoneticLoop.PERFECT_SCORE }
+    val language by LanguagePreferences.code.collectAsState()
+    val sounds = PhoneticLoop.breakdown(feedback.alignment).filter {
+        it.score < PhoneticLoop.PERFECT_SCORE && !(language == "ru" && it.phoneme == "ʲ")
+    }
     val showPhonetics by PhoneticsPreferences.visible.collectAsState()
     val haptics = rememberHaptics()
     LaunchedEffect(feedback) { haptics.press() }
@@ -435,10 +438,11 @@ internal fun ResultCard(
             }
         }
 
-        if (feedback.errors.isNotEmpty()) {
+        val errors = feedback.practiceErrors(language)
+        if (errors.isNotEmpty()) {
             Spacer(Modifier.height(Space.x24))
             DiagnosisCards(
-                errors = distinctDiagnoses(feedback.errors),
+                errors = distinctDiagnoses(errors),
                 words = feedback.words,
                 onPractice = onPracticeError,
                 unavailable = practiceUnavailable,
@@ -677,10 +681,11 @@ private fun diagnosisHeading(errors: List<PhonemeErrorModel>, showPhonetics: Boo
     // The heading counts sounds, not cards: two different slips on /θ/ are
     // two fixes for one sound.
     val sounds = errors.map { it.phoneme }.distinct().map { shownSound(it) }
+    val showSymbols = showPhonetics && errors.none { it.phoneme == "ʲ" }
     return when {
-        sounds.size == 1 && showPhonetics -> stringResource(Res.string.practice_work_on, sounds.first())
+        sounds.size == 1 && showSymbols -> stringResource(Res.string.practice_work_on, sounds.first())
         sounds.size == 1 -> stringResource(Res.string.practice_work_on_plain)
-        showPhonetics -> stringResource(
+        showSymbols -> stringResource(
             Res.string.practice_work_on_many,
             sounds.size,
             sounds.joinToString(" ") { "/$it/" },
@@ -712,7 +717,8 @@ private fun DiagnosisCard(
 ) {
     val showPhonetics by PhoneticsPreferences.visible.collectAsState()
     val rule = MaterialTheme.colorScheme.primary
-    val guide = SoundGuide.text(error.phoneme)
+    val language by LanguagePreferences.code.collectAsState()
+    val guide = SoundGuide.text(error.phoneme, language)
     Surface(
         color = MaterialTheme.colorScheme.primaryContainer,
         shape = RoundedCornerShape(Radius.m),
@@ -733,33 +739,31 @@ private fun DiagnosisCard(
                 )
                 Spacer(Modifier.height(Space.x8))
             }
+            if (showPhonetics && error.phoneme != "ʲ") {
+                Text(
+                    text = when {
+                        error.ruleId == "ru.soft.hard" ->
+                            stringResource(Res.string.practice_work_on, shownSound(error.phoneme))
+                        error.actual != null ->
+                            stringResource(Res.string.practice_diagnosis_sub, shownSound(error.phoneme), shownSound(error.actual.orEmpty()))
+                        else -> stringResource(Res.string.practice_diagnosis_dropped, shownSound(error.phoneme))
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+                Spacer(Modifier.height(Space.x4))
+            }
             Text(
-                text = when {
-                    showPhonetics && error.actual != null ->
-                        stringResource(Res.string.practice_diagnosis_sub, shownSound(error.phoneme), shownSound(error.actual.orEmpty()))
-                    showPhonetics -> stringResource(Res.string.practice_diagnosis_dropped, shownSound(error.phoneme))
-                    error.actual != null -> stringResource(Res.string.practice_diagnosis_sub_plain)
-                    else -> stringResource(Res.string.practice_diagnosis_dropped_plain)
-                },
+                text = guide ?: stringResource(Res.string.sound_guide_replay),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
-            Spacer(Modifier.height(Space.x4))
-            Text(
-                text = guide ?: if (showPhonetics) {
-                    defaultErrorTitle(error)
-                } else {
-                    stringResource(Res.string.error_phoneme_dropped_plain)
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-            )
-            val pair = soundPair(error)
+            val pair = soundPair(error, language)
             if (pair.rightWord != null || pair.wrongWord != null) {
                 Spacer(Modifier.height(Space.x16))
                 ExampleContrast(pair)
             }
-            if (onPractice != null) {
+            if (onPractice != null && error.phoneme != "ʲ") {
                 Spacer(Modifier.height(Space.x16))
                 SecondaryButton(
                     onClick = onPractice,
@@ -1193,17 +1197,6 @@ internal fun NotEvaluatedCard(tooLong: Boolean = false) {
                 )
             }
         }
-    }
-}
-
-/** The generic "how it went wrong" line, when the rule has no curated title. */
-@Composable
-private fun defaultErrorTitle(error: PhonemeErrorModel): String {
-    val actual = error.actual
-    return if (actual != null) {
-        stringResource(Res.string.error_phoneme_note, shownSound(error.phoneme), shownSound(actual))
-    } else {
-        stringResource(Res.string.error_phoneme_dropped, shownSound(error.phoneme))
     }
 }
 

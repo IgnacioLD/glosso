@@ -68,8 +68,8 @@
     <string name="phase_score">Nota</string>
     <string name="practice_sounds">Sonidos</string>
     <string name="practice_work_on">Trabaja /%1$s/</string>
-    <string name="practice_diagnosis_sub">Tu /%1$s/ suena demasiado parecido a /%2$s/.</string>
-    <string name="practice_diagnosis_dropped">Se pierde el sonido /%1$s/.</string>
+    <string name="practice_diagnosis_sub">Compara /%1$s/ con /%2$s/.</string>
+    <string name="practice_diagnosis_dropped">Fíjate en /%1$s/ al escuchar el modelo.</string>
     <string name="practice_practise_sound">Practicar /%1$s/</string>
     <string name="practice_drill_unavailable">Ahora mismo no hay un ejercicio para este sonido. Inténtalo de nuevo cuando vuelvas a estar en línea.</string>
     <string name="practice_improved">Has mejorado /%1$s/</string>

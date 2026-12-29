@@ -72,8 +72,8 @@
     <string name="phase_score">स्कोर</string>
     <string name="practice_sounds">साउंड</string>
     <string name="practice_work_on">/%1$s/ पर काम करें</string>
-    <string name="practice_diagnosis_sub">आपका /%1$s/ काफ़ी हद तक /%2$s/ जैसा सुनाई देता है।</string>
-    <string name="practice_diagnosis_dropped">/%1$s/ साउंड छूट गया है।</string>
+    <string name="practice_diagnosis_sub">/%1$s/ की तुलना /%2$s/ से करें।</string>
+    <string name="practice_diagnosis_dropped">उदाहरण में /%1$s/ को ध्यान से सुनें।</string>
     <string name="practice_practise_sound">/%1$s/ की प्रैक्टिस करें</string>
     <string name="practice_drill_unavailable">अभी इस साउंड के लिए कोई ड्रिल नहीं है। ऑनलाइन होने पर फिर से कोशिश करें।</string>
     <string name="practice_improved">आपका /%1$s/ बेहतर हो गया</string>

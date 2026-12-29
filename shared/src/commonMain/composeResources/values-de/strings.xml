@@ -88,8 +88,8 @@
     <string name="phase_score">Note</string>
     <string name="practice_sounds">Laute</string>
     <string name="practice_work_on">Übe /%1$s/</string>
-    <string name="practice_diagnosis_sub">Dein /%1$s/ klingt zu sehr wie /%2$s/.</string>
-    <string name="practice_diagnosis_dropped">Der Laut /%1$s/ fehlt.</string>
+    <string name="practice_diagnosis_sub">Vergleiche /%1$s/ mit /%2$s/.</string>
+    <string name="practice_diagnosis_dropped">Achte beim Anhören auf /%1$s/.</string>
     <string name="practice_practise_sound">/%1$s/ üben</string>
     <string name="practice_drill_unavailable">Für diesen Laut gibt es gerade keine Übung. Versuch es erneut, wenn du wieder online bist.</string>
     <string name="practice_improved">Du hast /%1$s/ verbessert</string>

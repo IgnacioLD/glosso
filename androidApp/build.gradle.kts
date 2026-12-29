@@ -43,7 +43,7 @@ android {
     }
     val releaseSigning = if (hasReleaseKeystore) signingConfigs.getByName("release") else null
 
-    val baseVersionName = "2.5.12"
+    val baseVersionName = "2.5.13"
 
     defaultConfig {
         applicationId = "me.shirobyte42.glosso"
@@ -66,7 +66,8 @@ android {
         // 2232 is 2.5.10: takes stop at the scorer's 30 s limit, with a countdown.
         // 2233 is 2.5.11: optional daily reminder, whole-level downloads, content retries.
         // 2234 is 2.5.12: quieter feedback sounds, exercise sets that resume.
-        versionCode = 2234
+        // 2235 is 2.5.13: target-language pronunciation tips and Russian IPA.
+        versionCode = 2235
         versionName = baseVersionName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

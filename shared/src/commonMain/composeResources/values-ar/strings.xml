@@ -72,8 +72,8 @@
     <string name="phase_score">الدرجة</string>
     <string name="practice_sounds">الأصوات</string>
     <string name="practice_work_on">تدرّب على /%1$s/</string>
-    <string name="practice_diagnosis_sub">نطقك للصوت /%1$s/ قريب جدًا من /%2$s/.</string>
-    <string name="practice_diagnosis_dropped">الصوت /%1$s/ غير موجود في نطقك.</string>
+    <string name="practice_diagnosis_sub">قارن ‎/%1$s/ مع ‎/%2$s/.</string>
+    <string name="practice_diagnosis_dropped">انتبه إلى الصوت ‎/%1$s/ في المثال.</string>
     <string name="practice_practise_sound">تدرّب على /%1$s/</string>
     <string name="practice_drill_unavailable">لا يوجد تمرين لهذا الصوت حاليًا. حاول مرة أخرى عند عودة الاتصال.</string>
     <string name="practice_improved">تحسّن نطقك للصوت /%1$s/</string>

@@ -773,20 +773,15 @@ object PhoneticComparator {
         ),
     )
 
-    /** Maps a target-language code to the bucket used by [pairDescriptionsByTarget]. */
-    private fun targetLanguageKey(language: String): String = when (val base = baseLanguage(language)) {
-        "fr", "es", "de", "ru", "la" -> base
-        else -> "en"
-    }
-
     /**
      * Pairs in the generic [pairDescriptions] table that actually belong to one
      * language, because their examples are written for it (the TS/S hint talks
      * about German "Zeit"). Without this, an English learner whose plural /ts/
-     * got recognised as /s/ would be taught German. A pair absent from this map
-     * is genuinely shared and falls back to [pairDescriptions].
+     * got recognised as /s/ would be taught German. Unlisted entries in the original table use English
+     * examples and must stay in the English course.
      */
     private val pairLanguageRestriction: Map<Set<String>, Set<String>> = mapOf(
+        setOf("l", "ɾ") to setOf("es"),
         setOf("ts", "s") to setOf("de"),
         setOf("ts", "z") to setOf("de"),
         setOf("pf", "f") to setOf("de"),
@@ -809,8 +804,8 @@ object PhoneticComparator {
         setOf("ɛ̃", "ɑ̃") to setOf("fr"),
         setOf("ɛ̃", "œ̃") to setOf("fr"),
         setOf("ɲ", "n") to setOf("fr"),
-        setOf("ʁ", "r") to setOf("fr", "de"),
-        setOf("ʁ", "ʀ") to setOf("fr", "de"),
+        setOf("ʁ", "r") to setOf("fr"),
+        setOf("ʁ", "ʀ") to setOf("fr"),
         setOf("β", "b") to setOf("es"),
         setOf("ð", "d") to setOf("es"),
         setOf("ɣ", "ɡ") to setOf("es"),
@@ -843,15 +838,17 @@ object PhoneticComparator {
         targetLanguage: String = "en",
     ): String? {
         val pair = setOf(expected, actual)
-        val targetKey = targetLanguageKey(targetLanguage)
+        val targetKey = baseLanguage(targetLanguage)
+        val locale = baseLanguage(uiLanguage)
         val targetSpecific = pairDescriptionsByTarget[targetKey]?.get(pair)
-        if (targetSpecific != null) return targetSpecific[uiLanguage] ?: targetSpecific["en"]
+        if (targetSpecific != null) return targetSpecific[locale] ?: targetSpecific["en"]
 
         val restrictedTo = pairLanguageRestriction[pair]
+        if (restrictedTo == null && targetKey != "en") return null
         if (restrictedTo != null && targetKey !in restrictedTo) return null
 
         val entry = pairDescriptions[pair] ?: return null
-        return entry[uiLanguage] ?: entry["en"]
+        return entry[locale] ?: entry["en"]
     }
 
     /**

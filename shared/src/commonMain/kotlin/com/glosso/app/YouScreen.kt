@@ -383,7 +383,7 @@ private fun TodayDeltaBadge(delta: Int?) {
 /** The sound to work on next, with its minimal pair and one tap to practise it. */
 @Composable
 private fun WorkOnCard(stat: PhonemeStatModel, onPractice: () -> Unit) {
-    val pair = ErrorRules.ruleFor(stat.phoneme, stat.typicalError)?.examples.orEmpty()
+    val pair = ErrorRules.ruleFor(stat.phoneme, stat.typicalError, LanguagePreferences.current.code)?.examples.orEmpty()
     val showPhonetics by PhoneticsPreferences.visible.collectAsState()
     Surface(
         color = MaterialTheme.colorScheme.primaryContainer,

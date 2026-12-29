@@ -21,5 +21,21 @@ object AccentSymbols {
     )
 
     fun shown(phone: String, accent: String): String =
-        if (accent == "en-GB") BRITISH[phone] ?: phone else phone
+        when (accent) {
+            "en-GB" -> BRITISH[phone] ?: phone
+            "ru-RU", "ru" -> if (phone == "ʲ") "Cʲ" else russianIpa(phone)
+            "de-DE", "de" -> phone.replace("ɜ", "ɐ")
+            else -> phone
+        }
+
+    // Only at display time. Scoring, history and drill IDs keep the model alphabet.
+    // Replace clusters first so that ч and soft л are never rendered as hard sounds.
+    private val shortShcha = Regex("(?<!t)ɕ(?!ː)")
+
+    private fun russianIpa(ipa: String): String = ipa
+        .replace("tʃʲ", "tɕ").replace("tʃ", "tɕ")
+        .replace("ɭʲ", "lʲ").replace('ɭ', 'ɫ')
+        .replace('y', 'ɨ').replace('ʃ', 'ʂ').replace('ʒ', 'ʐ')
+        .replace("ʑ", "zʲ").replace("ɕʲ", "ɕ").replace(shortShcha, "ɕː")
+        .replace('ʌ', 'ɐ').replace('ɑ', 'a')
 }

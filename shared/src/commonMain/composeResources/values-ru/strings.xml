@@ -67,8 +67,8 @@
     <string name="phase_score">Оценка</string>
     <string name="practice_sounds">Звуки</string>
     <string name="practice_work_on">Поработайте над /%1$s/</string>
-    <string name="practice_diagnosis_sub">Ваш /%1$s/ звучит слишком похоже на /%2$s/.</string>
-    <string name="practice_diagnosis_dropped">Звук /%1$s/ пропущен.</string>
+    <string name="practice_diagnosis_sub">Сравните /%1$s/ и /%2$s/.</string>
+    <string name="practice_diagnosis_dropped">Обратите внимание на /%1$s/ в образце.</string>
     <string name="practice_practise_sound">Тренировать /%1$s/</string>
     <string name="practice_drill_unavailable">Для этого звука упражнения сейчас нет. Попробуйте снова, когда появится интернет.</string>
     <string name="practice_improved">Вы улучшили /%1$s/</string>

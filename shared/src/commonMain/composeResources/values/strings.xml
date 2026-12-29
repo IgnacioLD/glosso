@@ -82,8 +82,8 @@
     <string name="phase_score">Score</string>
     <string name="practice_sounds">Sounds</string>
     <string name="practice_work_on">Work on /%1$s/</string>
-    <string name="practice_diagnosis_sub">Your /%1$s/ sounds too close to /%2$s/.</string>
-    <string name="practice_diagnosis_dropped">The /%1$s/ sound is missing.</string>
+    <string name="practice_diagnosis_sub">Compare /%1$s/ with /%2$s/.</string>
+    <string name="practice_diagnosis_dropped">Listen for /%1$s/ in the reference.</string>
     <string name="practice_practise_sound">Practice /%1$s/</string>
     <string name="practice_drill_unavailable">No drill for this sound right now. Try again when you are back online.</string>
     <string name="practice_improved">You improved /%1$s/</string>

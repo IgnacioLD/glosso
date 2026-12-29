@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sound_guide_ru_y">Für das ы in мы geh von и aus und zieh die Zunge leicht zurück. Die Lippen bleiben ungerundet.</string>
+    <string name="sound_guide_ru_soft">Hebe beim Sprechen des Konsonanten die Zungenmitte zum Gaumen. Es bleibt ein einziger Laut.</string>
+    <string name="sound_guide_ru_hard_l">Beim harten л in лук liegt die Zungenspitze hinter den oberen Zähnen. Hebe den hinteren Teil der Zunge an.</string>
+    <string name="sound_guide_ru_sh">Für ш in шар zieh die Zungenspitze etwas zurück und lass die Luft gleichmäßig ausströmen.</string>
+    <string name="sound_guide_ru_zh">Sprich für ж in жар ein ш mit Stimme. Spüre die Vibration im Hals.</string>
+    <string name="sound_guide_ru_shch">Für щ in щи heb die Zungenmitte zum Gaumen und halte den weichen Zischlaut.</string>
+    <string name="sound_guide_ru_reduced">Sprich in молоко́ die ersten beiden Vokale kurz und locker. Runde die Lippen beim letzten о.</string>
+    <string name="sound_guide_ru_yo">Runde die Lippen für den Vokal in всё. Sprich das с davor weich.</string>
+    <string name="sound_guide_es_rr">Für rr in perro lass die lockere Zungenspitze hinter den oberen Zähnen im Luftstrom vibrieren.</string>
+    <string name="sound_guide_es_tap">Tippe für r in pero einmal kurz mit der Zungenspitze hinter die oberen Zähne.</string>
+    <string name="sound_guide_es_z">Für den hier geübten Akzent sprich das z in caza mit der Zungenspitze zwischen den Zähnen und lass sanft Luft durch.</string>
+    <string name="sound_guide_soft_b">Nähere die Lippen einander, ohne sie zu schließen. Lass die Stimme weiterklingen.</string>
+    <string name="sound_guide_soft_d">Bring die Zungenspitze nah an die oberen Zähne und lass die Stimme weiterklingen.</string>
+    <string name="sound_guide_soft_g">Heb den hinteren Teil der Zunge zum weichen Gaumen, ohne die Stimme zu unterbrechen.</string>
+    <string name="sound_guide_front_round">Halte die Zunge hoch und weit vorn. Runde die Lippen.</string>
+    <string name="sound_guide_front_round_short">Halte die Zunge vorn und die Lippen rund. Sprich den Vokal kurz und locker.</string>
+    <string name="sound_guide_de_oe">Für ö in schön halte ein langes e und runde dabei die Lippen.</string>
+    <string name="sound_guide_de_oe_short">Für ö in können runde die Lippen und senke den Kiefer etwas. Sprich den Vokal kurz.</string>
+    <string name="sound_guide_long_close">Halte den Vokal gleichmäßig. Die Zunge liegt etwas höher als beim kurzen Vokal.</string>
+    <string name="sound_guide_short_open">Entspanne die Zunge und öffne den Mund etwas weiter als beim langen Vokal. Sprich kurz.</string>
+    <string name="sound_guide_de_long_a">Halte das a in Staat mit offenem Mund.</string>
+    <string name="sound_guide_de_short_a">Sprich das a in Stadt kurz und geh direkt zum Schlusslaut über.</string>
+    <string name="sound_guide_ich">Für das ch in ich heb die Zungenmitte zum Gaumen und lass Luft durch den Spalt strömen.</string>
+    <string name="sound_guide_back_friction">Heb den hinteren Teil der Zunge zum weichen Gaumen. Lass die Luft hörbar durch den Spalt strömen.</string>
+    <string name="sound_guide_de_er">Lass die Endung -er in Vater wie einen leichten, offenen Vokal ausklingen.</string>
+    <string name="sound_guide_de_e">Sprich das letzte e in bitte kurz, locker und unbetont.</string>
+    <string name="sound_guide_air_h">Hauche beim Ansetzen des Vokals sanft aus.</string>
+    <string name="sound_guide_buzz">Lass die Zungenspitze hinter den Zähnen und die Stimme gleichmäßig summen.</string>
+    <string name="sound_guide_hiss">Halte die Zungenspitze hinter den Zähnen und lass die Luft gleichmäßig zischen.</string>
+    <string name="sound_guide_sh_air">Runde die Lippen leicht, zieh die Zunge etwas zurück und lass die Luft strömen.</string>
+    <string name="sound_guide_lip_teeth">Berühre die oberen Zähne leicht mit der Unterlippe und lass die Stimme summen.</string>
+    <string name="sound_guide_lip_stop">Schließ beide Lippen kurz und öffne sie mit Stimme.</string>
+    <string name="sound_guide_nasal_back">Lege den hinteren Teil der Zunge an den weichen Gaumen und summe durch die Nase.</string>
+    <string name="sound_guide_nasal_front">Lege die Zungenspitze hinter die oberen Zähne und summe durch die Nase.</string>
+    <string name="sound_guide_nasal_palatal">Drücke die Zungenmitte an den Gaumen und summe durch die Nase.</string>
+    <string name="sound_guide_high_front">Halte die Zunge hoch und vorn. Die Lippen bleiben ungerundet.</string>
+    <string name="sound_guide_high_back">Runde die Lippen und heb den hinteren Teil der Zunge.</string>
+    <string name="sound_guide_glide">Runde die Lippen und heb die Zunge hinten an. Gleite rasch zum nächsten Vokal.</string>
+    <string name="sound_guide_replay">Hör dir das Wort noch einmal an und sprich es langsam nach.</string>
+</resources>

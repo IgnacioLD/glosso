@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sound_guide_ru_y">Для ы в «мы» начните с и и немного отведите язык назад, не округляя губы.</string>
+    <string name="sound_guide_ru_soft">Смягчите согласный, одновременно приподняв среднюю часть языка к нёбу. Это один звук.</string>
+    <string name="sound_guide_ru_hard_l">Для твёрдого л в «лук» коснитесь языком верхних зубов и приподнимите заднюю часть языка.</string>
+    <string name="sound_guide_ru_sh">Для ш в «шар» слегка отведите кончик языка назад и ровно выдыхайте.</string>
+    <string name="sound_guide_ru_zh">Для ж в «жар» произнесите ш с голосом. Почувствуйте вибрацию в горле.</string>
+    <string name="sound_guide_ru_shch">Для щ в «щи» приподнимите среднюю часть языка к нёбу и протяните мягкий шипящий звук.</string>
+    <string name="sound_guide_ru_reduced">В «молоко́» произнесите первые два гласных коротко и легко. Округлите губы на последнем о.</string>
+    <string name="sound_guide_ru_yo">Округлите губы для гласного в «всё». Согласный с перед ним мягкий.</string>
+    <string name="sound_guide_es_rr">Для rr в perro расслабьте кончик языка за верхними зубами и дайте ему вибрировать в потоке воздуха.</string>
+    <string name="sound_guide_es_tap">Для r в pero один раз быстро коснитесь кончиком языка бугорков за верхними зубами.</string>
+    <string name="sound_guide_es_z">В изучаемом варианте для z в caza поместите кончик языка между зубами и слегка выдохните.</string>
+    <string name="sound_guide_soft_b">Сблизьте губы, не смыкая их, и продолжайте звучать.</string>
+    <string name="sound_guide_soft_d">Приблизьте кончик языка к верхним зубам, не прерывая голос.</string>
+    <string name="sound_guide_soft_g">Поднимите заднюю часть языка к мягкому нёбу, не прерывая голос.</string>
+    <string name="sound_guide_front_round">Поднимите язык и продвиньте его вперёд. Округлите губы.</string>
+    <string name="sound_guide_front_round_short">Язык впереди, губы округлены. Произнесите гласный кратко и расслабленно.</string>
+    <string name="sound_guide_de_oe">Для ö в schön протяните э, округлив губы.</string>
+    <string name="sound_guide_de_oe_short">Для ö в können округлите губы, немного опустите челюсть и произнесите гласный кратко.</string>
+    <string name="sound_guide_long_close">Тяните гласный ровно, подняв язык чуть выше, чем для краткого гласного.</string>
+    <string name="sound_guide_short_open">Расслабьте язык и откройте рот чуть шире, чем для долгого гласного. Произнесите кратко.</string>
+    <string name="sound_guide_de_long_a">Протяните а в Staat с открытым ртом.</string>
+    <string name="sound_guide_de_short_a">Кратко произнесите а в Stadt и сразу переходите к последнему согласному.</string>
+    <string name="sound_guide_ich">Для ch в ich приблизьте середину языка к нёбу и пропустите воздух через щель.</string>
+    <string name="sound_guide_back_friction">Приблизьте заднюю часть языка к мягкому нёбу и с шумом пропустите воздух через щель.</string>
+    <string name="sound_guide_de_er">В конце Vater произнесите -er как лёгкий открытый гласный.</string>
+    <string name="sound_guide_de_e">Произнесите конечное e в bitte кратко, легко и без ударения.</string>
+    <string name="sound_guide_air_h">Слегка выдохните перед гласным.</string>
+    <string name="sound_guide_buzz">Держите кончик языка за зубами и добавьте голос.</string>
+    <string name="sound_guide_hiss">Держите кончик языка за зубами и выдыхайте с ровным свистом.</string>
+    <string name="sound_guide_sh_air">Слегка округлите губы, немного отведите язык назад и выдохните.</string>
+    <string name="sound_guide_lip_teeth">Слегка коснитесь нижней губой верхних зубов и добавьте голос.</string>
+    <string name="sound_guide_lip_stop">На мгновение сомкните губы и раскройте их с голосом.</string>
+    <string name="sound_guide_nasal_back">Прижмите заднюю часть языка к мягкому нёбу и направьте голос в нос.</string>
+    <string name="sound_guide_nasal_front">Поставьте кончик языка за верхними зубами и направьте голос в нос.</string>
+    <string name="sound_guide_nasal_palatal">Прижмите среднюю часть языка к нёбу и направьте голос в нос.</string>
+    <string name="sound_guide_high_front">Поднимите язык и продвиньте его вперёд, не округляя губы.</string>
+    <string name="sound_guide_high_back">Округлите губы и поднимите заднюю часть языка.</string>
+    <string name="sound_guide_glide">Округлите губы и поднимите заднюю часть языка. Сразу перейдите к следующему гласному.</string>
+    <string name="sound_guide_replay">Прослушайте слово ещё раз и медленно повторите его.</string>
+</resources>

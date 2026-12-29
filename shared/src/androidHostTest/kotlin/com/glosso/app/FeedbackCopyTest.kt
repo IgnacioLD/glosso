@@ -25,6 +25,9 @@ class FeedbackCopyTest {
         Locale.forLanguageTag("es"),
         Locale.FRENCH,
         Locale.forLanguageTag("de"),
+        Locale.forLanguageTag("ru"),
+        Locale.forLanguageTag("hi"),
+        Locale.forLanguageTag("ar"),
     )
 
     @Test
@@ -94,12 +97,25 @@ class FeedbackCopyTest {
 
     @Test
     fun `curated sounds resolve to a guide and unknown ones do not`() {
-        for (phoneme in listOf("θ", "ð", "s", "z", "ʃ", "ɹ", "ŋ", "ɪ", "i", "æ", "ɑ̃", "ɔ̃", "y", "ʁ")) {
-            assertNotNull("no guide for /$phoneme/", SoundGuide.guideFor(phoneme))
+        val targets = mapOf(
+            "en" to "θ ð s z ʃ tʃ dʒ ɹ l w v b ŋ n ɪ i æ ɛ ʌ ɑ ʊ u ɔ oʊ eɪ h",
+            "fr" to "ɑ̃ ɔ̃ ɛ̃ œ̃ y u ø œ ʁ ʒ ʃ ɲ n ɥ w z s v b ə",
+            "de" to "yː ʏ øː œ iː ɪ uː ʊ oː ɔ eː ɛ ɑː a ç x z v b ʃ ŋ ɜ ə h",
+            "ru" to "y ɨ ʌ i ɵ ʃ ɕ ʒ z v b ʑ x ʲ ɭʲ",
+            "es" to "r ɾ θ ɲ x β ð ɣ",
+        )
+        for ((language, symbols) in targets) {
+            for (phone in symbols.split(" ")) {
+                assertNotNull("$language /$phone/", SoundGuide.guideFor(phone, language))
+            }
         }
-        // Long and short forms share one guide.
-        assertTrue(SoundGuide.guideFor("i") == SoundGuide.guideFor("iː"))
-        assertTrue("unknown sound should have no guide", SoundGuide.guideFor("ʔ") == null)
+        assertEquals(Res.string.sound_guide_ru_y, SoundGuide.guideFor("y", "ru-RU"))
+        assertEquals(Res.string.sound_guide_y, SoundGuide.guideFor("y", "fr-FR"))
+        assertEquals(Res.string.sound_guide_es_rr, SoundGuide.guideFor("r", "es-ES"))
+        assertNotEquals(SoundGuide.guideFor("yː", "de"), SoundGuide.guideFor("y", "fr"))
+        assertNotEquals(SoundGuide.guideFor("ɪ", "de"), SoundGuide.guideFor("ɪ", "en"))
+        assertTrue(SoundGuide.guideFor("ʔ", "en") == null)
+        assertTrue(SoundGuide.guideFor("y", "xx") == null)
     }
 
     @Test

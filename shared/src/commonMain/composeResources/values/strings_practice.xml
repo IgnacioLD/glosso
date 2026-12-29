@@ -12,8 +12,8 @@
     <string name="practice_work_on_many">%1$d sounds need work: %2$s</string>
     <string name="practice_tap_example">Tap a word to hear it</string>
     <string name="practice_error_in_word">In "%1$s"</string>
-    <string name="practice_example_wrong">Sounded like</string>
-    <string name="practice_example_right">Should sound</string>
+    <string name="practice_example_wrong">Compare with</string>
+    <string name="practice_example_right">Target example</string>
 
     <!--
       This take against the previous one on the same item. The rising line names

@@ -7,8 +7,8 @@
     <string name="practice_work_on_many">%1$d Laute brauchen Übung: %2$s</string>
     <string name="practice_tap_example">Tippe ein Wort an, um es zu hören</string>
     <string name="practice_error_in_word">In „%1$s“</string>
-    <string name="practice_example_wrong">Klang wie</string>
-    <string name="practice_example_right">Soll klingen</string>
+    <string name="practice_example_wrong">Zum Vergleich</string>
+    <string name="practice_example_right">Zielbeispiel</string>
     <string name="practice_progress_up">Wird besser</string>
     <string name="practice_progress_up_detail">+%1$d gegenüber deinem letzten Versuch</string>
     <string name="practice_progress_same">Ungefähr wie dein letzter Versuch</string>

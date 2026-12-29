@@ -7,8 +7,8 @@
     <string name="practice_work_on_many">%1$d sons à travailler : %2$s</string>
     <string name="practice_tap_example">Touchez un mot pour l'écouter</string>
     <string name="practice_error_in_word">Dans « %1$s »</string>
-    <string name="practice_example_wrong">Rendu comme</string>
-    <string name="practice_example_right">Doit sonner</string>
+    <string name="practice_example_wrong">À comparer</string>
+    <string name="practice_example_right">Exemple cible</string>
     <string name="practice_progress_up">En progrès</string>
     <string name="practice_progress_up_detail">+%1$d par rapport à ta dernière prise</string>
     <string name="practice_progress_same">À peu près comme ta dernière prise</string>

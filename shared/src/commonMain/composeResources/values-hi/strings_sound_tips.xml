@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sound_guide_ru_y">мы में ы के लिए и से शुरू करें और होंठ गोल किए बिना जीभ थोड़ी पीछे खींचें।</string>
+    <string name="sound_guide_ru_soft">व्यंजन बोलते समय जीभ का बीच वाला भाग तालु की ओर उठाएँ। इसे एक ही ध्वनि की तरह बोलें।</string>
+    <string name="sound_guide_ru_hard_l">лук में कठोर л के लिए जीभ की नोक ऊपर के दाँतों के पीछे रखें और पिछला भाग उठाएँ।</string>
+    <string name="sound_guide_ru_sh">шар में ш के लिए जीभ की नोक थोड़ी पीछे खींचें और हवा लगातार निकालें।</string>
+    <string name="sound_guide_ru_zh">жар में ж के लिए ш बोलते हुए आवाज़ जोड़ें। गले में कंपन महसूस करें।</string>
+    <string name="sound_guide_ru_shch">щи में щ के लिए जीभ का मध्य तालु के पास उठाकर मुलायम ध्वनि को खींचें।</string>
+    <string name="sound_guide_ru_reduced">молоко́ में पहले दो स्वर हल्के और छोटे रखें। आखिरी о पर होंठ गोल करें।</string>
+    <string name="sound_guide_ru_yo">всё के स्वर के लिए होंठ गोल करें। उससे पहले с को मुलायम रखें।</string>
+    <string name="sound_guide_es_rr">perro में rr के लिए जीभ की नोक ऊपर के दाँतों के पीछे ढीली रखें और हवा से उसे कंपन करने दें।</string>
+    <string name="sound_guide_es_tap">pero में r के लिए जीभ की नोक से ऊपर के दाँतों के पीछे एक बार हल्का स्पर्श करें।</string>
+    <string name="sound_guide_es_z">यहाँ सिखाए जा रहे उच्चारण में caza के z के लिए जीभ की नोक दाँतों के बीच रखकर धीरे हवा निकालें।</string>
+    <string name="sound_guide_soft_b">होंठ पास लाएँ और बीच की जगह से आवाज़ निकलने दें।</string>
+    <string name="sound_guide_soft_d">जीभ की नोक ऊपरी दाँतों के पास लाएँ और आवाज़ जारी रखें।</string>
+    <string name="sound_guide_soft_g">जीभ का पिछला हिस्सा नरम तालु की ओर उठाएँ और आवाज़ जारी रखें।</string>
+    <string name="sound_guide_front_round">जीभ ऊँची और आगे रखें। होंठ गोल करें।</string>
+    <string name="sound_guide_front_round_short">जीभ आगे और होंठ गोल रखें। स्वर छोटा और सहज रखें।</string>
+    <string name="sound_guide_de_oe">schön में ö के लिए होंठ गोल रखकर ए को खींचें।</string>
+    <string name="sound_guide_de_oe_short">können में ö के लिए होंठ गोल करें, जबड़ा थोड़ा नीचे करें और स्वर छोटा रखें।</string>
+    <string name="sound_guide_long_close">स्वर को स्थिर खींचें। छोटे स्वर की तुलना में जीभ थोड़ी ऊँची रखें।</string>
+    <string name="sound_guide_short_open">जीभ ढीली रखें और लंबे स्वर से थोड़ा अधिक मुँह खोलें। स्वर छोटा रखें।</string>
+    <string name="sound_guide_de_long_a">Staat में मुँह खोलकर a को खींचें।</string>
+    <string name="sound_guide_de_short_a">Stadt का a छोटा रखें और सीधे अंतिम व्यंजन पर जाएँ।</string>
+    <string name="sound_guide_ich">ich में ch के लिए जीभ का मध्य तालु के पास लाकर हवा निकलने दें।</string>
+    <string name="sound_guide_back_friction">जीभ का पिछला भाग नरम तालु के पास लाएँ और बीच से हवा रगड़ के साथ निकालें।</string>
+    <string name="sound_guide_de_er">Vater के अंत में -er को हल्के खुले स्वर की तरह बोलें।</string>
+    <string name="sound_guide_de_e">bitte के अंत का e छोटा और बिना ज़ोर के बोलें।</string>
+    <string name="sound_guide_air_h">स्वर शुरू करते समय हल्की साँस छोड़ें।</string>
+    <string name="sound_guide_buzz">जीभ की नोक दाँतों के पीछे रखें और लगातार कंपन जोड़ें।</string>
+    <string name="sound_guide_hiss">जीभ की नोक दाँतों के पीछे रखें और सिसकारी के साथ हवा निकालें।</string>
+    <string name="sound_guide_sh_air">होंठ हल्के गोल करें, जीभ थोड़ी पीछे खींचें और हवा निकलने दें।</string>
+    <string name="sound_guide_lip_teeth">निचला होंठ ऊपर के दाँतों से हल्का छुआएँ और आवाज़ जारी रखें।</string>
+    <string name="sound_guide_lip_stop">दोनों होंठ पल भर के लिए बंद करें और आवाज़ के साथ खोलें।</string>
+    <string name="sound_guide_nasal_back">जीभ का पिछला हिस्सा नरम तालु से लगाकर नाक से गुनगुनाएँ।</string>
+    <string name="sound_guide_nasal_front">जीभ की नोक ऊपर के दाँतों के पीछे रखकर नाक से गुनगुनाएँ।</string>
+    <string name="sound_guide_nasal_palatal">जीभ का मध्य तालु से लगाकर नाक से गुनगुनाएँ।</string>
+    <string name="sound_guide_high_front">जीभ ऊँची और आगे रखें, होंठ गोल न करें।</string>
+    <string name="sound_guide_high_back">होंठ गोल करें और जीभ का पिछला हिस्सा उठाएँ।</string>
+    <string name="sound_guide_glide">होंठ गोल करके जीभ का पिछला भाग उठाएँ। तुरंत अगले स्वर पर जाएँ।</string>
+    <string name="sound_guide_replay">शब्द फिर से सुनें और धीरे दोहराएँ।</string>
+</resources>

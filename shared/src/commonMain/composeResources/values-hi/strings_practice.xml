@@ -7,8 +7,8 @@
     <string name="practice_work_on_many">%1$d साउंड पर काम करना है: %2$s</string>
     <string name="practice_tap_example">सुनने के लिए किसी शब्द पर टैप करें</string>
     <string name="practice_error_in_word">"%1$s" में</string>
-    <string name="practice_example_wrong">ऐसा सुनाई दिया</string>
-    <string name="practice_example_right">ऐसा होना चाहिए</string>
+    <string name="practice_example_wrong">तुलना करें</string>
+    <string name="practice_example_right">उदाहरण</string>
     <string name="practice_progress_up">बेहतर हो रहा है</string>
     <string name="practice_progress_up_detail">पिछली कोशिश से +%1$d</string>
     <string name="practice_progress_same">पिछली कोशिश जैसा ही</string>

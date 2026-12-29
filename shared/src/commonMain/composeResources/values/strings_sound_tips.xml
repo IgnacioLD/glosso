@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sound_guide_ru_y">For ы in мы, keep your lips unrounded and draw your tongue slightly back from и.</string>
+    <string name="sound_guide_ru_soft">Raise the middle of your tongue towards the palate as you say the consonant. Keep it a single sound.</string>
+    <string name="sound_guide_ru_hard_l">For hard л in лук, touch behind the upper teeth with the tip of your tongue and raise the back.</string>
+    <string name="sound_guide_ru_sh">For ш in шар, pull the tongue tip slightly back and let the air flow steadily.</string>
+    <string name="sound_guide_ru_zh">For ж in жар, start with ш and add voice. Feel the vibration in your throat.</string>
+    <string name="sound_guide_ru_shch">For щ in щи, raise the middle of your tongue near the palate and hold the soft hiss.</string>
+    <string name="sound_guide_ru_reduced">In молоко́, keep the first two vowels short and relaxed. Round your lips for the last о.</string>
+    <string name="sound_guide_ru_yo">Round your lips for the vowel in всё. Keep the preceding с soft.</string>
+    <string name="sound_guide_es_rr">For rr in perro, relax the tip of your tongue behind your upper teeth and let the air make it vibrate.</string>
+    <string name="sound_guide_es_tap">For r in pero, tap once just behind the upper teeth with the tip of your tongue.</string>
+    <string name="sound_guide_es_z">For the accent practised here, place the tongue tip lightly between the teeth for z in caza and blow gently.</string>
+    <string name="sound_guide_soft_b">Bring your lips close together and let your voice flow through the gap.</string>
+    <string name="sound_guide_soft_d">Bring the tongue tip close to the upper teeth and keep the voice flowing.</string>
+    <string name="sound_guide_soft_g">Raise the back of your tongue towards the soft palate without stopping the voice.</string>
+    <string name="sound_guide_front_round">Keep the tongue high and forward. Round the lips.</string>
+    <string name="sound_guide_front_round_short">Keep the tongue forward and the lips rounded. Make the vowel short and relaxed.</string>
+    <string name="sound_guide_de_oe">For ö in schön, hold a steady e with rounded lips.</string>
+    <string name="sound_guide_de_oe_short">For ö in können, round your lips, lower the jaw a little and keep it short.</string>
+    <string name="sound_guide_long_close">Hold the vowel steadily with the tongue a little higher than for its short counterpart.</string>
+    <string name="sound_guide_short_open">Relax the tongue and open the jaw a little more than for the long vowel. Keep it short.</string>
+    <string name="sound_guide_de_long_a">Hold the a in Staat with an open jaw.</string>
+    <string name="sound_guide_de_short_a">Keep the a in Stadt short and move straight to the final consonant.</string>
+    <string name="sound_guide_ich">For ch in ich, bring the middle of the tongue near the palate and let air slide through.</string>
+    <string name="sound_guide_back_friction">Bring the back of your tongue near the soft palate. Let the air rub through the gap.</string>
+    <string name="sound_guide_de_er">Let the ending -er in Vater relax into a light, open vowel.</string>
+    <string name="sound_guide_de_e">Keep the final e in bitte short, light and unstressed.</string>
+    <string name="sound_guide_air_h">Breathe out gently as you start the vowel.</string>
+    <string name="sound_guide_buzz">Keep the tip of your tongue behind your teeth and add a steady buzz.</string>
+    <string name="sound_guide_hiss">Hold the tip of your tongue behind your teeth and let air hiss through.</string>
+    <string name="sound_guide_sh_air">Round your lips slightly, pull your tongue back a little and let the air flow.</string>
+    <string name="sound_guide_lip_teeth">Touch the lower lip lightly to the upper teeth. Keep your voice buzzing.</string>
+    <string name="sound_guide_lip_stop">Close both lips briefly, then release them with voice.</string>
+    <string name="sound_guide_nasal_back">Lift the back of the tongue against the soft palate and hum through the nose.</string>
+    <string name="sound_guide_nasal_front">Place the tongue tip just behind your upper teeth and let the voice resonate through your nose.</string>
+    <string name="sound_guide_nasal_palatal">Press the middle of your tongue against the palate and let the voice resonate through your nose.</string>
+    <string name="sound_guide_high_front">Keep the tongue high and forward, with the lips unrounded.</string>
+    <string name="sound_guide_high_back">Round the lips and raise the back of your tongue.</string>
+    <string name="sound_guide_glide">Start with rounded lips and the tongue high at the back. Glide quickly into the next vowel.</string>
+    <string name="sound_guide_replay">Listen to the word again, then repeat it slowly.</string>
+</resources>
