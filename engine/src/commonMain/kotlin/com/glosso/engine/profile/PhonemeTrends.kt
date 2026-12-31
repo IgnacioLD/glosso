@@ -32,8 +32,8 @@ data class PhonemeTrend(
 }
 
 /**
- * Reads trends from the dated observation log. Direction compares the first and
- * last windows rather than single points, so one noisy attempt cannot flip it.
+ * Reads trends from the dated observation log. Direction compares windows of
+ * recent days rather than single points, so one noisy attempt cannot flip it.
  */
 object PhonemeTrends {
 
@@ -45,6 +45,9 @@ object PhonemeTrends {
 
     /** How many points each end of the comparison averages. */
     const val WINDOW = 3
+
+    /** Latest measured days the direction looks at: older ones say where a sound was, not where it is heading. */
+    const val SPAN = 12
 
     fun of(history: List<PhonemeObservationModel>, phoneme: String): PhonemeTrend {
         val obs = PhonemeMemory.series(history, phoneme)
@@ -95,19 +98,25 @@ object PhonemeTrends {
             }
 
     /**
-     * Compares the mean of the earliest window against the mean of the latest. At
-     * least [MIN_DELTA] points of change are required to leave [TrendDirection.STABLE].
+     * Compares the mean of the latest window against the earliest one of the last
+     * [SPAN] days. At least [MIN_DELTA] points of change are required to leave
+     * [TrendDirection.STABLE]. A sound that has since turned around, against the
+     * window just before, goes where it turned: 40, 90, 60 is a slide, not a climb.
      */
     fun direction(points: List<PhonemeDayPoint>): TrendDirection {
         if (points.size < MIN_DAYS) return TrendDirection.UNKNOWN
-        val window = minOf(WINDOW, points.size / 2).coerceAtLeast(1)
-        val start = points.take(window).map { it.accuracy }.average()
-        val end = points.takeLast(window).map { it.accuracy }.average()
-        val delta = end - start
-        return when {
-            delta >= MIN_DELTA -> TrendDirection.IMPROVING
-            delta <= -MIN_DELTA -> TrendDirection.DECLINING
-            else -> TrendDirection.STABLE
-        }
+        val days = points.takeLast(SPAN).map { it.accuracy }
+        val window = minOf(WINDOW, days.size / 2)
+        val latest = days.takeLast(window).average()
+        val overall = directionOf(latest - days.take(window).average())
+        val lately = directionOf(latest - days.dropLast(window).takeLast(window).average())
+        val turned = overall != TrendDirection.STABLE && lately != TrendDirection.STABLE
+        return if (turned) lately else overall
+    }
+
+    private fun directionOf(delta: Double): TrendDirection = when {
+        delta >= MIN_DELTA -> TrendDirection.IMPROVING
+        delta <= -MIN_DELTA -> TrendDirection.DECLINING
+        else -> TrendDirection.STABLE
     }
 }
