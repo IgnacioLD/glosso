@@ -49,6 +49,39 @@ class PhonemeTrendsTest {
         assertEquals(TrendDirection.STABLE, trend.direction)
     }
 
+    private fun directionOf(vararg accuracies: Int): TrendDirection =
+        PhonemeTrends.of(accuracies.mapIndexed { day, accuracy -> obs(day.toLong(), accuracy) }, "θ").direction
+
+    @Test
+    fun `a climb that has turned into a fall is declining`() {
+        assertEquals(TrendDirection.DECLINING, directionOf(40, 90, 60))
+        assertEquals(TrendDirection.DECLINING, directionOf(40, 47, 54, 61, 68, 76, 83, 90, 80, 70, 60))
+    }
+
+    @Test
+    fun `a fall that has turned into a recovery is improving`() {
+        assertEquals(TrendDirection.IMPROVING, directionOf(80, 40, 65))
+        assertEquals(TrendDirection.IMPROVING, directionOf(80, 73, 66, 60, 53, 46, 40, 50, 58, 65))
+    }
+
+    @Test
+    fun `a sound that reached its level long ago is stable`() {
+        val settled = List(12) { 88 }.toIntArray()
+        assertEquals(TrendDirection.STABLE, directionOf(40, 50, 60, 70, 80, *settled))
+    }
+
+    @Test
+    fun `slow steady progress is still improving`() {
+        val slow = List(26) { 50 + it }.toIntArray()
+        assertEquals(TrendDirection.IMPROVING, directionOf(*slow))
+    }
+
+    @Test
+    fun `one odd day in the middle does not change the direction`() {
+        assertEquals(TrendDirection.IMPROVING, directionOf(40, 50, 60, 35, 75, 80, 85))
+        assertEquals(TrendDirection.STABLE, directionOf(70, 71, 69, 50, 70, 72, 70))
+    }
+
     @Test
     fun `a single day is not a trend yet`() {
         val trend = PhonemeTrends.of(listOf(obs(1, 43)), "θ")
