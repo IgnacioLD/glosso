@@ -3,6 +3,7 @@ package com.glosso.app
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.glosso.app.api.DrillPlanRequest
+import com.glosso.app.api.GlossoApi
 import com.glosso.app.platform.currentTimeMillis
 import com.glosso.app.platform.keyValueStore
 import com.glosso.app.platform.platformInfo
@@ -247,13 +248,15 @@ data class LessonState(
 
 private const val REVIEW_WORDING_TIMEOUT_MS = 2_000L
 
-class LessonViewModel(private val services: AppServices) : ViewModel() {
+class LessonViewModel(
+    private val services: AppServices,
+    private val api: GlossoApi = appApi,
+    private val profiles: ProfileStore = ProfileStore.get(services.context),
+) : ViewModel() {
 
     private var refreshJob: Job? = null
     private var lessonsJob: Job? = null
 
-    private val api = appApi
-    private val profiles = ProfileStore.get(services.context)
     private val platform = platformInfo(services.context)
     private val engine = PracticeEngine(
         api,
@@ -517,26 +520,15 @@ class LessonViewModel(private val services: AppServices) : ViewModel() {
             // A downloaded pack wins: it is what makes a lesson usable offline.
             val bundle = OfflineStore.bundle(lesson.id)
             if (bundle != null) {
-                _state.value = _state.value.copy(
-                    loading = false,
-                    dialogue = bundle.dialogue,
-                    speakCards = speakPlan(lesson, bundle.dialogue),
-                    story = bundle.story,
-                    article = bundle.article,
-                    exercises = bundle.exercises,
-                    words = bundle.words,
-                    drills = bundle.drills,
-                    drillIndex = 0,
-                    // The pack carries its drills: the pending load is satisfied.
-                    drillsLoading = false,
-                    offlineActive = true,
-                    opening = false,
-                    lessonError = null,
-                    lessonOffline = false,
-                )
-                piece.load(baseAudio(bundle.dialogue, bundle.story, bundle.article))
-                if (first == LessonStep.DRILLS && bundle.drills.isEmpty()) ensureDrills()
-                skipSpeakWithoutLines()
+                showPack(lesson, bundle, first, current = true)
+                return@launch
+            }
+            // The course was updated since the learner downloaded this lesson, so the
+            // server's comes first. With no way to get it, the one they have beats an
+            // error; known to be offline, it opens without waiting for the retries.
+            val outdated = OfflineStore.outdatedBundle(lesson.id)
+            if (outdated != null && !services.connectivity.isOnline()) {
+                showPack(lesson, outdated, first, current = false)
                 return@launch
             }
 
@@ -566,6 +558,11 @@ class LessonViewModel(private val services: AppServices) : ViewModel() {
                 if (first == LessonStep.DRILLS) ensureDrills()
                 skipSpeakWithoutLines()
             } catch (e: Exception) {
+                ensureActive()
+                if (outdated != null) {
+                    showPack(lesson, outdated, first, current = false)
+                    return@launch
+                }
                 val offline = !services.connectivity.isOnline()
                 // Clear the drill loader too, or the pronunciation step would
                 // breathe forever instead of surfacing the error.
@@ -581,6 +578,33 @@ class LessonViewModel(private val services: AppServices) : ViewModel() {
                 UsageEvents.appError("content_failed", "lesson", e)
             }
         }
+    }
+
+    /**
+     * Fills the open lesson from a downloaded pack. Only a [current] one carries the
+     * offline badge: an outdated pack is offered for download again.
+     */
+    private suspend fun showPack(lesson: LessonModel, pack: OfflineBundle, first: LessonStep, current: Boolean) {
+        _state.value = _state.value.copy(
+            loading = false,
+            dialogue = pack.dialogue,
+            speakCards = speakPlan(lesson, pack.dialogue),
+            story = pack.story,
+            article = pack.article,
+            exercises = pack.exercises,
+            words = pack.words,
+            drills = pack.drills,
+            drillIndex = 0,
+            // The pack carries its drills: the pending load is satisfied.
+            drillsLoading = false,
+            offlineActive = current,
+            opening = false,
+            lessonError = null,
+            lessonOffline = false,
+        )
+        piece.load(baseAudio(pack.dialogue, pack.story, pack.article))
+        if (first == LessonStep.DRILLS && pack.drills.isEmpty()) ensureDrills()
+        skipSpeakWithoutLines()
     }
 
     fun closeLesson() {
