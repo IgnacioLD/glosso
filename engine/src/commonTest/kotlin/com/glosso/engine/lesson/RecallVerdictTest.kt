@@ -15,8 +15,8 @@ class RecallVerdictTest {
     private fun feedback(perfect: Int, close: Int, missed: Int, extra: Int = 0) = PronunciationFeedback(
         alignment = List(perfect) { PhonemeMatchModel("a", "a", MatchStatusModel.PERFECT) } +
             List(close) { PhonemeMatchModel("a", "ɑ", MatchStatusModel.CLOSE) } +
-            List(missed) { PhonemeMatchModel("a", "", MatchStatusModel.MISSED) } +
-            List(extra) { PhonemeMatchModel("", "s", MatchStatusModel.MISSED) },
+            List(missed) { PhonemeMatchModel("a", "-", MatchStatusModel.MISSED) } +
+            List(extra) { PhonemeMatchModel("-", "s", MatchStatusModel.MISSED) },
     )
 
     @Test
@@ -34,6 +34,18 @@ class RecallVerdictTest {
     @Test
     fun `sounds added around the phrase do not turn it into another phrase`() {
         assertEquals(RecallVerdict.RECALLED, RecallVerdict.of(feedback(perfect = 8, close = 0, missed = 0, extra = 6)))
+    }
+
+    @Test
+    fun `sounds added inside the phrase count against it - another phrase only matches here and there`() {
+        val scattered = List(10) {
+            listOf(
+                PhonemeMatchModel("a", "a", MatchStatusModel.PERFECT),
+                PhonemeMatchModel("-", "s", MatchStatusModel.MISSED),
+                PhonemeMatchModel("-", "t", MatchStatusModel.MISSED),
+            )
+        }.flatten()
+        assertEquals(RecallVerdict.NOT_THAT_PHRASE, RecallVerdict.of(PronunciationFeedback(alignment = scattered)))
     }
 
     @Test
@@ -55,6 +67,8 @@ class RecallVerdictTest {
         )
 
         assertEquals(RecallVerdict.RECALLED, RecallVerdict.of(take("sijuætsɪks")))
+        // "Well, see you at six, okay": the whole phrase, with words around it.
+        assertEquals(RecallVerdict.RECALLED, RecallVerdict.of(take("wɛlsijuætsɪksoʊkeɪ")))
         assertEquals(RecallVerdict.NOT_THAT_PHRASE, RecallVerdict.of(take("aɪmfaɪnθæŋks")))
     }
 }
