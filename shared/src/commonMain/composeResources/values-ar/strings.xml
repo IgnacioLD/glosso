@@ -11,6 +11,7 @@
     <string name="error_load_message">تحقق من اتصالك وحاول مرة أخرى.</string>
     <string name="error_offline">لا يوجد اتصال. تحقق من الشبكة وحاول مرة أخرى.</string>
     <string name="error_server">تعذّر الوصول إلى الخادم. حاول مرة أخرى بعد قليل.</string>
+    <string name="error_clock">يبدو أن التاريخ والوقت في جهازك غير صحيحين، ولذلك تفشل الاتصالات الآمنة. فعّل التاريخ والوقت التلقائيين ثم حاول مرة أخرى.</string>
     <string name="offline_banner">لا يوجد اتصال</string>
     <string name="offline_nudge_body">يمكنك مواصلة التدريب بلا اتصال. نزّل النموذج مرة واحدة (نحو %1$s).</string>
     <string name="offline_nudge_cta">تنزيل النموذج</string>

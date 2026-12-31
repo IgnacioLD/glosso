@@ -11,6 +11,7 @@
     <string name="error_load_message">अपना कनेक्शन जाँचें और फिर से कोशिश करें।</string>
     <string name="error_offline">कनेक्शन नहीं है। अपना नेटवर्क जाँचें और फिर से कोशिश करें।</string>
     <string name="error_server">सर्वर से संपर्क नहीं हो सका। थोड़ी देर बाद फिर से कोशिश करें।</string>
+    <string name="error_clock">आपके फ़ोन की तारीख और समय गलत लग रहे हैं, इसलिए सुरक्षित कनेक्शन नहीं बन पा रहे हैं। तारीख और समय को ऑटोमैटिक पर सेट करें और फिर से कोशिश करें।</string>
     <string name="offline_banner">कनेक्शन नहीं है</string>
     <string name="offline_nudge_body">आप बिना कनेक्शन के भी प्रैक्टिस जारी रख सकते हैं। बस एक बार मॉडल डाउनलोड कर लें (लगभग %1$s)।</string>
     <string name="offline_nudge_cta">मॉडल डाउनलोड करें</string>
