@@ -10,6 +10,7 @@
     <string name="error_load_message">Проверьте подключение и попробуйте ещё раз.</string>
     <string name="error_offline">Нет подключения. Проверьте сеть и попробуйте ещё раз.</string>
     <string name="error_server">Сервер не отвечает. Попробуйте чуть позже.</string>
+    <string name="error_clock">Похоже, на телефоне неверно установлены дата и время, поэтому защищённые соединения не работают. Включите автоматическую настройку даты и времени и попробуйте ещё раз.</string>
     <string name="offline_banner">Нет подключения</string>
     <string name="offline_nudge_body">Можно заниматься и без интернета. Достаточно один раз скачать модель (около %1$s).</string>
     <string name="offline_nudge_cta">Скачать модель</string>

@@ -64,6 +64,31 @@ class SharedResourcesTest {
     }
 
     /**
+     * A text missing from a language does not fail the build: the learner just reads
+     * it in English in the middle of a translated screen. Texts marked
+     * translatable="false" (the wordmark, plain formats) live only in English.
+     */
+    @Test
+    fun `every language has every shared text`() {
+        val tag = Regex("""<(?:string|plurals|string-array)\b[^>]*\bname="([^"]+)"[^>]*>""")
+        val byLocale = File(root, "shared/src/commonMain/composeResources")
+            .listFiles { f -> f.isDirectory && f.name.startsWith("values") }!!
+            .associate { dir ->
+                dir.name to dir.listFiles { f -> f.extension == "xml" }!!
+                    .flatMap { file -> tag.findAll(file.readText()).toList() }
+                    .filterNot { """translatable="false"""" in it.value }
+                    .map { it.groupValues[1] }
+                    .toSet()
+            }
+        val english = byLocale.getValue("values")
+        assertTrue(english.isNotEmpty() && byLocale.size > 1)
+        val problems = byLocale.toSortedMap().flatMap { (locale, texts) ->
+            (english - texts).map { "$locale is missing $it" } + (texts - english).map { "$locale has $it, which English does not" }
+        }
+        assertEquals(emptyList<String>(), problems)
+    }
+
+    /**
      * The splash (Android theme) and the shared UI draw the same logo; the shared
      * copy spells out the light and dark ink the Android one takes from colors.xml.
      */
