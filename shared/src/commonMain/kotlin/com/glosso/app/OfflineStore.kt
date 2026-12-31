@@ -146,13 +146,29 @@ object OfflineStore {
     suspend fun bundles(): List<OfflineBundle> = withContext(ioDispatcher) {
         readIndex().usableLessons(contentVersion)
             .sortedByDescending { it.downloadedAt }
-            .mapNotNull { bundle(it.id) }
+            .mapNotNull { read(it.id) }
     }
 
+    /**
+     * The pack of lesson [id], only when it was downloaded for the content version
+     * in use. An older one is null here, so the caller asks for the lesson as it is
+     * now; [outdatedBundle] still has it for a learner who cannot reach the server.
+     */
     suspend fun bundle(id: String): OfflineBundle? = withContext(ioDispatcher) {
+        if (readIndex().usableLessons(contentVersion).any { it.id == id }) read(id) else null
+    }
+
+    /**
+     * The pack of lesson [id] whatever version it was downloaded for: the text and
+     * exercises the learner had, for when the current ones cannot be fetched. Its
+     * audio may be gone (see [dropVersion]).
+     */
+    suspend fun outdatedBundle(id: String): OfflineBundle? = withContext(ioDispatcher) { read(id) }
+
+    private fun read(id: String): OfflineBundle? {
         val stored = cache[id] ?: run {
             val file = bundleFile(id)
-            if (!isFile(file)) return@withContext null
+            if (!isFile(file)) return null
             runCatching { json.decodeFromString(OfflineBundle.serializer(), readText(file)) }
                 .onSuccess { cache[id] = it }
                 .getOrNull()
@@ -160,7 +176,7 @@ object OfflineStore {
         // A pack is stored as it was downloaded; it is read in the accent and the
         // interface language the learner has now, which may not be the ones it
         // was downloaded under.
-        stored?.forAccent(VoicePreferences.accent, LanguagePreferences.current.defaultAccent)
+        return stored?.forAccent(VoicePreferences.accent, LanguagePreferences.current.defaultAccent)
             ?.let { pack ->
                 val ui = UiLanguage.current.value
                 pack.copy(lesson = pack.lesson.localized(ui), exercises = pack.exercises.map { it.localized(ui) })
